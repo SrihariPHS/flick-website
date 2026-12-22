@@ -3,7 +3,7 @@ import { useScroll, useSpring, useTransform, type MotionValue } from "motion/rea
 import { still } from "./platform"
 
 /** One spring for everything the page's scroll moves: heavy, slow to settle, never bouncing. */
-const damp = { stiffness: 62, damping: 24, mass: 1.05, restDelta: 0.0004 }
+const damp = { stiffness: 48, damping: 24, mass: 1.2, restDelta: 0.0004 }
 type Offset = NonNullable<Parameters<typeof useScroll>[0]>["offset"]
 
 /** How far through an element the page has scrolled, 0 to 1, following a little behind the hand. */

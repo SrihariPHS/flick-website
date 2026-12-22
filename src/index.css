@@ -1,170 +1,90 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geologica/slnt.css";
-
-@custom-variant dark (&:is(.dark *));
+@import "@fontsource-variable/instrument-sans";
 
 @theme inline {
-  --color-background: var(--deep);
-  --color-foreground: var(--foreground);
-  --color-muted: rgb(255 255 255 / 0.14);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-primary: #fff;
-  --color-primary-foreground: #03132f;
-  --color-border: rgb(255 255 255 / 0.18);
-  --color-ring: currentColor;
-  --color-card: #fff;
-  --color-card-foreground: #03132f;
-  --font-sans: "Geologica Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-app: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --color-ice: #e6f3fd;
-  --color-ink: #03132f;
+  --font-sans: "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Instrument Sans Variable", var(--font-sans);
+  --color-room: #f5f6f8;
+  --color-ink: #10141c;
+  --color-soft: #454d5b;
+  --color-blue: #0b6bf2;
   --color-mint: #63e6cf;
-  --color-send: #006fe6;
+  --color-signal: #006b63; /* the pill's own marks */
+  /* EasyUI's names */
+  --color-surface: rgb(255 255 255 / 0.5);
+  --color-surface-raised: rgb(255 255 255 / 0.6);
+  --color-surface-hover: rgb(255 255 255 / 0.7);
+  --color-border-hover: rgb(255 255 255 / 0.9);
+  --color-text-primary: #10141c;
+  --color-text-secondary: #454d5b;
+  --color-text-subtle: #454d5b;
+  --color-text-muted: #454d5b;
+  --color-background: var(--color-room);
+  --color-foreground: #10141c;
+  --color-muted: rgb(12 19 32 / 0.06);
+  --color-muted-foreground: #454d5b;
+  --color-primary: #10141c;
+  --color-primary-foreground: #fff;
+  --color-border: rgb(12 19 32 / 0.1);
+  --color-ring: #0b6bf2;
+  --color-card: #fff;
+  --color-card-foreground: #10141c;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --color-border-strong: var(--border-strong);
-  --color-neon: var(--neon);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --animate-marquee: marquee 30s linear infinite;
-  --animate-marquee-vertical: marquee-vertical 30s linear infinite;
-  --animate-shimmer: shimmer 2.5s linear infinite;
-  --color-glass-thin-bg: var(--glass-thin-bg);
-  --color-glass-strong-bg: var(--glass-strong-bg);
-  --color-glass-border: var(--glass-border);
-  --color-glass-bg: var(--glass-bg);
-  @keyframes marquee {
-  from {
-    transform: translateX(0);
-    }
-  to {
-    transform: translateX(calc(-100% - var(--gap, 1rem)));
-    }
-  }
-  @keyframes marquee-vertical {
-  from {
-    transform: translateY(0);
-    }
-  to {
-    transform: translateY(calc(-100% - var(--gap, 1rem)));
-    }
-  }
-  @keyframes shimmer {
-  from {
-    background-position: 200% 0;
-    }
-  to {
-    background-position: -200% 0;
-    }
-  }
 }
+/* EasyUI's names for the same things */
+:root { --bg: #fff; --surface: #fff; --surface-hover: #fff; --border: transparent; --border-hover: transparent; --text-primary: #10141c; --text-secondary: #10141c; }
 
-:root { --foreground: #fff; --muted-foreground: rgb(255 255 255 / 0.82);
-  /* EasyUI's names for the same things */
-  --bg: #03132f; --surface: rgb(255 255 255 / 0.12); --surface-hover: rgb(255 255 255 / 0.2); --border: rgb(255 255 255 / 0.14); --border-hover: rgb(255 255 255 / 0.3); --text-primary: #fff; --text-secondary: #fff; }
-
-/* The page's colour, which the pill can change. The field behind it (field.ts) uses the same names. */
-:root { --deep: #030917; --mid: #0f56d6; --lit: #45bdf8; --glow: 31 123 242; }
-:root[data-tone="red"] { --deep: #120306; --mid: #b81d2a; --lit: #ff8a70; --glow: 224 50 58; }
-:root[data-tone="green"] { --deep: #02100c; --mid: #077a56; --lit: #62e0a0; --glow: 18 164 116; }
-:root[data-tone="night"] { --deep: #020409; --mid: #1d3068; --lit: #86a6ee; --glow: 63 95 174; }
-
-html { background: var(--deep); color-scheme: light; -webkit-text-size-adjust: 100%; }
+html { background: #f5f6f8; color-scheme: light; -webkit-text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-body { margin: 0; font-family: var(--font-sans); color: #fff; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+body { margin: 0; font-family: var(--font-sans); color: #10141c; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 button { cursor: pointer; }
-::selection { background: rgb(255 255 255 / 0.3); }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+::selection { background: rgb(10 111 224 / 0.2); }
+:focus-visible { outline: 2px solid #0b6bf2; outline-offset: 3px; }
 input:focus-visible, textarea:focus-visible { outline: none; }
 
-.display { font-weight: 420; letter-spacing: -0.045em; line-height: 0.98; text-wrap: balance; }
-.lede { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.5; font-weight: 350; text-wrap: pretty; }
-.wrap { width: min(1240px, 100% - 48px); margin-inline: auto; }
+.display { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 500; letter-spacing: -0.042em; line-height: 1.01; text-wrap: balance; }
+.lede { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; letter-spacing: -0.011em; color: #454d5b; text-wrap: pretty; }
+.wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
 
-/* The headline comes in leaning, as if flicked, and straightens up. */
-@keyframes flicked { from { font-variation-settings: "slnt" -12; transform: translateX(-0.55em); opacity: 0; filter: blur(8px); } }
-.flicked { animation: flicked 0.9s var(--ease-out) backwards; }
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
-.rise { animation: rise 0.7s var(--ease-out) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
+.rise { animation: rise 1.3s var(--ease-out) backwards; }
 
-/* Flick's own pill: the same sizes and glass as the app (Pill.swift). */
-.pill { font-family: var(--font-app); color: #fff; border-radius: 24px; background: linear-gradient(rgb(44 54 72 / 0.82), rgb(15 20 30 / 0.88)); -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%);
-  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.2), inset 0 1px 0.5px rgb(255 255 255 / 0.34), inset 0 -1px 1px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 22px -6px rgb(1 6 18 / 0.5), 0 34px 60px -18px rgb(1 6 18 / 0.75); }
-.key { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; flex: none; transition: background 0.12s, transform 0.2s var(--ease-out); }
-.key:hover { background: rgb(255 255 255 / 0.13); }
-.key:active { transform: scale(0.88); }
-.choice { height: 32px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 600; transition: filter 0.12s, transform 0.2s var(--ease-out); }
+/* A piece of the desktop. The picture is drawn behind the page too. */
+.stage { background: linear-gradient(135deg, #dbecff, #8fc2ff 55%, #2a83f7); }
+.liquid .stage { background: none; }
+/* Glass is drawn behind the page (glass.ts). Here it is only a shape, until that is ready or where it can't run. */
+.glass { background: rgb(255 255 255 / 0.55); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+.liquid .glass { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Glass with words behind it as well has to blur those too. */
+.over, .liquid .over { background: rgb(255 255 255 / 0.62); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), inset 1px 1px 0.5px rgb(255 255 255 / 0.95), 0 18px 44px -14px rgb(16 20 28 / 0.24); }
+.window { border-radius: 24px; overflow: hidden; }
+.well { background: rgb(16 20 28 / 0.055); }
+.knob { background: rgb(255 255 255 / 0.6); }
+.tint { background: #0b6bf2; color: #fff; transition: background 0.5s; }
+.tint:hover { background: #0a5ed6; }
+
+/* Flick's own pill, to the app's measurements (flickSurface). */
+.pill { width: 408px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #10141c; border-radius: 24px; background: rgb(246 251 255 / 0.62); -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
+  box-shadow: inset 0 0 0 0.65px rgb(16 20 28 / 0.12), inset 0 1px 0.5px rgb(255 255 255 / 0.95), inset 0 -1px 0.5px rgb(255 255 255 / 0.5), 0 3px 7px rgb(0 0 0 / 0.1), 0 16px 36px -14px rgb(16 20 28 / 0.3); }
+/* What Flick draws on the screen as it works: an outline on the thing it is about to press, and a glow at the edges. */
+.aim { box-shadow: 0 0 0 2.5px #0b6bf2, 0 0 0 4px rgb(255 255 255 / 0.85); }
+.edges { box-shadow: inset 0 0 0 1px rgb(37 139 255 / 0.5), inset 0 0 16px 2px rgb(37 139 255 / 0.62); transition: opacity 0.9s; }
+.key { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; flex: none; transition: background 0.2s, transform 0.3s var(--ease-out); }
+.key:hover { background: rgb(12 19 32 / 0.07); }
+.key:active { transform: scale(0.9); }
+.choice { min-width: 64px; height: 32px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 600; transition: filter 0.2s, transform 0.3s var(--ease-out); }
 .choice:hover { filter: brightness(1.12); }
-.choice:active { transform: scale(0.95); }
+.choice:active { transform: scale(0.96); }
 @keyframes beat { 0%, 62%, 100% { opacity: 0.3; transform: none; } 28% { opacity: 1; transform: translateY(-2.5px); } }
-.beat { animation: beat 1.35s ease-in-out infinite; }
+.beat { animation: beat 1.6s ease-in-out infinite; }
 @keyframes level { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
-.level { animation: level 0.42s ease-in-out infinite alternate; }
-
-.glass { background: linear-gradient(rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.07)); -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0.5px rgb(255 255 255 / 0.35), 0 10px 24px -10px rgb(0 0 0 / 0.6); }
-/* A lit surface: the room's own colour, with light falling from the top right and a bright upper edge. */
-.lit { background: radial-gradient(70% 80% at 82% 0%, var(--lit), transparent 68%), radial-gradient(90% 90% at 0% 110%, rgb(var(--glow) / 0.9), transparent 62%), linear-gradient(155deg, var(--mid), var(--deep) 115%); }
-.slab { box-shadow: inset 0 1.5px 0.5px rgb(255 255 255 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 -2px 3px rgb(0 0 0 / 0.35), 0 0 120px -10px rgb(var(--glow) / 0.42), 0 70px 110px -40px rgb(0 0 0 / 0.9); }
-.white { background: linear-gradient(#fff, #dbeafa) !important; color: #03132f !important; box-shadow: inset 0 1px 0 #fff, inset 0 -1px 1px rgb(3 19 47 / 0.18), 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 26px -10px rgb(var(--glow) / 0.75); }
-.deep3d { transform-style: preserve-3d; }
-.window { font-family: var(--font-app); border-radius: 14px; overflow: hidden; background: linear-gradient(#fff, #f5f8fc); color: #10141b; box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgb(3 12 32 / 0.35), 0 2px 5px rgb(3 12 32 / 0.18), 0 18px 34px -12px rgb(3 12 32 / 0.42), 0 60px 90px -30px rgb(3 12 32 / 0.7); }
-
-/* The picked colour's ring has to show on that same colour. */
-.tones [style*="border-color"] { border-color: #fff !important; }
+.level { animation: level 0.55s ease-in-out infinite alternate; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
 
-.dark {
-  --border-strong: rgb(255 255 255 / 0.1);
-  --neon: oklch(80% 0.22 145);
-  --success: oklch(70% 0.18 155);
-  --warning: oklch(78% 0.18 75);
-  --glass-bg: rgb(28 28 28 / 0.55);
-  --glass-border: rgb(255 255 255 / 0.08);
-  --glass-strong-bg: rgb(28 28 28 / 0.6);
-  --glass-thin-bg: rgb(21 21 21 / 0.45);
-}
-
-@utility scrollbar-hide {
-  &::-webkit-scrollbar {
-    display: none;
-  }
-    scrollbar-width: none;
-}
-
-@utility mask-radial-fade {
-    mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
-}
-
-@utility mask-b-fade {
-    mask-image: linear-gradient(to bottom, black 60%, transparent);
-}
-
-@utility glass {
-    background: var(--glass-bg);
-    backdrop-filter: blur(20px) saturate(160%);
-    border: 1px solid var(--glass-border);
-    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 24px 60px -24px rgb(0 0 0 / 0.45);
-}
-
-@utility glass-strong {
-    background: var(--glass-strong-bg);
-    backdrop-filter: blur(16px);
-}
-
-@utility glass-thin {
-    background: var(--glass-thin-bg);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border);
-}
-
-@utility press {
-    transition: transform 120ms var(--ease-out);
-  &:active {
-    transform: scale(0.97);
-  }
-}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass, .over, .pill { background: rgb(243 247 252 / 0.95); } }
+@media (prefers-reduced-transparency: reduce) { .glass, .over, .pill { background: #f3f7fc; backdrop-filter: none; -webkit-backdrop-filter: none; } }

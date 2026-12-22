@@ -138,6 +138,8 @@ export interface DynamicIslandProps {
   children?: ReactNode;
   /** Classes merged onto the island shell. */
   className?: string;
+  /** Drawn as liquid glass by the page (glass.ts). */
+  glass?: boolean;
 }
 
 export function DynamicIsland({
@@ -145,6 +147,7 @@ export function DynamicIsland({
   compact,
   children,
   className,
+  glass,
 }: DynamicIslandProps) {
   const reduce = useReducedMotion();
   const expanded = view !== null;
@@ -155,6 +158,8 @@ export function DynamicIsland({
     <IslandContext.Provider value={contextValue}>
       <motion.div
         role="status"
+        data-glass={glass ? "" : undefined}
+        data-white="0.42"
         aria-live="polite"
         initial={false}
         animate={

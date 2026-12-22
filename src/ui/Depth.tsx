@@ -2,13 +2,13 @@ import { createContext, useContext, useEffect, type ReactNode } from "react"
 import { motion, useMotionValue, useSpring, useTransform, type MotionStyle, type MotionValue } from "motion/react"
 import { still } from "@/platform"
 
-/* Things at different distances. A Depth is the space; each Layer stands off its back wall. The space leans a little
-   towards the mouse, slowly, so near things pass in front of far ones. */
+/* Things at different distances. Near layers slide further than far ones as the mouse moves and as the section arrives. */
 
-const Spread = createContext<MotionValue<number> | null>(null)
-const slow = { stiffness: 45, damping: 20, mass: 1.1 }
+type Space = { x: MotionValue<number>; y: MotionValue<number>; near: MotionValue<number> }
+const Around = createContext<Space | null>(null)
+const slow = { stiffness: 42, damping: 20, mass: 1.1 }
 
-export function Depth({ children, spread, turn = 5, className, style }: { children: ReactNode; /** 0 is flat against the wall, 1 is fully apart. */ spread?: MotionValue<number>; turn?: number; className?: string; style?: MotionStyle }) {
+export function Depth({ children, spread, className }: { children: ReactNode; /** 0 as it arrives, 1 in place. */ spread?: MotionValue<number>; className?: string }) {
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
   const one = useMotionValue(1)
@@ -24,18 +24,13 @@ export function Depth({ children, spread, turn = 5, className, style }: { childr
     addEventListener("pointermove", on, { passive: true })
     return () => removeEventListener("pointermove", on)
   }, [mx, my])
-  const rotateY = useTransform(x, (v) => v * turn)
-  const rotateX = useTransform(y, (v) => -v * turn * 0.7)
-  return (
-    <Spread.Provider value={spread ?? one}>
-      <div className={className} style={{ perspective: 1500 }}>
-        <motion.div className="deep3d size-full" style={{ rotateX, rotateY, ...style }}>{children}</motion.div>
-      </div>
-    </Spread.Provider>
-  )
+  return <Around.Provider value={{ x, y, near: spread ?? one }}><div className={className}>{children}</div></Around.Provider>
 }
 
-export function Layer({ z, children, className, style }: { z: number; children?: ReactNode; className?: string; style?: MotionStyle }) {
-  const k = useContext(Spread)!
-  return <motion.div className={className} style={{ ...style, z: useTransform(k, (v) => v * z) }}>{children}</motion.div>
+/** `z` is how near it is, from 0 to about 150. */
+export function Layer({ z, children, className, style, glass, white }: { z: number; children?: ReactNode; className?: string; style?: MotionStyle; glass?: boolean; white?: number }) {
+  const { x, y, near } = useContext(Around)!
+  const dx = useTransform(x, (v) => v * z * 0.09)
+  const dy = useTransform(() => y.get() * z * 0.06 + (1 - near.get()) * z * 0.9)
+  return <motion.div data-glass={glass ? "" : undefined} data-white={white} className={className} style={{ ...style, x: dx, y: dy }}>{children}</motion.div>
 }
