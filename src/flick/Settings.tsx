@@ -4,7 +4,7 @@ import { AudioLines, Bookmark, Brain, CircleCheck, Clock, EyeOff, Hand, Info, Mo
 import { Switch } from "@/components/motion/switch"
 import { goTo } from "@/page"
 import { onWindows, still } from "@/platform"
-import { Filling, glide, Segments, Slider } from "@/ui/Controls"
+import { glide, Segments, Slider } from "@/ui/Controls"
 import { id, set, shut, useFlick, type Fact, type State, type Tab } from "./store"
 import { keys } from "./LivePill"
 
@@ -181,8 +181,8 @@ export function Page({ tab }: { tab: Tab }) {
   return <P />
 }
 
-/** The whole window. `auto` is how far through its time the open page is, when the pages are playing by themselves. */
-export function SettingsWindow({ tab, onTab, onClose, auto, drag }: { tab: Tab; onTab: (t: Tab) => void; onClose?: () => void; auto?: number; drag?: (e: React.PointerEvent) => void }) {
+/** The whole window. */
+export function SettingsWindow({ tab, onTab, onClose, drag }: { tab: Tab; onTab: (t: Tab) => void; onClose?: () => void; drag?: (e: React.PointerEvent) => void }) {
   const glider = onClose ? "desk-tab" : "tab"
   const strip = useRef<HTMLDivElement>(null)
   useEffect(() => { const b = strip.current?.querySelector<HTMLElement>('[aria-selected="true"]'), p = strip.current; if (b && p && p.scrollWidth > p.clientWidth) p.scrollTo({ left: b.offsetLeft - p.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }) }, [tab])
@@ -195,12 +195,11 @@ export function SettingsWindow({ tab, onTab, onClose, auto, drag }: { tab: Tab; 
             {tabs.map(([t, I], i) => {
               const on = t === tab
               return (
-                <button key={t} type="button" role="tab" aria-selected={on} data-guide={auto !== undefined && on ? "0.94 0.7" : undefined} tabIndex={on ? 0 : -1} onClick={() => onTab(t)}
+                <button key={t} type="button" role="tab" aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => onTab(t)}
                   onKeyDown={(e) => { const by = /Down|Right/.test(e.key) ? 1 : /Up|Left/.test(e.key) ? -1 : 0; if (!by || !e.key.startsWith("Arrow")) return; e.preventDefault(); const n = (i + by + tabs.length) % tabs.length; onTab(tabs[n][0]); (e.currentTarget.parentElement!.children[n] as HTMLElement).focus({ preventScroll: true }) }}
                   className={`relative flex h-8 shrink-0 items-center gap-2.5 rounded-full px-2.5 text-[13px] font-medium transition-colors duration-200 @max-[560px]:h-9 ${on ? "" : "hover:bg-signal/[0.12]"}`}>
                   {on && <motion.i layoutId={glider} transition={glide} className="absolute inset-0 rounded-full bg-signal/[0.19]" />}
                   <I size={15} strokeWidth={2.1} className={`relative w-[18px] transition-colors duration-200 ${on ? "text-line" : "text-ink/60"}`} /><span className="relative whitespace-nowrap">{t}</span>
-                  {auto !== undefined && on && <Filling t={auto} on className="relative ml-auto !w-6" />}
                 </button>
               )
             })}

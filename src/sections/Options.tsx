@@ -42,10 +42,10 @@ function Playing({ id, title, intro, of, wall, flip }: { id: string; title: stri
           {of.map((p, i) => (
             <button key={p.name} type="button" role="tab" id={`${id}-${i}`} aria-selected={i === on} aria-controls={`${id}-panel`} tabIndex={i === on ? 0 : -1} onClick={() => pick(i)} data-guide={i === on ? "0.93 0.62" : undefined}
               onKeyDown={(e) => { const by = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!by) return; e.preventDefault(); const n = (i + by + of.length) % of.length; pick(n); document.getElementById(`${id}-${n}`)?.focus({ preventScroll: true }) }}
-              className="group relative flex min-h-[clamp(50px,7.4svh,66px)] flex-col justify-center rounded-[26px] px-5 text-left">
+              className="group relative flex min-h-[clamp(68px,10.6svh,92px)] gap-0.5 flex-col justify-center rounded-[26px] px-6 text-left">
               {i === on && <motion.i layoutId={`${id}-on`} transition={still ? { duration: 0 } : { type: "spring", visualDuration: 0.5, bounce: 0.06 }} className="chosen absolute inset-0 rounded-[26px]" />}
-              <span className="relative flex items-center gap-3 text-[17px] font-semibold tracking-[-0.015em]">{p.name}<Filling on={i === on && run} t={t / p.length} className={i === on && run ? "" : "!w-0"} /></span>
-              <span className="relative text-[14.5px] leading-snug text-ink/75">{p.line}</span>
+              <span className="relative flex items-center gap-3 text-[21px] font-semibold tracking-[-0.02em]">{p.name}<Filling on={i === on && run} t={t / p.length} className={i === on && run ? "" : "!w-0"} /></span>
+              <span className="relative text-[16px] leading-snug text-ink/75">{p.line}</span>
             </button>
           ))}
         </div>

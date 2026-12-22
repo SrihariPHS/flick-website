@@ -46,10 +46,9 @@ export function Install() {
 const questions: [string, string][] = [
   ["What do I need?", "A Codex or Claude account, which is what Flick thinks with. On a Mac you also need the Codex command line tool, even if you use Claude."],
   ["How long does it take to set up?", "A few minutes on a Mac, with up to about 1 GB to download. It’s quicker on Windows. Paste the same line again whenever you want the newest version."],
-  ["Will it do things without asking?", "It asks before it sends a message, deletes something or pays. You can let it use an app without asking each time, and take that back in Settings."],
+  ["Will it do things without asking?", "It asks before it sends a message, deletes something or pays. In Settings you choose which apps it can use, what it remembers and when it has to ask."],
   ["What does it send, and where?", "Your words, and what’s in the window it’s using, go to the account you chose. It never reads password boxes. On a Mac your voice is turned into words on the Mac itself. On Windows you choose between Microsoft’s online service and your PC."],
   ["Does it always get it right?", "No. It’s early, and it can mishear you or miss a step. Start with things you can undo, and check the result."],
-  ["Can it do two things at once?", "Not yet. It does one job at a time, and you can keep working while it does."],
   ["What does it cost?", "Flick is free. If your Codex or Claude account is a paid one, you still pay for that."],
 ]
 export function Questions() {

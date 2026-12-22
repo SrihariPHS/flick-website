@@ -12,7 +12,7 @@ const starts = film.reduce<number[]>((a, p) => [...a, a.at(-1)! + p.length], [0]
 const total = starts.at(-1)!
 const time = (s: number) => `0:${String(Math.floor(s)).padStart(2, "0")}`
 
-/** Teaches Flick in under a minute. It is drawn live, so it stays sharp and can be dragged through. */
+/** Teaches Flick in half a minute. It is drawn live, so it stays sharp and can be dragged through. */
 export function Film() {
   const [playing, setPlaying] = useState(!still)
   const { ref, t, setT } = useClock(playing)
@@ -32,7 +32,7 @@ export function Film() {
     <section id="learn" className="fit relative isolate">
       <Scene />
       <div className="wrap">
-        <Reveal className="mb-[clamp(16px,3svh,32px)] flex flex-wrap items-end justify-between gap-x-10 gap-y-2"><TextReveal as="h2" whileInView text="Learn it in a minute." className="display text-[clamp(36px,min(4.6vw,7.4svh),64px)]" /><p className="lede !text-ink/80">Seven things, and then you know Flick.</p></Reveal>
+        <Reveal className="mb-[clamp(16px,3svh,32px)] flex flex-wrap items-end justify-between gap-x-10 gap-y-2"><TextReveal as="h2" whileInView text="See how it works." className="display text-[clamp(36px,min(4.6vw,7.4svh),64px)]" /><p className="lede !text-ink/80">Half a minute, start to finish.</p></Reveal>
         <Reveal y={36}>
           <div ref={ref} role="group" aria-label="How Flick works, a short film" className="screen">
             <div data-wall="0.5 0.42 0.7" className="stage relative isolate flex h-[clamp(440px,calc(100svh-270px),640px)] flex-col items-center overflow-hidden max-md:h-[clamp(500px,calc(100svh-230px),600px)]" style={{ fontFamily: "var(--font-app)" }} onClick={(e) => { if (!(e.target as HTMLElement).closest("[data-bar]")) toggle() }}>
@@ -46,7 +46,7 @@ export function Film() {
                   onKeyDown={(e) => { const by = { ArrowRight: 2, ArrowLeft: -2, PageUp: 6, PageDown: -6 }[e.key]; if (by) { e.preventDefault(); setT(clamp(at + by, 0, total)) } }}>
                   {film.map((p, i) => <i key={p.name} title={p.name} className={`h-1.5 overflow-hidden rounded-full bg-signal/25 transition-[height] duration-300 ${held ? "!h-2.5" : ""}`} style={{ flexGrow: p.length }}><i className="block h-full rounded-full bg-blue" style={{ width: `${clamp((at - starts[i]) / p.length) * 100}%` }} /></i>)}
                 </div>
-                <span className="w-[92px] truncate max-md:hidden">{piece.name}</span><span className="tabular-nums text-ink/75">{time(at)}</span>
+                <span className="w-[128px] whitespace-nowrap max-md:hidden">{piece.name}</span><span className="tabular-nums text-ink/75">{time(at)}</span>
               </div>
             </div>
           </div>
