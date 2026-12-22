@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { ChevronUp, CircleCheck, Hand, Mic, Pause, PhoneOff, Play, Square } from "lucide-react"
+import { ChevronUp, CircleCheck, CircleHelp, CircleStop, Hand, MessageCircle, Mic, Pause, PhoneOff, Play, Square } from "lucide-react"
 import { TextMorph } from "@/components/motion/text-morph"
 
 /* Flick's pill, part by part, at the app's own sizes and colours (Pill.swift, Activity.swift). */
@@ -19,7 +19,9 @@ export const Bars = ({ on, color = "bg-signal" }: { on: boolean; color?: string 
   </span>
 )
 const mark = "mx-auto shrink-0 text-signal"
-export const Done = () => <span className="grid size-6 shrink-0 place-items-center"><CircleCheck aria-hidden size={19} className={mark} fill="currentColor" stroke="#fff" strokeWidth={2.5} /></span>
+export const Done = ({ stopped }: { stopped?: boolean }) => <span className="grid size-6 shrink-0 place-items-center">{stopped ? <CircleStop aria-hidden size={19} className="text-ink/55" strokeWidth={2.4} /> : <CircleCheck aria-hidden size={19} className={mark} fill="currentColor" stroke="#fff" strokeWidth={2.5} />}</span>
+/** It said something, or is waiting for you to. */
+export const Told = ({ ask }: { ask?: boolean }) => <span className="grid size-6 shrink-0 place-items-center">{ask ? <CircleHelp aria-hidden size={19} className={mark} strokeWidth={2.4} /> : <MessageCircle aria-hidden size={17} className={mark} fill="currentColor" strokeWidth={1} />}</span>
 export const Asking = () => <span className="grid size-6 shrink-0 place-items-center"><Hand aria-hidden size={17} className={mark} fill="currentColor" strokeWidth={1.4} /></span>
 export const Held = () => <span className="grid size-6 shrink-0 place-items-center"><Pause aria-hidden size={16} className={mark} fill="currentColor" strokeWidth={0} /></span>
 

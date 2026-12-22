@@ -4,7 +4,8 @@
 @theme inline {
   --font-sans: "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-display: "Instrument Sans Variable", var(--font-sans);
-  --color-room: #eff1f4;
+  --color-room: #e6f0fc;
+  --font-app: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --color-ink: #10141c;
   --color-soft: #454d5b;
   --color-blue: #0b6bf2;
@@ -34,61 +35,88 @@
 /* EasyUI's names for the same things */
 :root { --bg: #fff; --surface: #fff; --surface-hover: #fff; --border: transparent; --border-hover: transparent; --text-primary: #10141c; --text-secondary: #10141c; }
 
-html { background: #eff1f4; color-scheme: light; -webkit-text-size-adjust: 100%; }
+html { background: #e6f0fc; color-scheme: light; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-body { margin: 0; font-family: var(--font-sans); color: #10141c; overflow-x: clip; -webkit-font-smoothing: antialiased; }
-button { cursor: pointer; }
-::selection { background: rgb(10 111 224 / 0.2); }
-:focus-visible { outline: 2px solid #0b6bf2; outline-offset: 3px; }
+/* The sky, until glass.ts draws it with its clouds, or where that can't run. */
+body { margin: 0; font-family: var(--font-sans); color: #10141c; overflow-x: clip; -webkit-font-smoothing: antialiased; background: linear-gradient(#e6f0fc 0.0%, #e4effc 14.3%, #e8f3fb 28.6%, #eff6f9 42.9%, #f7f7f5 57.1%, #f8f4f0 71.4%, #f0f2fa 85.7%, #dfebfc 100.0%); }
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+::selection { background: rgb(11 107 242 / 0.22); }
+:focus-visible { outline: 2.5px solid #0b6bf2; outline-offset: 2px; }
 input:focus-visible, textarea:focus-visible { outline: none; }
 
-.display { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 500; letter-spacing: -0.042em; line-height: 1.01; text-wrap: balance; }
-.lede { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; letter-spacing: -0.011em; color: #454d5b; text-wrap: pretty; }
+.display { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 500; letter-spacing: -0.042em; line-height: 1.02; text-wrap: balance; }
+.lede { font-size: clamp(16.5px, 1.3vw, 19px); line-height: 1.45; letter-spacing: -0.011em; text-wrap: pretty; }
 .wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
+.link { text-decoration: underline; text-decoration-color: rgb(16 20 28 / 0.3); text-underline-offset: 4px; transition: text-decoration-color 0.4s; }
+.link:hover { text-decoration-color: #10141c; }
+/* One part of the page, one screen. */
+.fit { display: flex; flex-direction: column; justify-content: center; min-height: min(100svh, 940px); padding-block: 40px; }
 
-@keyframes rise { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
-.rise { animation: rise 1.3s var(--ease-out) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); filter: blur(10px); } }
+.rise { animation: rise 1.2s var(--ease-out) backwards; }
 
-/* A piece of the desktop. The picture is drawn behind the page too. */
-.stage { background: linear-gradient(135deg, #dbecff, #8fc2ff 55%, #2a83f7); }
+/* The edge of a screen, and the desktop inside it. The picture is drawn behind the page too, so the edge has to be a border. */
+.screen { border-radius: 28px; }
+.stage { background: linear-gradient(135deg, #d3e8ff, #8fc2ff 55%, #2a83f7); border-radius: 28px; }
 .liquid .stage { background: none; }
+/* The same desktop without a screen around it. */
+.pane .stage { border-radius: 28px; }
 /* Glass is drawn behind the page (glass.ts). Here it is only a shape, until that is ready or where it can't run. */
 .glass { background: rgb(255 255 255 / 0.55); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 .liquid .glass { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-/* Glass with words behind it as well has to blur those too. */
-.over, .liquid .over { background: rgb(255 255 255 / 0.74); -webkit-backdrop-filter: blur(28px) saturate(150%); backdrop-filter: blur(28px) saturate(150%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7); }
-.window { border-radius: 16px; overflow: hidden; }
-/* A window further back: out of focus until something happens in it. */
-.far { background: linear-gradient(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.62)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7); transition: filter 1.4s var(--ease-out), opacity 1.4s var(--ease-out), scale 1.8s var(--ease-out); filter: blur(5px); opacity: 0.72; scale: 0.97; }
-.far[data-near="true"] { filter: blur(0); opacity: 1; scale: 1; }
-/* A solid card on the plain page. It lifts by being lighter, not by casting anything. */
-.card { background: #fff; }
+/* Windows on the practice computer. */
+.app { background: linear-gradient(rgb(255 255 255 / 0.88), rgb(248 251 255 / 0.74)); -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65); }
+.settings { background: rgb(247 251 255 / 0.84); -webkit-backdrop-filter: blur(34px) saturate(170%); backdrop-filter: blur(34px) saturate(170%); box-shadow: inset 0 0 0 0.65px rgb(16 20 28 / 0.12); }
+.app .settings { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.menu { background: rgb(248 251 255 / 0.9); -webkit-backdrop-filter: blur(30px) saturate(170%); backdrop-filter: blur(30px) saturate(170%); box-shadow: 0 0 0 0.5px rgb(16 20 28 / 0.2); font-family: var(--font-app); }
+.dock, .bar { background: rgb(255 255 255 / 0.42); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); }
+.bar { background: rgb(255 255 255 / 0.62); }
+.line, .chosen { background: rgb(255 255 255 / 0.55); }
 .well { background: rgb(16 20 28 / 0.055); }
-.knob { background: rgb(255 255 255 / 0.6); }
-.tint { background: #0b6bf2; color: #fff; transition: background 0.5s; }
-.tint:hover { background: #0a5ed6; }
+.tint { background: #0b6bf2; color: #fff; transition: background 0.3s; }
+.tint:hover { background: #0a5fd8; }
+.soft { background: rgb(12 19 32 / 0.085); transition: background 0.2s, transform 0.25s var(--ease-out); }
+.soft:not(:disabled):hover { background: rgb(12 19 32 / 0.14); }
+.soft:not(:disabled):active, .press:not(:disabled):active { transform: scale(0.96); }
+.press { transition: transform 0.25s var(--ease-out), background 0.3s, opacity 0.3s; }
+.dockicon { transition: transform 0.35s var(--ease-out); }
+.dockicon:hover { transform: translateY(-4px) scale(1.06); }
+.dockicon:active { transform: scale(0.92); }
+.freeform { background: linear-gradient(#fff, #e6effb); scale: 0.82; }
+.folder { display: block; width: 62px; height: 48px; border-radius: 4px 9px 9px 9px; background: linear-gradient(#7cc0ff, #3d94f6); position: relative; }
+.folder::before { content: ""; position: absolute; left: 0; top: -6px; width: 26px; height: 10px; border-radius: 5px 5px 0 0; background: #6ab4fc; }
+.keycap { background: rgb(255 255 255 / 0.72); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8), inset 0 -3px 0 rgb(16 20 28 / 0.08); }
+.page h3 { font-size: 25px; line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; }
+.page p { margin-top: 16px; font-size: 15px; line-height: 1.5; }
+.page b { display: block; font-weight: 600; }
+/* beUI's switch at the size of the app's. */
+.switch button { height: 22px; width: 38px; padding-inline: 2px; }
+.switch button[data-state="checked"] { background: #0b6bf2; }
+.switch button[data-state="unchecked"] { background: rgb(16 20 28 / 0.2); }
+.switch button > div { width: 18px; height: 18px; background: #fff; box-shadow: none; }
+.switch button > div > div { width: 18px; height: 18px; }
 
 /* Flick's own pill, to the app's measurements (flickSurface). */
-.pill { width: 408px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #10141c; border-radius: 24px; background: rgb(248 251 255 / 0.78); -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
-  box-shadow: inset 0 0 0 0.65px rgb(16 20 28 / 0.14), inset 0 1px 0.5px rgb(255 255 255 / 0.95); }
+.pill { width: 408px; max-width: 100%; font-family: var(--font-app); border-radius: 24px; background: rgb(244 250 255 / 0.8); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); box-shadow: inset 0 0 0 0.65px rgb(16 20 28 / 0.16); }
 /* What Flick draws on the screen as it works: an outline on the thing it is about to press, and a glow at the edges. */
-.aim { box-shadow: 0 0 0 2.5px #0b6bf2, 0 0 0 4px rgb(255 255 255 / 0.85); }
-.edges { box-shadow: inset 0 0 0 1px rgb(37 139 255 / 0.5), inset 0 0 14px 1px rgb(37 139 255 / 0.5); transition: opacity 0.9s; }
-.key { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; flex: none; transition: background 0.2s, transform 0.3s var(--ease-out); }
-.key:hover { background: rgb(12 19 32 / 0.07); }
-.key:active { transform: scale(0.9); }
-.choice { min-width: 64px; height: 32px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 600; transition: filter 0.2s, transform 0.3s var(--ease-out); }
-.choice:hover { filter: brightness(1.12); }
-.choice:active { transform: scale(0.96); }
+.aim { box-shadow: 0 0 0 2.5px #0b6bf2; }
+.edges { box-shadow: inset 0 0 0 1.5px rgb(37 139 255 / 0.6), inset 0 0 22px 2px rgb(37 139 255 / 0.55); transition: opacity 0.6s; }
+.key { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; flex: none; transition: background 0.15s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.2s; }
+button.key:not(.tint):not(:disabled):hover { background: rgb(12 19 32 / 0.12); }
+button.key:not(:disabled):active { transform: scale(0.88); }
+.choice { min-width: 64px; height: 32px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 600; transition: filter 0.15s, background 0.15s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.choice:not(.tint):hover { background: rgb(12 19 32 / 0.17); }
+.choice:active { transform: scale(0.95); }
+@media (max-width: 759px) { .pill .key { width: 36px; height: 36px; } .choice { height: 40px; } }
 @keyframes beat { 0%, 62%, 100% { opacity: 0.3; transform: none; } 28% { opacity: 1; transform: translateY(-2.5px); } }
-.beat { animation: beat 1.6s ease-in-out infinite; }
+.beat { animation: beat 1.35s ease-in-out infinite; }
 @keyframes level { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
 .level { animation: level 0.55s ease-in-out infinite alternate; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass, .over, .pill { background: rgb(243 247 252 / 0.95); } }
-@media (prefers-reduced-transparency: reduce) { .glass, .over, .pill { background: #f3f7fc; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass, .pill, .settings, .menu, .bar, .dock { background: rgb(243 248 254 / 0.96); } }
+@media (prefers-reduced-transparency: reduce) { .glass, .liquid .glass, .pill, .app, .settings, .menu, .bar, .dock { background: #f3f8fe; backdrop-filter: none; -webkit-backdrop-filter: none; } }

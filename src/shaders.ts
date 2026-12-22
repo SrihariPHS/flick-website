@@ -30,13 +30,30 @@ void main(){
   o=vec4(clamp(c+(grain(gl_FragCoord.xy)-.5)/140.,0.,1.),1.);
 }`
 
-/** The plain page, with a piece of that desktop in each stage. Positions are in pixels from the top left. */
+/** The sky behind the page, from morning at the top to evening at the bottom. `from` is how far down the page this part starts. */
+export const sky = `#version 300 es
+precision highp float;
+uniform vec2 size; uniform float from, tall; uniform vec3 day[8]; in vec2 uv; out vec4 o;
+vec2 turn(vec2 p){ p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))); return fract(sin(p)*43758.5453)*2.-1.; }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p), u=f*f*f*(f*(f*6.-15.)+10.); return .5+.8*mix(mix(dot(turn(i),f),dot(turn(i+vec2(1,0)),f-vec2(1,0)),u.x),mix(dot(turn(i+vec2(0,1)),f-vec2(0,1)),dot(turn(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y); }
+float cloud(vec2 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*noise(p); p=mat2(1.6,1.1,-1.1,1.6)*p+7.3; a*=.5; } return s; }
+void main(){
+  vec2 p=vec2(uv.x*size.x,(1.-uv.y)*size.y+from); float k=clamp(p.y/tall,0.,1.)*7.; int i=int(min(k,6.));
+  vec3 c=mix(day[i],day[i+1],smoothstep(0.,1.,k-float(i)));
+  // Two layers of soft cloud, wide and low, thinning out to clear sky between them.
+  vec2 q=vec2(p.x-size.x*.5,p.y)/vec2(760.,330.);
+  float a=cloud(q+.9*vec2(cloud(q*.6+3.),cloud(q*.6+9.))), b=cloud(q*vec2(.45,.7)+vec2(11.,4.));
+  c=mix(c,vec3(1.),smoothstep(.44,.72,a)*smoothstep(.40,.60,b)*.5);
+  o=vec4(c,1.);
+}`
+
+/** That sky, with a piece of the desktop in each stage. Positions are in pixels from the top left. */
 export const wall = `#version 300 es
 precision highp float;
-uniform vec2 res; uniform vec3 page; uniform int n; uniform vec4 box[3]; uniform vec4 crop[3]; uniform sampler2D art;
+uniform vec2 res; uniform sampler2D page; uniform int n; uniform vec4 box[3]; uniform vec4 crop[3]; uniform sampler2D art;
 in vec2 uv; out vec4 o;
 void main(){
-  vec2 p=vec2(uv.x,1.-uv.y)*res; vec3 c=page;
+  vec2 p=vec2(uv.x,1.-uv.y)*res; vec3 c=texture(page,uv).rgb;
   for(int i=0;i<n;i++){
     vec2 q=p-box[i].xy, b=box[i].zw, e=abs(q)-b+crop[i].w;
     float d=length(max(e,0.))+min(max(e.x,e.y),0.)-crop[i].w;
@@ -66,8 +83,9 @@ void main(){
 export const liquid = `#version 300 es
 precision highp float;
 #define MAX 14
-uniform vec2 res; uniform float px; uniform sampler2D sharp, soft; uniform int n; uniform vec4 box[MAX]; uniform vec2 how[MAX];
+uniform vec2 res; uniform float px; uniform sampler2D sharp, soft; uniform int n; uniform vec4 box[MAX]; uniform vec3 how[MAX];
 in vec2 uv; out vec4 o;
+float grain(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
 float one(vec2 p, vec4 b, float r){ vec2 q=abs(p-b.xy)-b.zw+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
 vec3 see(vec2 p){ return texture(soft,vec2(p.x,res.y-p.y)/res).rgb; }
 void main(){
@@ -82,7 +100,7 @@ void main(){
     // A hairline of light, brightest at the top left and picked up again at the far corner.
     float lit=dot(g,normalize(vec2(-.5,-.85))), line=1.-smoothstep(.2*px,1.*px,abs(d+.8*px));
     v=mix(v,vec3(1.),line*(.35+.65*lit*lit));
-    c=mix(c,v,clamp(.5-d,0.,1.));
+    c=mix(c,v,clamp(.5-d,0.,1.)*how[i].z);
   }
-  o=vec4(c,1.);
+  o=vec4(c+(grain(gl_FragCoord.xy)-.5)/170.,1.);
 }`

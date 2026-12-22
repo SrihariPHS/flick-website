@@ -21,22 +21,24 @@ export function useWidth() {
 }
 
 /** Seconds that only pass while the element is on screen and `running`. */
-export function useClock(running: boolean, start = 0) {
+export function useClock(running: boolean, start = 0, amount = 0.35) {
   const ref = useRef<HTMLDivElement>(null)
   const [t, setT] = useState(start)
   const [seen, setSeen] = useState(false)
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 })
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: amount })
     io.observe(ref.current!)
     return () => io.disconnect()
-  }, [])
+  }, [amount])
   useEffect(() => {
     if (!running || !seen) return
     let raf = 0
     let last = performance.now()
     const loop = (now: number) => {
-      setT((v) => v + Math.min(0.1, (now - last) / 1000))
+      // Worked out here, not inside the update: React may run that later, when `last` has moved on.
+      const gone = Math.min(0.1, Math.max(0, now - last) / 1000)
       last = now
+      setT((v) => v + gone)
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)

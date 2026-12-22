@@ -1,14 +1,16 @@
-import { gauss, liquid, quad, silk, wall } from "./shaders"
+import { gauss, liquid, quad, silk, sky, wall } from "./shaders"
 
-/* Draws what stands behind the page: the desktop, and the liquid glass that every panel is made of. Each section has its own
+/* Draws what stands behind the page: the sky, the desktop, and the liquid glass that every panel is made of. Each section has its own
    canvas (<Scene>), which scrolls with it. In that section, [data-wall] is a stage that shows the desktop and [data-glass] is
    a piece of glass. A canvas is only drawn again when something on it has moved. */
 
-const PAGE = [0.937, 0.945, 0.957] // --color-room
+/** The sky from the top of the page to the bottom: morning, midday, a warm afternoon, and a clear evening. index.css has the same. */
+export const day = ["#e6f0fc", "#e4effc", "#e8f3fb", "#eff6f9", "#f7f7f5", "#f8f4f0", "#f0f2fa", "#dfebfc"]
+const rgb = day.flatMap((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255))
 
 export type Glass = { stop: () => void }
 type Target = { tex: WebGLTexture; fb: WebGLFramebuffer; w: number; h: number }
-type Scene = { canvas: HTMLCanvasElement; host: HTMLElement; out: CanvasRenderingContext2D; seen: boolean; was: string; full?: Target; a?: Target; b?: Target }
+type Scene = { canvas: HTMLCanvasElement; host: HTMLElement; out: CanvasRenderingContext2D; seen: boolean; was: string; sky?: string; full?: Target; air?: Target; a?: Target; b?: Target }
 
 export function startGlass(): Glass {
   const phone = matchMedia("(max-width: 759px)").matches
@@ -30,7 +32,7 @@ export function startGlass(): Glass {
     const at = new Map<string, WebGLUniformLocation | null>()
     return { p, u: (name: string) => { if (!at.has(name)) at.set(name, gl.getUniformLocation(p, name)); return at.get(name)! } }
   }
-  const [paint, stage, blur, glass] = [program(silk), program(wall), program(gauss), program(liquid)]
+  const [paint, stage, blur, glass, air] = [program(silk), program(wall), program(gauss), program(liquid), program(sky)]
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
   gl.enableVertexAttribArray(0)
@@ -42,19 +44,19 @@ export function startGlass(): Glass {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   }
-  const target = (w: number, h: number): Target => {
+  const target = (w: number, h: number, fine = false): Target => {
     const tex = gl.createTexture()
     const fb = gl.createFramebuffer()
     gl.bindTexture(gl.TEXTURE_2D, tex)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+    gl.texImage2D(gl.TEXTURE_2D, 0, fine ? gl.RGB10_A2 : gl.RGBA8, w, h, 0, gl.RGBA, fine ? gl.UNSIGNED_INT_2_10_10_10_REV : gl.UNSIGNED_BYTE, null)
     smooth()
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
     return { tex, fb, w, h }
   }
   const free = (s: Scene) => {
-    for (const t of [s.full, s.a, s.b]) if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb) }
-    s.full = s.a = s.b = undefined
+    for (const t of [s.full, s.air, s.a, s.b]) if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb) }
+    s.full = s.air = s.a = s.b = undefined
   }
   const onto = (t: Target | null, w: number, h: number) => { gl.bindFramebuffer(gl.FRAMEBUFFER, t?.fb ?? null); gl.viewport(0, 0, w, h) }
   const use = (t: WebGLTexture, unit = 0) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t) }
@@ -74,11 +76,16 @@ export function startGlass(): Glass {
   /** Less detail if this computer can't keep up. */
   let detail = Math.min(devicePixelRatio, phone ? 2 : innerWidth > 1800 ? 1.5 : 2)
 
+  // The sky keeps its place when a question opens and the page grows, so the colours don't slide.
+  let tall = 1, wide = 0
+  const measure = () => { if (innerWidth !== wide) { wide = innerWidth; tall = document.documentElement.scrollHeight } }
+
   const draw = (s: Scene) => {
     const r = s.host.getBoundingClientRect()
     if (!r.width) return
     const px = Math.min(detail, Math.sqrt(6e6 / (r.width * r.height)))
     const [w, h] = [Math.round(r.width * px), Math.round(r.height * px)]
+    const from = r.top + scrollY
     const at: number[] = [], how: number[] = []
 
     s.host.querySelectorAll<HTMLElement>("[data-wall]").forEach((el) => {
@@ -96,17 +103,20 @@ export function startGlass(): Glass {
       const css = getComputedStyle(el).borderTopLeftRadius // a share of the width while motion is stretching it
       const round = css.includes("%") ? (parseFloat(css) / 100) * b.width : parseFloat(css) * scale
       box.push((b.left + b.width / 2 - r.left) * px, (b.top + b.height / 2 - r.top) * px, (b.width / 2) * px, (b.height / 2) * px)
-      opt.push(Math.min(round, b.width / 2, b.height / 2) * px, Number(el.dataset.white ?? 0.5))
+      const fade = el.closest("[data-reveal]")
+      opt.push(Math.min(round, b.width / 2, b.height / 2) * px, Number(el.dataset.white ?? 0.5), fade ? Number(getComputedStyle(fade).opacity) : 1)
     }
 
     // Nothing has moved: leave the picture as it is.
-    const now = [w, h, ...at.map((v) => v.toFixed(1)), ...box.map((v) => v.toFixed(1)), ...opt.map((v) => v.toFixed(2))].join()
+    const now = [w, h, Math.round(from), tall, ...at.map((v) => v.toFixed(1)), ...box.map((v) => v.toFixed(1)), ...opt.map((v) => v.toFixed(2))].join()
     if (now === s.was) return
     s.was = now
 
     if (s.full?.w !== w || s.full.h !== h) {
       free(s)
       s.full = target(w, h)
+      s.air = target(Math.ceil(r.width / 4), Math.ceil(r.height / 4), true)
+      s.sky = ""
       const small = [Math.max(1, Math.round(r.width / 3)), Math.max(1, Math.round(r.height / 3))] as const
       s.a = target(...small)
       s.b = target(...small)
@@ -115,11 +125,25 @@ export function startGlass(): Glass {
     }
     if (board.width < w || board.height < h) { board.width = Math.max(board.width, w); board.height = Math.max(board.height, h) }
 
+    const above = `${Math.round(from)} ${tall}`
+    if (s.sky !== above) {
+      s.sky = above
+      gl.useProgram(air.p)
+      onto(s.air!, s.air!.w, s.air!.h)
+      gl.uniform2f(air.u("size"), r.width, r.height)
+      gl.uniform1f(air.u("from"), from)
+      gl.uniform1f(air.u("tall"), tall)
+      gl.uniform3fv(air.u("day"), rgb)
+      go()
+    }
+
     gl.useProgram(stage.p)
     onto(s.full, w, h)
+    use(s.air!.tex, 1)
     use(art.tex)
+    gl.uniform1i(stage.u("art"), 0)
+    gl.uniform1i(stage.u("page"), 1)
     gl.uniform2f(stage.u("res"), w, h)
-    gl.uniform3fv(stage.u("page"), PAGE)
     gl.uniform1i(stage.u("n"), at.length / 4)
     if (at.length) { gl.uniform4fv(stage.u("box"), at); gl.uniform4fv(stage.u("crop"), how) }
     go()
@@ -145,7 +169,7 @@ export function startGlass(): Glass {
     gl.uniform2f(glass.u("res"), w, h)
     gl.uniform1f(glass.u("px"), px)
     gl.uniform1i(glass.u("n"), box.length / 4)
-    if (box.length) { gl.uniform4fv(glass.u("box"), box); gl.uniform2fv(glass.u("how"), opt) }
+    if (box.length) { gl.uniform4fv(glass.u("box"), box); gl.uniform3fv(glass.u("how"), opt) }
     go()
     s.out.drawImage(board, 0, 0, w, h, 0, 0, w, h)
   }
@@ -158,6 +182,7 @@ export function startGlass(): Glass {
     last = t
     slow = Math.max(0, slow + (gap > 24 && gap < 200 ? 1 : -0.5))
     if (slow > 30 && detail > 1) { detail = Math.max(1, detail * 0.8); slow = 0 }
+    measure()
     for (const s of scenes) if (s.seen) draw(s)
   }
   const loop = (t: number) => { raf = requestAnimationFrame(loop); frame(t) }
