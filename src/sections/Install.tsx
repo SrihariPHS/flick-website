@@ -34,7 +34,7 @@ export function Install() {
       <Scene />
       <div data-wall="0.5 0.44 0.8" className="stage absolute inset-2 -z-20 md:inset-2.5" />
       <div className="wrap max-w-[760px]">
-        <Reveal className="text-center"><img src="/flick.svg" alt="" width={104} height={104} className="mx-auto size-[clamp(72px,12svh,104px)]" />
+        <Reveal className="text-center"><img src="flick.svg" alt="" width={104} height={104} className="mx-auto size-[clamp(72px,12svh,104px)]" />
           <TextReveal as="h2" whileInView text="Get Flick." className="display mt-2 text-[clamp(44px,min(6.4vw,10svh),88px)]" />
           <p className="lede mx-auto mt-3 max-w-[30em] !text-ink/80">It’s free. Copy one line and you’re nearly there.</p></Reveal>
         <div className="mt-[clamp(18px,4svh,40px)] flex flex-col gap-4">{[mine, others].map((w, i) => <Reveal key={w.name} delay={0.08 * i}><Line way={w} first={!i} /></Reveal>)}</div>

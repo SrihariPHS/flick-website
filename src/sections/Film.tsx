@@ -22,7 +22,7 @@ export function Film() {
   const over = t >= total
   useEffect(() => { if (over && playing) setPlaying(false) }, [over, playing])
   const at = Math.min(total - 0.01, t)
-  const n = starts.findIndex((s, i) => at < starts[i + 1])
+  const n = starts.findIndex((_, i) => at < starts[i + 1])
   const piece = film[n]
   const part = at - starts[n]
   const toggle = () => { if (over) setT(0); setPlaying(over || !playing) }

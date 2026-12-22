@@ -39,7 +39,7 @@ export function Nook() {
                 </DynamicIsland></span>
               </button>
               <p className="absolute inset-x-0 top-[50%] text-center text-[15px] font-medium text-ink/75">Press the notch to {open ? "close" : "open"} it</p>
-              <div aria-hidden className="absolute inset-x-0 bottom-3 flex justify-center"><div className="dock flex gap-1.5 rounded-[20px] p-1.5 sm:gap-2">{dock.map((n, i) => <img key={n} src={`/icons/${n}.png`} alt="" loading="lazy" className={`size-11 md:size-[50px] ${i > 5 ? "max-md:hidden" : ""}`} />)}</div></div>
+              <div aria-hidden className="absolute inset-x-0 bottom-3 flex justify-center"><div className="dock flex gap-1.5 rounded-[20px] p-1.5 sm:gap-2">{dock.map((n, i) => <img key={n} src={`icons/${n}.png`} alt="" loading="lazy" className={`size-11 md:size-[50px] ${i > 5 ? "max-md:hidden" : ""}`} />)}</div></div>
             </div>
           </div>
         </Reveal>

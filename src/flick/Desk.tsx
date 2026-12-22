@@ -184,7 +184,7 @@ function Safari() {
       ]} />
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div key={s.site + spin} data-page data-lenis-prevent initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.3 }} className="h-full overflow-y-auto overscroll-contain px-7 py-6 max-md:px-5">
-          {s.site ? <div className="page">{pages[s.site]}</div> : <><h3 className="text-[15px] font-semibold">Favourites</h3><div className="mt-4 grid grid-cols-3 gap-3">{Object.entries(sites).map(([k, n]) => <button key={k} type="button" data-at={`site-${k}`} data-what={`That opens ${n}.`} onClick={() => openSite(k)} className="press grid justify-items-center gap-2 rounded-[22px] p-3 text-[13px] font-medium hover:bg-signal/[0.09]"><img src={`/icons/${{ walks: "maps", weather: "photos", recipes: "notes" }[k]}.png`} alt="" className="size-14" />{n}</button>)}</div></>}
+          {s.site ? <div className="page">{pages[s.site]}</div> : <><h3 className="text-[15px] font-semibold">Favourites</h3><div className="mt-4 grid grid-cols-3 gap-3">{Object.entries(sites).map(([k, n]) => <button key={k} type="button" data-at={`site-${k}`} data-what={`That opens ${n}.`} onClick={() => openSite(k)} className="press grid justify-items-center gap-2 rounded-[22px] p-3 text-[13px] font-medium hover:bg-signal/[0.09]"><img src={`icons/${{ walks: "maps", weather: "photos", recipes: "notes" }[k]}.png`} alt="" className="size-14" />{n}</button>)}</div></>}
         </motion.div>
       </AnimatePresence>
     </Win>
@@ -198,10 +198,10 @@ function Freeform() {
   return (
     <Win app="freeform" tools={<><Tool what="That’s Undo. It takes away your last line." label="Undo" off={!s.ink.length} onClick={() => set((v) => ({ ink: v.ink.slice(0, -1) }))}><Undo2 size={16} strokeWidth={2.2} /></Tool><Tool what="That’s Clear. It empties the board." label="Clear" off={!s.ink.length} onClick={() => set({ ink: [] })}><Eraser size={16} strokeWidth={2.2} /></Tool></>}>
       <div className="h-full p-4">
-        <svg data-at="board" data-what="That’s the board. Draw on it with your pointer." viewBox="0 0 100 100" className="size-full cursor-crosshair touch-none overflow-visible" fill="none" stroke="#0e93d6" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Drawing board"
+        <svg data-at="board" data-what="That’s the board. Draw on it with your pointer." viewBox="0 0 100 100" className="size-full cursor-crosshair touch-pan-y overflow-visible" fill="none" stroke="#0e93d6" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Drawing board"
           onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); line.current = [at(e)]; set((v) => ({ ink: [...v.ink, pathOf([at(e), at(e)])] })) }}
           onPointerMove={(e) => { const l = line.current; if (!l) return; l.push(at(e)); set((v) => ({ ink: [...v.ink.slice(0, -1), pathOf(l)] })) }}
-          onPointerUp={() => { line.current = null }} onPointerCancel={() => { line.current = null }}>
+          onPointerUp={() => { line.current = null }} onPointerCancel={() => { if (line.current) set((v) => ({ ink: v.ink.slice(0, -1) })); line.current = null }}>
           <rect x={-100} y={-20} width={300} height={140} fill="transparent" stroke="none" />
           {s.ink.map((d, i) => <path key={i} d={d} />)}
         </svg>
@@ -238,12 +238,13 @@ function Music() {
 }
 
 const dock: App[] = ["notes", "messages", "calendar", "safari", "freeform", "music"]
-const art = (a: App) => (a === "freeform" ? <span className="freeform grid size-full place-items-center rounded-[22.5%]"><svg viewBox="0 0 24 24" className="w-[64%]" fill="none" stroke="#0e93d6" strokeWidth={2.2} strokeLinecap="round"><path d="M3 15c3-9 6-9 7-3s4 6 5 0 4-5 6-3" /></svg></span> : <img src={`/icons/${a}.png`} alt="" className="size-full" draggable={false} />)
+const art = (a: App) => (a === "freeform" ? <span className="freeform grid size-full place-items-center rounded-[22.5%]"><svg viewBox="0 0 24 24" className="w-[64%]" fill="none" stroke="#0e93d6" strokeWidth={2.2} strokeLinecap="round"><path d="M3 15c3-9 6-9 7-3s4 6 5 0 4-5 6-3" /></svg></span> : <img src={`icons/${a}.png`} alt="" className="size-full" draggable={false} />)
 
 export function Desk({ onUse, idea }: { onUse?: () => void; idea?: Idea }) {
   const s = useFlick()
   const ref = useRef<HTMLDivElement>(null)
   const near = useRef(false)
+  const thumb = useRef(false)
   const phone = useWidth() < 760
   useEffect(() => { setDesk(ref.current); return () => setDesk(null) }, [])
   // The app's own keys, while the pointer or the keyboard is on the practice computer.
@@ -269,7 +270,9 @@ export function Desk({ onUse, idea }: { onUse?: () => void; idea?: Idea }) {
       <div ref={ref} role="region" aria-label="Practice computer" className="desk relative isolate size-full" style={{ fontFamily: "var(--font-app)" }}
         onPointerEnter={() => { near.current = true }} onPointerLeave={() => { near.current = false }}
         onPointerMove={(e) => { const w = (e.target as HTMLElement).closest<HTMLElement>("[data-what]"); if (w) under.what = w.dataset.what!; if (s.ring) { const r = ref.current!.getBoundingClientRect(); setMine({ x: e.clientX - r.left, y: e.clientY - r.top }) } }}
-        onPointerDownCapture={(e) => { onUse?.(); const w = (e.target as HTMLElement).closest<HTMLElement>("[data-what]"); if (w) under.what = w.dataset.what!; if (!(e.target as HTMLElement).closest("[data-pill]")) takeOver() }}>
+        onPointerDownCapture={(e) => { const use = !(thumb.current = e.pointerType === "touch"); if (use) onUse?.(); const w = (e.target as HTMLElement).closest<HTMLElement>("[data-what]"); if (w) under.what = w.dataset.what!; if (use && !(e.target as HTMLElement).closest("[data-pill]")) takeOver() }}
+        // A thumb may only be scrolling past, so it counts once it has tapped.
+        onClickCapture={(e) => { if (!thumb.current || !e.isTrusted) return; onUse?.(); if (!(e.target as HTMLElement).closest("[data-pill]")) takeOver() }}>
         <AnimatePresence>{s.open.map((a) => (a === "settings" ? <div key={a} className="contents">{settings()}</div> : <Open key={a} app={Apps[a]} />))}</AnimatePresence>
         {/* What it is about to press, as the app marks it */}
         <Aim at={s.aim} desk={ref} />
@@ -284,7 +287,7 @@ export function Desk({ onUse, idea }: { onUse?: () => void; idea?: Idea }) {
           <TooltipProvider><Dock size={phone ? 42 : 48} className="dock border-0 !rounded-[26px] !px-2 !py-2 max-md:gap-1">
             {dock.map((a) => <DockItem key={a}><Tooltip content={appName(a)} sideOffset={10} className="tip"><button type="button" data-at={`dock-${a}`} data-what={`That opens ${appName(a)}.`} aria-label={`Open ${appName(a)}`} onClick={() => front(a)} className="dockicon relative size-full">{art(a)}<i className={`absolute -bottom-[4px] left-1/2 size-[3.5px] -translate-x-1/2 rounded-full bg-ink/70 transition-opacity duration-300 ${s.open.includes(a) ? "" : "opacity-0"}`} /></button></Tooltip></DockItem>)}
             <DockSeparator className="h-8 bg-signal/25 max-md:mx-0" />
-            <DockItem><Tooltip content="Flick" sideOffset={10} className="tip"><button type="button" aria-label={s.shown ? "Hide Flick" : "Show Flick"} data-what="That’s Flick. It shows or hides the pill." onClick={() => (s.shown ? hide() : show())} className="dockicon size-full"><img src="/flick.svg" alt="" className="size-full" draggable={false} /></button></Tooltip></DockItem>
+            <DockItem><Tooltip content="Flick" sideOffset={10} className="tip"><button type="button" aria-label={s.shown ? "Hide Flick" : "Show Flick"} data-what="That’s Flick. It shows or hides the pill." onClick={() => (s.shown ? hide() : show())} className="dockicon size-full"><img src="flick.svg" alt="" className="size-full" draggable={false} /></button></Tooltip></DockItem>
           </Dock></TooltipProvider>
         </div>
         {s.ring && <i className="pointer-events-none absolute left-0 top-0 z-[80] -ml-[22px] -mt-[22px] size-11 rounded-full border-[3px] border-line bg-blue/10" style={{ transform: `translate(${mine.x}px,${mine.y}px)` }} />}

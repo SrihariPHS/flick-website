@@ -168,7 +168,7 @@ function Privacy() {
 
 function About() {
   return <>
-    <div className="flex items-center gap-3.5"><img src="/flick.svg" alt="" className="size-16" /><div><b className="text-[19px] font-semibold">Flick</b><p className="text-[12px] text-ink/70">The practice one, on this page</p></div></div>
+    <div className="flex items-center gap-3.5"><img src="flick.svg" alt="" className="size-16" /><div><b className="text-[19px] font-semibold">Flick</b><p className="text-[12px] text-ink/70">The practice one, on this page</p></div></div>
     <Row title="Microphone and speech" about="Check your input and the speech model."><Btn onClick={() => set({ tab: "Voice" })}>Open Voice</Btn></Row>
     <Row title="Source and updates"><Btn onClick={() => open("https://github.com/SrihariPHS/Flick", "_blank", "noopener")}>Open GitHub</Btn></Row>
   </>
@@ -190,7 +190,7 @@ export function SettingsWindow({ tab, onTab, onClose, auto, drag }: { tab: Tab; 
     <div className="settings @container flex size-full overflow-hidden rounded-[30px]" style={{ fontFamily: "var(--font-app)" }}>
       <div className="flex size-full min-h-0 @max-[560px]:flex-col">
         <div className="flex w-[172px] shrink-0 flex-col bg-signal/[0.06] p-3 pt-4 @max-[560px]:w-full @max-[560px]:p-2" onPointerDown={(e) => { if (!(e.target as HTMLElement).closest("button")) drag?.(e) }}>
-          <div className="mb-3.5 flex items-center gap-2 pl-2.5 text-[15px] font-semibold @max-[560px]:hidden"><img src="/flick.svg" alt="" className="-m-1 size-7" />Settings</div>
+          <div className="mb-3.5 flex items-center gap-2 pl-2.5 text-[15px] font-semibold @max-[560px]:hidden"><img src="flick.svg" alt="" className="-m-1 size-7" />Settings</div>
           <div ref={strip} role="tablist" aria-label="Settings" className="relative flex flex-col gap-0.5 @max-[560px]:flex-row @max-[560px]:overflow-x-auto @max-[560px]:[scrollbar-width:none]">
             {tabs.map(([t, I], i) => {
               const on = t === tab
