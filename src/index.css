@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geologica/slnt.css";
+
+@theme inline {
+  --font-sans: "Geologica Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-app: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --color-ice: #e6f3fd;
+  --color-ink: #03132f;
+  --color-mint: #63e6cf;
+  --color-send: #006fe6;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The page's colour, which the pill can change. The field behind it (field.ts) uses the same names. */
+:root { --deep: #0b3fae; --mid: #1b74e4; --lit: #3fbffa; }
+:root[data-tone="red"] { --deep: #8e1020; --mid: #dc2f35; --lit: #ff8a70; }
+:root[data-tone="green"] { --deep: #05523f; --mid: #0c8f66; --lit: #6fe3a4; }
+:root[data-tone="night"] { --deep: #040a1c; --mid: #10234f; --lit: #4a78c8; }
+
+html { background: var(--deep); color-scheme: light; -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body { margin: 0; font-family: var(--font-sans); color: #fff; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+button { cursor: pointer; }
+::selection { background: rgb(255 255 255 / 0.3); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+input:focus-visible, textarea:focus-visible { outline: none; }
+
+.display { font-weight: 500; letter-spacing: -0.038em; line-height: 0.98; text-wrap: balance; }
+.lede { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.5; font-weight: 350; text-wrap: pretty; }
+.wrap { width: min(1240px, 100% - 48px); margin-inline: auto; }
+
+/* The headline comes in leaning, as if flicked, and straightens up. */
+@keyframes flicked { from { font-variation-settings: "slnt" -12; transform: translateX(-0.55em); opacity: 0; filter: blur(8px); } }
+.flicked { animation: flicked 0.9s var(--ease-out) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+.rise { animation: rise 0.7s var(--ease-out) backwards; }
+
+/* Flick's own pill: the same sizes and glass as the app (Pill.swift). */
+.pill { font-family: var(--font-app); color: #fff; border-radius: 24px; background: rgb(20 26 35 / 0.86); -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.12), 0 3px 7px rgb(0 0 0 / 0.12), 0 22px 50px -14px rgb(2 14 44 / 0.5); }
+.key { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; flex: none; transition: background 0.12s, transform 0.2s var(--ease-out); }
+.key:hover { background: rgb(255 255 255 / 0.13); }
+.key:active { transform: scale(0.88); }
+.choice { height: 32px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 600; transition: filter 0.12s, transform 0.2s var(--ease-out); }
+.choice:hover { filter: brightness(1.12); }
+.choice:active { transform: scale(0.95); }
+@keyframes beat { 0%, 62%, 100% { opacity: 0.3; transform: none; } 28% { opacity: 1; transform: translateY(-2.5px); } }
+.beat { animation: beat 1.35s ease-in-out infinite; }
+@keyframes level { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+.level { animation: level 0.42s ease-in-out infinite alternate; }
+
+.glass { background: rgb(255 255 255 / 0.11); -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13), inset 0 1px 0 rgb(255 255 255 / 0.18); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; padding: 0 26px; border-radius: 99px; font-size: 16px; font-weight: 550; transition: transform 0.25s var(--ease-out), background 0.15s; }
+.btn:active { transform: scale(0.96); }
+.window { font-family: var(--font-app); border-radius: 14px; overflow: hidden; background: #fff; color: #10141b; box-shadow: 0 0 0 0.5px rgb(3 19 47 / 0.25), 0 24px 60px -18px rgb(3 19 47 / 0.5); }
+
+details summary { list-style: none; cursor: pointer; }
+details summary::-webkit-details-marker { display: none; }
+details[open] .plus { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}

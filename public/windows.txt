@@ -1,0 +1,3 @@
+# Installs or updates Flick on Windows. It runs Flick's own installer from its page on GitHub,
+# which checks the download before it installs: https://github.com/SrihariPHS/Flick/blob/main/Windows/Install.ps1
+& ([scriptblock]::Create((Invoke-RestMethod 'https://raw.githubusercontent.com/SrihariPHS/Flick/windows-native-6/Windows/Install.ps1')))
