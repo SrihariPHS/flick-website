@@ -6,9 +6,8 @@ import { Desk } from "@/flick/Desk"
 import { useFlick } from "@/flick/store"
 import { goTo } from "@/page"
 import { onWindows, still, useClock } from "@/platform"
-import { Scene } from "@/ui/Scene"
 
-const lines = ["Add oat milk to groceries", "Put dinner on Friday at 7", "Draw a sailboat", "Tell Maya I’m on my way"]
+const lines = ["Put dinner on Friday at 7", "Fill in my receipts", "Tell Maya I’m on my way"]
 const REST = 3
 
 /** The first screen is Flick itself. It works through a few requests until you touch anything; after that it only suggests. */
@@ -31,8 +30,7 @@ export function Hero() {
   const use = useCallback(() => setMine(true), [])
   return (
     <section id="top" className="relative isolate flex min-h-svh flex-col pb-[clamp(24px,4svh,44px)]">
-      <Scene />
-      <div data-wall="0.5 0.5 0.9" className="stage absolute inset-2 -z-20 md:inset-2.5"><i className="edges absolute inset-0 rounded-[inherit]" style={{ opacity: s.edges ? 1 : 0 }} /></div>
+      <div className="stage absolute inset-2 -z-20 md:inset-2.5"><i className="edges absolute inset-0 rounded-[inherit]" style={{ opacity: s.edges ? 1 : 0 }} /></div>
       <header className="wrap mt-3 flex h-[72px] shrink-0 items-center justify-between max-md:h-16">
         <a href="#top" className="flex items-center gap-1 text-[20px] font-semibold tracking-[-0.03em]"><img src="flick.svg" alt="" width={42} height={42} />Flick</a>
         <nav aria-label="On this page" className="flex items-center text-[15px] font-medium">

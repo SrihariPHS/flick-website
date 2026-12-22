@@ -34,7 +34,6 @@ function General() {
   return <>
     <Toggle title="Open at login" of="login" />
     <Toggle title="Show Flick in Nook’s notch" about="Used when Nook is open and you have allowed it." of="nook" />
-    <Row title="Position" about="Drag the pill anywhere. It remembers its place on each display."><Btn onClick={() => dispatchEvent(new Event("flick-home"))}>Reset</Btn></Row>
     <Line />
     <b className="text-[14px] font-semibold">Keyboard</b>
     <div className="flex flex-col gap-2 text-[13px]">{[["Ask Flick, or put it away", keys.ask], ["Start or end a call", keys.call], ...(keys.stop ? [["Stop everything", keys.stop]] : []), ["Send, or a new line", "↩ or ⇧ ↩"], ["Close", "esc"]].map(([a, b]) => <div key={a} className="flex items-center justify-between gap-3"><span className="text-ink/70">{a}</span><kbd className="rounded-[6px] bg-signal/[0.14] px-2 py-0.5 font-sans text-[12px] font-semibold">{b}</kbd></div>)}</div>
@@ -182,14 +181,14 @@ export function Page({ tab }: { tab: Tab }) {
 }
 
 /** The whole window. */
-export function SettingsWindow({ tab, onTab, onClose, drag }: { tab: Tab; onTab: (t: Tab) => void; onClose?: () => void; drag?: (e: React.PointerEvent) => void }) {
+export function SettingsWindow({ tab, onTab, onClose }: { tab: Tab; onTab: (t: Tab) => void; onClose?: () => void }) {
   const glider = onClose ? "desk-tab" : "tab"
   const strip = useRef<HTMLDivElement>(null)
   useEffect(() => { const b = strip.current?.querySelector<HTMLElement>('[aria-selected="true"]'), p = strip.current; if (b && p && p.scrollWidth > p.clientWidth) p.scrollTo({ left: b.offsetLeft - p.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }) }, [tab])
   return (
     <div className="settings @container flex size-full overflow-hidden rounded-[30px]" style={{ fontFamily: "var(--font-app)" }}>
       <div className="flex size-full min-h-0 @max-[560px]:flex-col">
-        <div className="flex w-[172px] shrink-0 flex-col bg-signal/[0.06] p-3 pt-4 @max-[560px]:w-full @max-[560px]:p-2" onPointerDown={(e) => { if (!(e.target as HTMLElement).closest("button")) drag?.(e) }}>
+        <div className="flex w-[172px] shrink-0 flex-col bg-signal/[0.06] p-3 pt-4 @max-[560px]:w-full @max-[560px]:p-2">
           <div className="mb-3.5 flex items-center gap-2 pl-2.5 text-[15px] font-semibold @max-[560px]:hidden"><img src="flick.svg" alt="" className="-m-1 size-7" />Settings</div>
           <div ref={strip} role="tablist" aria-label="Settings" className="relative flex flex-col gap-0.5 @max-[560px]:flex-row @max-[560px]:overflow-x-auto @max-[560px]:[scrollbar-width:none]">
             {tabs.map(([t, I], i) => {
@@ -206,7 +205,7 @@ export function SettingsWindow({ tab, onTab, onClose, drag }: { tab: Tab; onTab:
           </div>
         </div>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col pb-3 pl-[22px] pr-3 pt-3.5 @max-[560px]:pl-4 @max-[560px]:pt-1">
-          <div className="flex h-9 shrink-0 items-center justify-between" onPointerDown={(e) => { if (!(e.target as HTMLElement).closest("button")) drag?.(e) }}><h3 className="text-[19px] font-semibold tracking-[-0.02em]">{tab}</h3>{onClose && <button type="button" className="key" aria-label="Close settings" data-at="close-settings" onClick={onClose}><X size={16} strokeWidth={2.6} /></button>}</div>
+          <div className="flex h-9 shrink-0 items-center justify-between"><h3 className="text-[19px] font-semibold tracking-[-0.02em]">{tab}</h3>{onClose && <button type="button" className="key" aria-label="Close settings" data-at="close-settings" onClick={onClose}><X size={16} strokeWidth={2.6} /></button>}</div>
           <div className="relative min-h-0 flex-1">
             <AnimatePresence initial={false}>
               <motion.div key={tab} role="tabpanel" aria-label={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} className="absolute inset-0 flex flex-col gap-4 overflow-y-auto overscroll-contain pb-2 pr-3 pt-3 [scrollbar-width:thin] *:shrink-0" data-lenis-prevent={onClose ? "" : undefined}><Page tab={tab} /></motion.div>

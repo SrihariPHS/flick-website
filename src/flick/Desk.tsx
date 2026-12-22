@@ -1,7 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
-import { AnimatePresence, motion, useDragControls, useTransform } from "motion/react"
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
+import { AnimatePresence, motion, useTransform } from "motion/react"
 import { ArrowUp, ChevronLeft, Copy, Eraser, MessageCircle, Pause, Play, Plus, RotateCw, Share, SkipBack, SkipForward, Trash2, Undo2, X } from "lucide-react"
-import { pathOf } from "@/drawings"
 import { still, useWidth } from "@/platform"
 import { Dock, DockItem, DockSeparator } from "@/components/motion/dock"
 import { DrawCheckbox } from "@/components/easyui/DrawCheckbox"
@@ -17,7 +16,6 @@ import { days, front, get, id, receipts, set, shut, useFlick, type App } from ".
 
 /* The practice computer: six small apps that really work, by hand or through Flick. */
 
-const Around = createContext<RefObject<HTMLDivElement | null>>({ current: null })
 const places: Record<App, string> = {
   notes: "left-[1.5%] top-[84px] w-[460px] h-[min(384px,100%-172px)]",
   messages: "right-[1.5%] top-[84px] w-[384px] h-[min(384px,100%-172px)]",
@@ -27,10 +25,8 @@ const places: Record<App, string> = {
   music: "right-[6%] top-[88px] w-[330px] h-[228px]",
   settings: "left-[calc(50%-320px)] top-[72px] w-[640px] h-[min(500px,100%-150px)]",
 }
-function Win({ app, title, tools, children, plain }: { app: App; title?: ReactNode; tools?: ReactNode; children: ReactNode; plain?: (drag: (e: React.PointerEvent) => void) => ReactNode }) {
+function Win({ app, title, tools, children, plain }: { app: App; title?: ReactNode; tools?: ReactNode; children: ReactNode; plain?: ReactNode }) {
   const s = useFlick()
-  const desk = useContext(Around)
-  const drag = useDragControls()
   const phone = useWidth() < 760
   const z = s.open.indexOf(app)
   const first = s.open.at(-1) === app
@@ -38,14 +34,13 @@ function Win({ app, title, tools, children, plain }: { app: App; title?: ReactNo
   const side = { notes: 1, messages: -1, calendar: 0.35, safari: -0.35, freeform: -0.3, music: -1, settings: 0 }[app]
   const stand = phone || still ? { rotateY: 0, scale: 1, z: 0 } : first ? { rotateY: 0, scale: 1, z: 0 } : { rotateY: side * 16, scale: 0.96, z: app === "calendar" || app === "safari" || app === "freeform" ? -210 : -50 }
   const focus = phone || still || first ? "blur(0px)" : `blur(${Math.min(2, 0.8 + (s.open.length - 1 - z) * 0.7)}px)`
-  const start = (e: React.PointerEvent) => { if (!phone && !(e.target as HTMLElement).closest("button,input")) drag.start(e) }
   return (
     <Layer z={phone ? 0 : first ? 11 : 5} className="pointer-events-none absolute inset-0" style={{ zIndex: z + 1, perspective: 1500 }}>
-    <motion.div role="group" aria-label={appName(app)} drag={!phone} dragListener={false} dragControls={drag} dragConstraints={desk} dragElastic={0} dragMomentum={false} onPointerDownCapture={() => { if (s.open.at(-1) !== app) front(app) }}
+    <motion.div role="group" aria-label={appName(app)} onPointerDownCapture={() => { if (s.open.at(-1) !== app) front(app) }}
       initial={still ? { opacity: 0 } : { opacity: 0, scale: 0.9, filter: "blur(8px)" }} animate={{ opacity: 1, ...stand, filter: focus, ...(first ? { transitionEnd: { filter: "none" } } : {}) }} exit={still ? { opacity: 0 } : { opacity: 0, scale: 0.94, filter: "blur(6px)", transition: { duration: 0.18 } }} transition={still ? { duration: 0.1 } : { type: "spring", visualDuration: 0.5, bounce: 0.04, filter: { duration: 0.45, ease: "easeOut" } }}
-      data-near={first || phone} className={`app pointer-events-auto absolute flex flex-col max-md:!inset-x-2 max-md:!bottom-[70px] max-md:!top-[60px] max-md:!h-auto max-md:!w-auto ${places[app]} ${app === "settings" ? "rounded-[30px]" : "rounded-[26px]"}`} >
-      {plain ? plain(start) : <>
-        <div onPointerDown={start} className="flex h-12 shrink-0 items-center gap-3 px-5">
+      data-near={first || phone} className={`app pointer-events-auto absolute flex flex-col max-md:!inset-x-2 max-md:!bottom-[70px] max-md:!top-[60px] max-md:!h-auto max-md:!w-auto ${places[app]} ${app === "settings" ? "rounded-[20px]" : "rounded-[18px]"}`} >
+      {plain ? plain : <>
+        <div className="flex h-12 shrink-0 items-center gap-3 px-5">
           <button type="button" data-at={`close-${app}`} data-what="That’s Close. It closes this window." aria-label={`Close ${appName(app)}`} onClick={() => shut(app)} className="group flex gap-2 py-3"><i className="grid size-3 place-items-center rounded-full bg-[#ff5f57]"><X size={9} strokeWidth={4} className="text-black/60 opacity-0 transition-opacity group-hover:opacity-100" /></i><i className="size-3 rounded-full bg-signal/25" /><i className="size-3 rounded-full bg-signal/25" /></button>
           <b className="truncate text-[13.5px] font-semibold">{title ?? appName(app)}</b><span className="ml-auto flex items-center gap-1">{tools}</span>
         </div>
@@ -193,19 +188,14 @@ function Safari() {
 
 function Freeform() {
   const s = useFlick()
-  const line = useRef<[number, number][] | null>(null)
-  const at = (e: React.PointerEvent): [number, number] => { const r = e.currentTarget.getBoundingClientRect(), k = Math.min(r.width, r.height); return [((e.clientX - r.left - (r.width - k) / 2) / k) * 100, ((e.clientY - r.top - (r.height - k) / 2) / k) * 100] }
   return (
     <Win app="freeform" tools={<><Tool what="That’s Undo. It takes away your last line." label="Undo" off={!s.ink.length} onClick={() => set((v) => ({ ink: v.ink.slice(0, -1) }))}><Undo2 size={16} strokeWidth={2.2} /></Tool><Tool what="That’s Clear. It empties the board." label="Clear" off={!s.ink.length} onClick={() => set({ ink: [] })}><Eraser size={16} strokeWidth={2.2} /></Tool></>}>
       <div className="h-full p-4">
-        <svg data-at="board" data-what="That’s the board. Draw on it with your pointer." viewBox="0 0 100 100" className="size-full cursor-crosshair touch-pan-y overflow-visible" fill="none" stroke="#0e93d6" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Drawing board"
-          onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); line.current = [at(e)]; set((v) => ({ ink: [...v.ink, pathOf([at(e), at(e)])] })) }}
-          onPointerMove={(e) => { const l = line.current; if (!l) return; l.push(at(e)); set((v) => ({ ink: [...v.ink.slice(0, -1), pathOf(l)] })) }}
-          onPointerUp={() => { line.current = null }} onPointerCancel={() => { if (line.current) set((v) => ({ ink: v.ink.slice(0, -1) })); line.current = null }}>
+        <svg data-at="board" data-what="That’s the board. Flick draws on it." viewBox="0 0 100 100" className="size-full overflow-visible" fill="none" stroke="#0e93d6" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Drawing board">
           <rect x={-100} y={-20} width={300} height={140} fill="transparent" stroke="none" />
           {s.ink.map((d, i) => <path key={i} d={d} />)}
         </svg>
-        {!s.ink.length && <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-[13px] text-ink/65">Draw here, or ask Flick to.</p>}
+        {!s.ink.length && <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-[13px] text-ink/65">Ask Flick to draw something.</p>}
       </div>
     </Win>
   )
@@ -237,8 +227,8 @@ function Music() {
   )
 }
 
-const dock: App[] = ["notes", "messages", "calendar", "safari", "freeform", "music"]
-const art = (a: App) => (a === "freeform" ? <span className="freeform grid size-full place-items-center rounded-[22.5%]"><svg viewBox="0 0 24 24" className="w-[64%]" fill="none" stroke="#0e93d6" strokeWidth={2.2} strokeLinecap="round"><path d="M3 15c3-9 6-9 7-3s4 6 5 0 4-5 6-3" /></svg></span> : <img src={`icons/${a}.png`} alt="" className="size-full" draggable={false} />)
+const dock: App[] = ["notes", "messages", "calendar", "safari", "music"]
+const art = (a: App) => <img src={`icons/${a}.png`} alt="" className="size-full" draggable={false} />
 
 export function Desk({ onUse, idea }: { onUse?: () => void; idea?: Idea }) {
   const s = useFlick()
@@ -260,13 +250,12 @@ export function Desk({ onUse, idea }: { onUse?: () => void; idea?: Idea }) {
     addEventListener("keydown", on)
     return () => removeEventListener("keydown", on)
   }, [onUse])
-  const Apps: Record<App, () => ReactNode> = { notes: Notes, messages: Messages, calendar: Calendar, safari: Safari, freeform: Freeform, music: Music, settings: () => <Win app="settings" plain={(drag) => <SettingsWindow drag={drag} tab={s.tab} onTab={(tab) => set({ tab })} onClose={() => shut("settings")} />}>{null}</Win> }
+  const Apps: Record<App, () => ReactNode> = { notes: Notes, messages: Messages, calendar: Calendar, safari: Safari, freeform: Freeform, music: Music, settings: () => <Win app="settings" plain={<SettingsWindow tab={s.tab} onTab={(tab) => set({ tab })} onClose={() => shut("settings")} />}>{null}</Win> }
   const settings = Apps.settings
   const ringX = useTransform(spot.press, [0, 1], [1, 0.7])
   const tone = useTransform(spot.press, [0, 1], [0.14, 0.35])
   const [mine, setMine] = useState<Where>({ x: -99, y: -99 })
   return (
-    <Around.Provider value={ref}>
       <div ref={ref} role="region" aria-label="Practice computer" className="desk relative isolate size-full" style={{ fontFamily: "var(--font-app)" }}
         onPointerEnter={() => { near.current = true }} onPointerLeave={() => { near.current = false }}
         onPointerMove={(e) => { const w = (e.target as HTMLElement).closest<HTMLElement>("[data-what]"); if (w) under.what = w.dataset.what!; if (s.ring) { const r = ref.current!.getBoundingClientRect(); setMine({ x: e.clientX - r.left, y: e.clientY - r.top }) } }}
@@ -284,7 +273,7 @@ export function Desk({ onUse, idea }: { onUse?: () => void; idea?: Idea }) {
           {!s.shown && <motion.button key="back" type="button" onClick={show} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.25 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }} className="pill absolute left-1/2 top-1 z-[57] flex h-10 !w-auto -translate-x-1/2 items-center gap-2 whitespace-nowrap px-4 text-[13.5px] font-medium">Bring Flick back<kbd className="rounded-[6px] bg-signal/[0.14] px-1.5 py-0.5 font-sans text-[12px] font-semibold max-md:hidden">{keys.ask}</kbd></motion.button>}
         </AnimatePresence>
         <div className="absolute inset-x-0 bottom-0 z-[54] flex justify-center">
-          <TooltipProvider><Dock size={phone ? 42 : 48} className="dock border-0 !rounded-[26px] !px-2 !py-2 max-md:gap-1">
+          <TooltipProvider><Dock size={phone ? 42 : 48} className="dock border-0 !rounded-[20px] !px-2 !py-2 max-md:gap-1">
             {dock.map((a) => <DockItem key={a}><Tooltip content={appName(a)} sideOffset={10} className="tip"><button type="button" data-at={`dock-${a}`} data-what={`That opens ${appName(a)}.`} aria-label={`Open ${appName(a)}`} onClick={() => front(a)} className="dockicon relative size-full">{art(a)}<i className={`absolute -bottom-[4px] left-1/2 size-[3.5px] -translate-x-1/2 rounded-full bg-ink/70 transition-opacity duration-300 ${s.open.includes(a) ? "" : "opacity-0"}`} /></button></Tooltip></DockItem>)}
             <DockSeparator className="h-8 bg-signal/25 max-md:mx-0" />
             <DockItem><Tooltip content="Flick" sideOffset={10} className="tip"><button type="button" aria-label={s.shown ? "Hide Flick" : "Show Flick"} data-what="That’s Flick. It shows or hides the pill." onClick={() => (s.shown ? hide() : show())} className="dockicon size-full"><img src="flick.svg" alt="" className="size-full" draggable={false} /></button></Tooltip></DockItem>
@@ -297,7 +286,6 @@ export function Desk({ onUse, idea }: { onUse?: () => void; idea?: Idea }) {
           <svg width={17} height={24} viewBox="0 0 22 31" className="absolute overflow-visible"><path d="M2 2v22.2l5.3-5 3.4 8 3.9-1.7-3.3-7.7h7.4z" fill="#000" stroke="#fff" strokeWidth={2} strokeLinejoin="round" /></svg>
         </motion.div>
       </div>
-    </Around.Provider>
   )
 }
 const Open = ({ app: A }: { app: () => ReactNode }) => <A />

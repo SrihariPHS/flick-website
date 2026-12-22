@@ -13,8 +13,8 @@ npm run preview    # look at the build
 - `src/flick/` is the practice computer and the working pill, at the app's own sizes. `brain.ts` understands a few requests by itself
   and sends nothing anywhere.
 - `src/film/scenes.tsx` holds the film and the short demos. Each is drawn from the seconds since it began.
-- `src/glass.ts` and `src/shaders.ts` draw the background and the desktop. Mark a box with `data-wall="x y zoom"` to show a piece of it.
-- The look is flat colour from the app icon over real blur: no shadows, highlights, rims or gradients on anything.
+- `src/wall.svg` is the desktop behind everything, as one small picture.
+- The look is flat colour from the app icon over real blur: no shadows, highlights, or rims on anything.
 - `public/mac.txt` and `public/windows.txt` are what the install lines run. The Windows one is pinned to one release: change it with each new one.
 - The built page is on the `gh-pages` branch.
 

@@ -8,26 +8,24 @@ import { still, useClock, useWidth } from "@/platform"
 import { Filling } from "@/ui/Controls"
 import { Layer } from "@/ui/Depth"
 import { Reveal } from "@/ui/Reveal"
-import { Scene } from "@/ui/Scene"
 import { Stage } from "@/ui/Stage"
 
 /** The pill and what it does, one above the other, at one size. */
 const Picture = ({ piece, t }: { piece: Piece; t: number }) => <Stage w={424} h={404}><div className="flex h-full flex-col justify-center gap-4 px-2"><div>{piece.pill(t)}</div><div className="relative mx-1 h-[230px] shrink-0">{piece.art(t)}</div></div></Stage>
 
 /** Several things it can do. They play by themselves; on a phone each one plays as you reach it. */
-export function Options({ id, title, intro, of, wall, flip }: { id: string; title: string; intro: string; of: Piece[]; wall: string; flip?: boolean }) {
+export function Options({ id, title, intro, of, flip }: { id: string; title: string; intro: string; of: Piece[]; flip?: boolean }) {
   const phone = useWidth() < 900
   return (
     <section id={id} className={`relative isolate ${phone ? "py-16" : "fit"}`}>
-      <Scene />
       <div className="wrap">
-        {phone ? <Stacked {...{ title, intro, of, wall }} /> : <Playing {...{ id, title, intro, of, wall, flip }} />}
+        {phone ? <Stacked {...{ title, intro, of }} /> : <Playing {...{ id, title, intro, of, flip }} />}
       </div>
     </section>
   )
 }
 
-function Playing({ id, title, intro, of, wall, flip }: { id: string; title: string; intro: string; of: Piece[]; wall: string; flip?: boolean }) {
+function Playing({ id, title, intro, of, flip }: { id: string; title: string; intro: string; of: Piece[]; flip?: boolean }) {
   const [on, setOn] = useState(0)
   const [run, setRun] = useState(!still)
   const { ref, t, setT } = useClock(run, still ? 9 : 0)
@@ -40,10 +38,10 @@ function Playing({ id, title, intro, of, wall, flip }: { id: string; title: stri
         <p className="lede mt-3 max-w-[28em] !text-ink/80">{intro}</p>
         <div role="tablist" aria-label={title} aria-orientation="vertical" className="mt-[clamp(14px,3svh,28px)] flex flex-col">
           {of.map((p, i) => (
-            <button key={p.name} type="button" role="tab" id={`${id}-${i}`} aria-selected={i === on} aria-controls={`${id}-panel`} tabIndex={i === on ? 0 : -1} onClick={() => pick(i)} data-guide={i === on ? "0.93 0.62" : undefined}
+            <button key={p.name} type="button" role="tab" id={`${id}-${i}`} aria-selected={i === on} aria-controls={`${id}-panel`} tabIndex={i === on ? 0 : -1} onClick={() => pick(i)}
               onKeyDown={(e) => { const by = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!by) return; e.preventDefault(); const n = (i + by + of.length) % of.length; pick(n); document.getElementById(`${id}-${n}`)?.focus({ preventScroll: true }) }}
-              className="group relative flex min-h-[clamp(68px,10.6svh,92px)] gap-0.5 flex-col justify-center rounded-[26px] px-6 text-left">
-              {i === on && <motion.i layoutId={`${id}-on`} transition={still ? { duration: 0 } : { type: "spring", visualDuration: 0.5, bounce: 0.06 }} className="chosen absolute inset-0 rounded-[26px]" />}
+              className="group relative flex min-h-[clamp(68px,10.6svh,92px)] gap-0.5 flex-col justify-center rounded-[18px] px-6 text-left">
+              {i === on && <motion.i layoutId={`${id}-on`} transition={still ? { duration: 0 } : { type: "spring", visualDuration: 0.5, bounce: 0.06 }} className="chosen absolute inset-0 rounded-[18px]" />}
               <span className="relative flex items-center gap-3 text-[21px] font-semibold tracking-[-0.02em]">{p.name}<Filling on={i === on && run} t={t / p.length} className={i === on && run ? "" : "!w-0"} /></span>
               <span className="relative text-[16px] leading-snug text-ink/75">{p.line}</span>
             </button>
@@ -51,7 +49,7 @@ function Playing({ id, title, intro, of, wall, flip }: { id: string; title: stri
         </div>
       </Reveal>
       <Reveal delay={0.1} y={36} className="relative">
-        <div className="pane"><div id={`${id}-panel`} role="tabpanel" aria-label={`${of[on].name}. ${of[on].line}`} data-wall={wall} className="stage relative isolate grid h-[clamp(430px,calc(100svh-170px),620px)] place-items-center overflow-hidden" style={{ fontFamily: "var(--font-app)" }}>
+        <div className="pane"><div id={`${id}-panel`} role="tabpanel" aria-label={`${of[on].name}. ${of[on].line}`} className="stage relative isolate grid h-[clamp(430px,calc(100svh-170px),620px)] place-items-center overflow-hidden" style={{ fontFamily: "var(--font-app)" }}>
           <p className="absolute left-0 right-0 top-6 text-center text-[17px] font-semibold tracking-[-0.015em]"><AnimatePresence mode="popLayout" initial={false}><motion.span key={on} initial={{ opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={{ opacity: 0, filter: "blur(6px)", transition: { duration: 0.15 } }} transition={{ duration: 0.4 }} className="inline-block">“{of[on].say}”</motion.span></AnimatePresence></p>
           <Layer z={9} className="mt-9 w-full"><div inert aria-hidden className="mx-auto" style={{ width: "min(88%, calc((min(100svh - 170px, 620px) - 150px) * 1.05))" }}><DepthCorridor active={on} layers={of.map((p) => ({ id: p.name, content: (front) => <Picture piece={p} t={front ? t : 0.05} /> }))} /></div></Layer>
           {!still && <button type="button" onClick={() => setRun(!run)} aria-label={run ? "Stop them playing by themselves" : "Play them by themselves"} className="bar key absolute bottom-4 right-4 !size-9">{run ? <Pause size={15} fill="currentColor" strokeWidth={0} /> : <Play size={15} fill="currentColor" strokeWidth={0} className="ml-0.5" />}</button>}
@@ -61,15 +59,15 @@ function Playing({ id, title, intro, of, wall, flip }: { id: string; title: stri
   )
 }
 
-function Stacked({ title, intro, of, wall }: { title: string; intro: string; of: Piece[]; wall: string }) {
+function Stacked({ title, intro, of }: { title: string; intro: string; of: Piece[] }) {
   return (
     <>
       <Reveal><TextReveal as="h2" whileInView text={title} className="display text-[clamp(38px,10.5vw,60px)]" /><p className="lede mt-3 !text-ink/80">{intro}</p></Reveal>
-      <div className="mt-9 grid gap-10 min-[640px]:grid-cols-2">{of.map((p) => <Card key={p.name} piece={p} wall={wall} />)}</div>
+      <div className="mt-9 grid gap-10 min-[640px]:grid-cols-2">{of.map((p) => <Card key={p.name} piece={p} />)}</div>
     </>
   )
 }
-function Card({ piece, wall }: { piece: Piece; wall: string }) {
+function Card({ piece }: { piece: Piece }) {
   const { ref, t, setT, seen } = useClock(!still, still ? 9 : 0, 0.55)
   useEffect(() => { if (!seen && !still) setT(0) }, [seen, setT])
   // It rests on its last picture for a moment, then plays again.
@@ -77,8 +75,8 @@ function Card({ piece, wall }: { piece: Piece; wall: string }) {
   return (
     <Reveal y={30}>
       <div ref={ref}>
-        <div className="pane"><div data-wall={wall} className="stage relative overflow-hidden px-2.5 pb-5 pt-3" style={{ fontFamily: "var(--font-app)" }}><div inert aria-hidden><Picture piece={piece} t={Math.min(t, still ? 9 : piece.length)} /></div></div></div>
-        <h3 className="mt-4 flex items-center gap-3 px-1 text-[21px] font-semibold tracking-[-0.02em]"><span data-guide="1.06 0.15">{piece.name}</span><Filling on={seen && !still} t={Math.min(1, t / piece.length)} className="ml-auto" /></h3>
+        <div className="pane"><div className="stage relative overflow-hidden px-2.5 pb-5 pt-3" style={{ fontFamily: "var(--font-app)" }}><div inert aria-hidden><Picture piece={piece} t={Math.min(t, still ? 9 : piece.length)} /></div></div></div>
+        <h3 className="mt-4 flex items-center gap-3 px-1 text-[21px] font-semibold tracking-[-0.02em]"><span>{piece.name}</span><Filling on={seen && !still} t={Math.min(1, t / piece.length)} className="ml-auto" /></h3>
         <p className="mt-1 px-1 text-[16px] leading-snug text-ink/80">{piece.line}</p>
       </div>
     </Reveal>

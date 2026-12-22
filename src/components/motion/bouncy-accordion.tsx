@@ -74,13 +74,13 @@ export interface BouncyAccordionProps {
 const ROW_TRANSITION: Transition = {
   type: "spring",
   duration: 0.55,
-  bounce: 0.12,
+  bounce: 0,
 };
 
 const CONTENT_OPEN_TRANSITION: Transition = {
   type: "spring",
   duration: 0.58,
-  bounce: 0.12,
+  bounce: 0,
 };
 
 // The card, its panel and the rows below all share this one curve on close,
@@ -89,7 +89,7 @@ const CONTENT_OPEN_TRANSITION: Transition = {
 const CLOSE_TRANSITION: Transition = {
   type: "spring",
   duration: 0.55,
-  bounce: 0.12,
+  bounce: 0,
 };
 
 const DESCRIPTION_TRANSITION: Transition = {
@@ -100,7 +100,7 @@ const DESCRIPTION_TRANSITION: Transition = {
 const CHEVRON_TRANSITION: Transition = {
   type: "spring",
   duration: 0.42,
-  bounce: 0.12,
+  bounce: 0,
 };
 
 
@@ -197,10 +197,10 @@ function BouncyAccordionRow({
         data-state={open ? "open" : "closed"}
         initial={false}
         animate={{
-          borderTopLeftRadius: startsGroup ? 28 : 0,
-          borderTopRightRadius: startsGroup ? 28 : 0,
-          borderBottomLeftRadius: endsGroup ? 28 : 0,
-          borderBottomRightRadius: endsGroup ? 28 : 0,
+          borderTopLeftRadius: startsGroup ? 20 : 0,
+          borderTopRightRadius: startsGroup ? 20 : 0,
+          borderBottomLeftRadius: endsGroup ? 20 : 0,
+          borderBottomRightRadius: endsGroup ? 20 : 0,
         }}
         transition={reduce ? { duration: 0 } : { ...ROW_TRANSITION, layout: contentTransition }}
         className={cn(

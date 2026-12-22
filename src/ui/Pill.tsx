@@ -4,8 +4,6 @@ import { TextMorph } from "@/components/motion/text-morph"
 
 /* Flick's pill, part by part, at the app's own sizes and colours (Pill.swift, Activity.swift). */
 
-export const Grip = () => <span aria-hidden className="absolute left-1/2 top-[3px] h-[3px] w-7 -translate-x-1/2 rounded-full bg-signal/[0.24]" />
-
 export const Beats = ({ on = true }: { on?: boolean }) => (
   <span aria-hidden className="flex size-6 shrink-0 items-center justify-center gap-[2px]">
     {[0, 1, 2].map((i) => <i key={i} className={`size-[5px] rounded-full bg-signal ${on ? "beat" : ""}`} style={{ animationDelay: `${i * 0.17}s` }} />)}

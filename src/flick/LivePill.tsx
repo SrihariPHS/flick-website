@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
-import { AnimatePresence, animate, motion, useDragControls, useMotionValue } from "motion/react"
-import { AppWindow, ArrowUp, ArrowUpToLine, Camera, Clipboard, Clock, Copy, Eye, FileText, Layers, List, Mic, MicOff, Paperclip, Phone, PhoneOff, Pin, Plus, Settings, SquarePen, TextCursor, X } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
+import { AppWindow, ArrowUp, Camera, Clipboard, Clock, Copy, Eye, FileText, Layers, List, Mic, MicOff, Paperclip, Phone, PhoneOff, Pin, Plus, Settings, SquarePen, TextCursor, X } from "lucide-react"
 import { Ask, Asking, Bars, Beats, Done, Fold, Head, Held, PauseKey, StopKey, Told } from "@/ui/Pill"
 import { Filling } from "@/ui/Controls"
-import { Morph, shape } from "@/ui/Morph"
+import { Morph } from "@/ui/Morph"
 import { onWindows, still } from "@/platform"
 import { allow, appName, close, endCall, hide, newChat, pause, resume, run, startCall, stop } from "./brain"
 import { brief, front, set, underway, useFlick } from "./store"
@@ -23,19 +23,13 @@ const Chip = ({ icon, text, remove, onRemove }: { icon: React.ReactNode; text: s
   <span className="flex h-[30px] items-center gap-1.5 rounded-[9px] bg-signal/[0.14] pl-2.5 pr-1 text-[12px] font-medium">{icon}<span className="max-w-[150px] truncate">{text}</span><button type="button" aria-label={remove} onClick={onRemove} className="grid size-6 place-items-center text-ink/65"><X size={11} strokeWidth={3} /></button></span>
 )
 
-/** The pill itself, working: type, talk, pause, stop, fold, attach, right-click, drag. */
+/** The pill itself, working: type, talk, pause, stop, fold, attach, right-click. */
 export type Idea = { text: string; t: number; playing: boolean; go: () => void }
 export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElement | null>; onUse?: () => void; idea?: Idea }) {
   const s = useFlick()
   const [menu, setMenu] = useState<{ which: "add" | "more"; at: Where } | null>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const file = useRef<HTMLInputElement>(null)
-  const drag = useDragControls()
-  const moved = useRef(false)
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const home = () => { animate(x, 0, shape); animate(y, 0, shape) }
-  const [over, setOver] = useState(false)
 
   const under = underway(s)
   const short = brief(s)
@@ -81,29 +75,24 @@ export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElemen
       { name: "Say “unmute” to unmute", on: s.voiceUnmute, act: () => set({ voiceUnmute: !s.voiceUnmute }) },
     ] },
     "-",
-    { name: "Reset position", icon: <ArrowUpToLine {...ink} />, act: home },
     { name: "Settings…", icon: <Settings {...ink} />, keys: keys.settings, act: () => front("settings") },
     { name: s.call ? "Hide · call continues" : s.busy ? "Hide · task continues" : "Hide Flick", icon: <X {...ink} />, act: hide },
   ]
-  // Settings can put it back too.
-  useEffect(() => { const back = () => home(); addEventListener("flick-home", back); return () => removeEventListener("flick-home", back) })
 
-  const grab = (e: React.PointerEvent) => { moved.current = false; drag.start(e) }
   const mark = s.access ? <Asking /> : s.paused ? <Held /> : s.busy ? <Beats /> : s.call ? <Bars on={!s.muted} /> : s.outcome === "ask" || s.outcome === "told" ? <Told ask={s.outcome === "ask"} /> : <Done stopped={s.outcome === "stopped"} />
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-[60] flex justify-center px-2">
       <AnimatePresence>
         {s.shown && (
-          <motion.div data-pill drag dragListener={false} dragControls={drag} dragConstraints={within} dragElastic={0} dragMomentum={false} onDragStart={() => { moved.current = true }}
-            onContextMenu={open("more")} onPointerEnter={() => setOver(true)} onPointerLeave={() => setOver(false)}
-            style={{ x, y }} initial={still ? { opacity: 0 } : { opacity: 0, scale: 0.9, marginTop: -10 }} animate={{ opacity: 1, scale: 1, marginTop: 0 }} exit={still ? { opacity: 0 } : { opacity: 0, scale: 0.9, marginTop: -10 }} transition={still ? { duration: 0.12 } : { type: "spring", visualDuration: 0.3, bounce: 0.1 }}
+          <motion.div data-pill
+            onContextMenu={open("more")}
+            initial={still ? { opacity: 0 } : { opacity: 0, scale: 0.9, marginTop: -10 }} animate={{ opacity: 1, scale: 1, marginTop: 0 }} exit={still ? { opacity: 0 } : { opacity: 0, scale: 0.9, marginTop: -10 }} transition={still ? { duration: 0.12 } : { type: "spring", visualDuration: 0.3, bounce: 0.1 }}
             className="pill pointer-events-auto relative h-fit max-w-full origin-top">
-            <div onPointerDown={grab} onDoubleClick={home} title="Drag to move. Double-click to put it back" className="absolute left-1/2 top-0 z-10 h-3 w-32 -translate-x-1/2 cursor-grab touch-none active:cursor-grabbing"><i className={`mx-auto mt-[3px] block h-[3px] w-7 rounded-full transition-colors duration-200 ${over ? "bg-ink/35" : "bg-signal/[0.24]"}`} /></div>
             <Morph>
               <AnimatePresence initial={false} mode="popLayout">
                 {header && (
                   <Part key="head">
-                    <div onPointerDown={(e) => { if (!(e.target as HTMLElement).closest("button")) grab(e) }} onClick={(e) => { if (!moved.current && !(e.target as HTMLElement).closest("button")) { onUse?.(); beginInline() } }} className={`touch-none ${s.access ? "" : "cursor-text"}`}>
+                    <div onClick={(e) => { if (!(e.target as HTMLElement).closest("button")) { onUse?.(); beginInline() } }} className={`${s.access ? "" : "cursor-text"}`}>
                       <Head mark={mark} title={title} note={note}>
                         {s.call > 0 && <Timer from={s.call} />}
                         {reply && <Fold folded={s.folded} onClick={() => set({ folded: !s.folded })} />}

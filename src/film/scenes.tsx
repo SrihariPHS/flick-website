@@ -3,7 +3,7 @@ import { ArrowUp, Bold, Italic, List, Mic, Pause, Play, Plus, X } from "lucide-r
 import { DrawCheckbox } from "@/components/easyui/DrawCheckbox"
 import { keys } from "@/flick/LivePill"
 import { clamp, ease } from "@/platform"
-import { Ask, Asking, Bars, Beats, CallKeys, Done, Grip, Head, Held, Told } from "@/ui/Pill"
+import { Ask, Asking, Bars, Beats, CallKeys, Done, Head, Held, Told } from "@/ui/Pill"
 import { Cursor } from "@/ui/Pointer"
 import { Morph } from "@/ui/Morph"
 
@@ -13,7 +13,7 @@ import { Morph } from "@/ui/Morph"
 export type Piece = { name: string; line: string; say?: string; length: number; pill: (t: number) => ReactNode; art: (t: number) => ReactNode }
 
 const typed = (text: string, t: number, a: number, b: number) => text.slice(0, Math.round(clamp((t - a) / (b - a)) * text.length))
-const Pill = ({ children }: { children: ReactNode }) => <div className="pill relative mx-auto overflow-hidden"><Grip /><Morph>{children}</Morph></div>
+const Pill = ({ children }: { children: ReactNode }) => <div className="pill relative mx-auto overflow-hidden"><Morph>{children}</Morph></div>
 const Field = ({ text, hint = "Ask Flick…", mark }: { text?: string; hint?: string; mark?: ReactNode }) => (
   <div className="flex h-12 items-center gap-1 px-2 text-[15px]"><span className="key">{mark ?? <Plus size={18} strokeWidth={2.4} />}</span><span className={`flex-1 truncate px-1 ${text ? "" : "text-ink/60"}`}>{text || hint}{text && !mark && <i className="ml-px inline-block h-[17px] w-[1.5px] translate-y-[3px] bg-blue" />}</span>
     {text && !mark ? <span className="key tint"><ArrowUp size={17} strokeWidth={2.6} /></span> : <span className="key"><Mic size={16} fill="currentColor" strokeWidth={2} /></span>}<span className="key"><X size={16} strokeWidth={2.6} /></span></div>
@@ -24,7 +24,7 @@ const Call = ({ said, busy }: { said?: string; busy?: boolean }) => <Head mark={
 const Reply = ({ asked, children, ask }: { asked?: string; children: ReactNode; ask?: boolean }) => <><Head mark={ask ? <Told ask /> : <Told />} title={ask ? "Your turn" : "Last reply"} note={asked} /><p className="px-4 pb-3.5 pt-0.5 text-[15px] leading-[1.42]">{children}</p></>
 
 const Win = ({ title, children, className = "inset-x-0 top-0 h-[230px]", tools, style }: { title?: ReactNode; children?: ReactNode; className?: string; tools?: ReactNode; style?: React.CSSProperties }) => (
-  <div className={`app absolute overflow-hidden rounded-[22px] ${className}`} style={style}><div className="flex h-10 items-center gap-2.5 px-4 text-[13px] font-semibold"><span className="flex gap-1.5">{["#ff5f57", "#febc2e", "#28c840"].map((c) => <i key={c} className="size-2.5 rounded-full" style={{ background: c }} />)}</span>{title}<span className="ml-auto flex items-center gap-3 text-ink/70">{tools}</span></div>{children}</div>
+  <div className={`app absolute overflow-hidden rounded-[16px] ${className}`} style={style}><div className="flex h-10 items-center gap-2.5 px-4 text-[13px] font-semibold"><span className="flex gap-1.5">{["#ff5f57", "#febc2e", "#28c840"].map((c) => <i key={c} className="size-2.5 rounded-full" style={{ background: c }} />)}</span>{title}<span className="ml-auto flex items-center gap-3 text-ink/70">{tools}</span></div>{children}</div>
 )
 /** Goes from place to place, easing at both ends, and presses where it is told to. */
 function Hand({ t, path, press = [] }: { t: number; path: [number, number, number][]; press?: number[] }) {
@@ -94,7 +94,7 @@ export const reasons: Piece[] = [
   },  {
     name: "Get the answer", line: "Ask once and read one reply. No tabs to dig through.", say: "Find a quiet walk near a station.", length: PLAY,
     pill: (t) => <Pill>{t < 1 ? <Busy note="Find a quiet walk near a station" /> : <Reply ask asked="Find a quiet walk near a station">The River loop starts at the station and takes about an hour. That’s from Walks. Shall I open it?</Reply>}</Pill>,
-    art: (t) => <div className="absolute inset-x-0 top-0 h-[230px] overflow-hidden rounded-[22px] bg-[#e4f1e2]"><svg viewBox="0 0 400 230" className="size-full" fill="none"><path d="M-10 170C70 120 110 210 200 160S330 60 420 90V240H-10Z" fill="#a9d4f5" /><path d="M0 60L160 0M60 240L330 -10M230 240L400 150" stroke="#fff" strokeWidth={9} /><path d="M96 112C140 84 176 126 222 108S318 34 336 62 270 128 232 134 130 156 96 112Z" stroke="#0e93d6" strokeWidth={5} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ease(t, 1, 2.6)} /><circle cx={96} cy={112} r={9} fill="#fff" stroke="#0e93d6" strokeWidth={5} /></svg><b className="absolute left-[52px] top-[74px] rounded-full bg-white px-2.5 py-0.5 text-[12.5px] font-semibold">Station</b></div>,
+    art: (t) => <div className="absolute inset-x-0 top-0 h-[230px] overflow-hidden rounded-[16px] bg-[#e4f1e2]"><svg viewBox="0 0 400 230" className="size-full" fill="none"><path d="M-10 170C70 120 110 210 200 160S330 60 420 90V240H-10Z" fill="#a9d4f5" /><path d="M0 60L160 0M60 240L330 -10M230 240L400 150" stroke="#fff" strokeWidth={9} /><path d="M96 112C140 84 176 126 222 108S318 34 336 62 270 128 232 134 130 156 96 112Z" stroke="#0e93d6" strokeWidth={5} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ease(t, 1, 2.6)} /><circle cx={96} cy={112} r={9} fill="#fff" stroke="#0e93d6" strokeWidth={5} /></svg><b className="absolute left-[52px] top-[74px] rounded-full bg-white px-2.5 py-0.5 text-[12.5px] font-semibold">Station</b></div>,
   },  {
     name: "Rest your hands", line: "Just talk. You don’t need the mouse or the keyboard.", say: "Turn the music down a little.", length: PLAY,
     pill: (t) => <Pill><Call busy={t > 1.5 && t < 2.4} said={t < 2.4 ? `“${typed("Turn the music down a little", t, 0.1, 1.4)}”` : undefined} />{t > 2.4 && <p className="px-4 pb-3.5 pt-0.5 text-[17px]">Turned it down.</p>}</Pill>,

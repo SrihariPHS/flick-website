@@ -34,7 +34,10 @@ export function useClock(running: boolean, start = 0, amount = 0.35) {
     if (!running || !seen) return
     let raf = 0
     let last = performance.now()
+    // The demos look the same at 30 pictures a second, and a phone has better things to do with the rest.
+    const every = matchMedia("(pointer: coarse)").matches ? 30 : 0
     const loop = (now: number) => {
+      if (now - last < every) { raf = requestAnimationFrame(loop); return }
       // Worked out here, not inside the update: React may run that later, when `last` has moved on.
       const gone = Math.min(0.1, Math.max(0, now - last) / 1000)
       last = now

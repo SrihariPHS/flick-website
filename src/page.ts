@@ -1,8 +1,7 @@
 import type { ScrollTarget, ScrollToOptions } from "@/components/motion/smooth-scroll"
-import type { Glass } from "./glass"
 import { onWindows } from "./platform"
 
-export const page: { scrollTo?: (to: ScrollTarget, how?: ScrollToOptions) => void; glass?: Glass } = {}
+export const page: { scrollTo?: (to: ScrollTarget, how?: ScrollToOptions) => void } = {}
 
 export function goTo(id: string) {
   const el = document.getElementById(id)

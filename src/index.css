@@ -39,7 +39,7 @@
 html { background: #eef9ff; color-scheme: light; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-/* The sky, until glass.ts draws it with its clouds, or where that can't run. */
+/* Changes a little as you go down the page. */
 body { margin: 0; font-family: var(--font-sans); color: #07202e; overflow-x: clip; -webkit-font-smoothing: antialiased; background: linear-gradient(#eef9ff 0.0%, #e8f6fe 14.3%, #ebf8fd 28.6%, #f1f9fc 42.9%, #f5fafc 57.1%, #f2f8fc 71.4%, #eaf6fd 85.7%, #def3fe 100.0%); }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
@@ -58,12 +58,9 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); filter: blur(10px); } }
 .rise { animation: rise 1.2s var(--ease-out) backwards; }
 
-/* The edge of a screen, and the desktop inside it. The picture is drawn behind the page too, so the edge has to be a border. */
-.screen { border-radius: 44px; }
-.stage { background: linear-gradient(#cfeefd, #a7e0fb 50%, #3ebff9); border-radius: 44px; }
-.liquid .stage { background: none; }
-/* The same desktop without a screen around it. */
-.pane .stage { border-radius: 44px; }
+/* The desktop Flick works on: two wide curves of flat colour. */
+.screen, .stage { border-radius: 32px; }
+.stage { background: #bce7fe url("./wall.svg") center / cover; }
 /* Glass: one flat colour over a wide Gaussian blur. No shine, rim, gradient or shadow; what is behind it does the work. */
 :root { --glass: rgb(232 247 255 / 0.8); --near: rgb(244 251 255 / 0.94); --deep: rgb(214 241 255 / 0.66); --blur: blur(40px); }
 .app, .slab, .settings { isolation: isolate; }
@@ -90,7 +87,6 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .dockicon { transition: transform 0.35s var(--ease-out); }
 .dockicon:hover { transform: translateY(-4px) scale(1.06); }
 .dockicon:active { transform: scale(0.92); }
-.freeform { background: #f4fbff; scale: 0.82; }
 .folder { display: block; width: 62px; height: 48px; border-radius: 4px 9px 9px 9px; background: #3ebff9; position: relative; }
 .folder::before { content: ""; position: absolute; left: 0; top: -6px; width: 26px; height: 10px; border-radius: 5px 5px 0 0; background: #22b1f1; }
 .keycap { background: #f4fbff; }
@@ -116,7 +112,7 @@ button.key:not(:disabled):active { transform: scale(0.88); }
 .choice:not(.tint):hover { background: rgb(8 120 176 / 0.26); }
 .choice:active { transform: scale(0.95); }
 @supports (corner-shape: squircle) { .stage, .app, .slab, .settings { corner-shape: superellipse(1.35); } }
-@media (max-width: 759px) { .stage { border-radius: 34px; } .pill .key { width: 36px; height: 36px; } .choice { height: 40px; } }
+@media (max-width: 759px) { .screen, .stage { border-radius: 26px; } .pill .key { width: 36px; height: 36px; } .choice { height: 40px; } }
 @keyframes beat { 0%, 62%, 100% { opacity: 0.3; transform: none; } 28% { opacity: 1; transform: translateY(-2.5px); } }
 .beat { animation: beat 1.35s ease-in-out infinite; }
 @keyframes level { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
@@ -130,3 +126,6 @@ button.key:not(:disabled):active { transform: scale(0.88); }
 /* What waits behind shouldn't show through the one in front. */
 [data-near="true"].app, .slab, .settings, [data-front="true"] .app { background: var(--near); }
 .tip { border: 0; background: #07202e; color: #fff; padding: 5px 11px; font-family: var(--font-app); }
+/* Phones: nothing shows through these there, so they don't pay for a blur nobody sees. */
+@media (max-width: 759px) { .app, .slab, .settings, .pill, .dock, .bar { -webkit-backdrop-filter: none; backdrop-filter: none; } .app, [data-near="true"].app, [data-front="true"] .app, .slab, .settings, .pill { background: #f2faff; } .dock, .bar { background: #d3effe; } }
+.solid:disabled { background: #6b8c9e; }
