@@ -54,5 +54,5 @@ function Pages() {
   </>
 }
 function Leaf({ tab }: { tab: Tab }) {
-  return <Reveal y={30}><p className="mb-3 px-1 text-[16px] leading-snug text-ink/80"><b className="text-[21px] font-semibold tracking-[-0.02em] text-ink"><span data-guide="1.06 0.15">{tab}</span></b><br />{why[tab]}</p><div className="settings flex flex-col gap-4 rounded-[32px] p-5" style={{ fontFamily: "var(--font-app)", minHeight: 260 }}><Page tab={tab} /></div></Reveal>
+  return <Reveal y={30}><p className="mb-3 px-1 text-[16px] leading-snug text-ink/80"><b className="text-[21px] font-semibold tracking-[-0.02em] text-ink"><span data-guide="1.06 0.15">{tab}</span></b><br />{why[tab]}</p><div className="settings flex flex-col gap-4 rounded-[32px] p-5" style={{ fontFamily: "var(--font-app)", minHeight: 260, background: "#d9f1fe" }}><Page tab={tab} /></div></Reveal>
 }

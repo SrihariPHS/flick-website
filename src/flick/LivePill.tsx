@@ -20,7 +20,7 @@ const Timer = ({ from }: { from: number }) => {
   return <span className="mr-1.5 text-[12px] font-medium tabular-nums text-ink/70">{Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</span>
 }
 const Chip = ({ icon, text, remove, onRemove }: { icon: React.ReactNode; text: string; remove: string; onRemove: () => void }) => (
-  <span className="flex h-[30px] items-center gap-1.5 rounded-[9px] bg-ink/[0.08] pl-2.5 pr-1 text-[12px] font-medium">{icon}<span className="max-w-[150px] truncate">{text}</span><button type="button" aria-label={remove} onClick={onRemove} className="grid size-6 place-items-center text-ink/65"><X size={11} strokeWidth={3} /></button></span>
+  <span className="flex h-[30px] items-center gap-1.5 rounded-[9px] bg-signal/[0.14] pl-2.5 pr-1 text-[12px] font-medium">{icon}<span className="max-w-[150px] truncate">{text}</span><button type="button" aria-label={remove} onClick={onRemove} className="grid size-6 place-items-center text-ink/65"><X size={11} strokeWidth={3} /></button></span>
 )
 
 /** The pill itself, working: type, talk, pause, stop, fold, attach, right-click, drag. */
@@ -98,7 +98,7 @@ export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElemen
             onContextMenu={open("more")} onPointerEnter={() => setOver(true)} onPointerLeave={() => setOver(false)}
             style={{ x, y }} initial={still ? { opacity: 0 } : { opacity: 0, scale: 0.9, marginTop: -10 }} animate={{ opacity: 1, scale: 1, marginTop: 0 }} exit={still ? { opacity: 0 } : { opacity: 0, scale: 0.9, marginTop: -10 }} transition={still ? { duration: 0.12 } : { type: "spring", visualDuration: 0.3, bounce: 0.1 }}
             className="pill pointer-events-auto relative h-fit max-w-full origin-top">
-            <div onPointerDown={grab} onDoubleClick={home} title="Drag to move. Double-click to put it back" className="absolute left-1/2 top-0 z-10 h-3 w-32 -translate-x-1/2 cursor-grab touch-none active:cursor-grabbing"><i className={`mx-auto mt-[3px] block h-[3px] w-7 rounded-full transition-colors duration-200 ${over ? "bg-ink/35" : "bg-ink/[0.14]"}`} /></div>
+            <div onPointerDown={grab} onDoubleClick={home} title="Drag to move. Double-click to put it back" className="absolute left-1/2 top-0 z-10 h-3 w-32 -translate-x-1/2 cursor-grab touch-none active:cursor-grabbing"><i className={`mx-auto mt-[3px] block h-[3px] w-7 rounded-full transition-colors duration-200 ${over ? "bg-ink/35" : "bg-signal/[0.24]"}`} /></div>
             <Morph>
               <AnimatePresence initial={false} mode="popLayout">
                 {header && (
@@ -110,7 +110,7 @@ export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElemen
                         {s.busy && !s.access && <PauseKey paused={s.paused} onClick={() => { onUse?.(); if (s.paused) resume(); else pause() }} />}
                         {s.busy && <StopKey onClick={() => { onUse?.(); stop() }} />}
                         {s.call > 0 && <>
-                          <button type="button" className={`key ${s.muted ? "!bg-[#ff9500]" : "bg-ink/10"}`} aria-label={s.muted ? "Unmute" : "Mute"} onClick={() => set({ muted: !s.muted })}>{s.muted ? <MicOff size={15} strokeWidth={2.4} /> : <Mic size={14} fill="currentColor" strokeWidth={2} />}</button>
+                          <button type="button" className={`key ${s.muted ? "!bg-[#ff9500]" : "bg-signal/17"}`} aria-label={s.muted ? "Unmute" : "Mute"} onClick={() => set({ muted: !s.muted })}>{s.muted ? <MicOff size={15} strokeWidth={2.4} /> : <Mic size={14} fill="currentColor" strokeWidth={2} />}</button>
                           <button type="button" className="key !w-10 !bg-[#ff383c] text-white" aria-label="End call" onClick={endCall}><PhoneOff size={14} fill="currentColor" strokeWidth={2} /></button>
                         </>}
                       </Head>
@@ -122,7 +122,7 @@ export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElemen
                 {s.steps && s.busy && !s.access && <Part key="steps" className="h-[76px] px-4 pb-2 text-[12px] leading-[17px] text-ink/70">{s.trail.map((t, i) => <span key={i} className="block truncate">{t}</span>)}</Part>}
                 {typing && (
                   <Part key="type">
-                    {header && <i className="mx-3.5 block h-px bg-ink/10" />}
+                    {header && <i className="mx-3.5 block h-px bg-signal/17" />}
                     {(s.background || s.attached || s.pinned || s.learned > 0 || s.hint) && (
                       <div className="flex flex-col gap-1.5 px-3 pt-2.5">
                         {(s.background || s.attached || s.pinned) && <div className="flex flex-wrap gap-1.5">

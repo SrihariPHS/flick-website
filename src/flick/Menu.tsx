@@ -36,7 +36,7 @@ export function Menu({ at, items, onClose, label }: { at: Where | null; items: E
     e.stopPropagation()
   }
   const row = (e: Entry, i: number, deep = false): ReactNode => {
-    if (e === "-") return <i key={i} className="mx-2.5 my-1 block h-px bg-ink/10" />
+    if (e === "-") return <i key={i} className="mx-2.5 my-1 block h-px bg-signal/17" />
     const down = open === e.name
     return (
       <div key={e.name}>

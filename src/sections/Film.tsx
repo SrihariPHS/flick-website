@@ -44,7 +44,7 @@ export function Film() {
                 <div ref={bar} role="slider" tabIndex={0} aria-label="Place in the film" aria-valuemin={0} aria-valuemax={Math.round(total)} aria-valuenow={Math.round(at)} aria-valuetext={`${time(at)}, ${piece.name}`} className="flex h-10 flex-1 cursor-pointer touch-none select-none items-center gap-1 rounded-full"
                   onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); setHeld(true); seek(e) }} onPointerMove={(e) => held && seek(e)} onPointerUp={() => setHeld(false)} onPointerCancel={() => setHeld(false)}
                   onKeyDown={(e) => { const by = { ArrowRight: 2, ArrowLeft: -2, PageUp: 6, PageDown: -6 }[e.key]; if (by) { e.preventDefault(); setT(clamp(at + by, 0, total)) } }}>
-                  {film.map((p, i) => <i key={p.name} title={p.name} className={`h-1.5 overflow-hidden rounded-full bg-ink/15 transition-[height] duration-300 ${held ? "!h-2.5" : ""}`} style={{ flexGrow: p.length }}><i className="block h-full rounded-full bg-blue" style={{ width: `${clamp((at - starts[i]) / p.length) * 100}%` }} /></i>)}
+                  {film.map((p, i) => <i key={p.name} title={p.name} className={`h-1.5 overflow-hidden rounded-full bg-signal/25 transition-[height] duration-300 ${held ? "!h-2.5" : ""}`} style={{ flexGrow: p.length }}><i className="block h-full rounded-full bg-blue" style={{ width: `${clamp((at - starts[i]) / p.length) * 100}%` }} /></i>)}
                 </div>
                 <span className="w-[92px] truncate max-md:hidden">{piece.name}</span><span className="tabular-nums text-ink/75">{time(at)}</span>
               </div>

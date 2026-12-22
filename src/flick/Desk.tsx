@@ -4,6 +4,9 @@ import { ArrowUp, ChevronLeft, Copy, Eraser, MessageCircle, Pause, Play, Plus, R
 import { pathOf } from "@/drawings"
 import { still, useWidth } from "@/platform"
 import { Dock, DockItem, DockSeparator } from "@/components/motion/dock"
+import { DrawCheckbox } from "@/components/easyui/DrawCheckbox"
+import { MessageBubble, MessageBubbleContent, MessageBubbleGroup } from "@/components/agents/message-bubble"
+import { Tooltip, TooltipProvider } from "@/components/motion/tooltip"
 import { FluidSlider } from "@/components/motion/range-slider-fluid"
 import { Layer } from "@/ui/Depth"
 import { addItem, appName, close, endCall, hide, openSite, sendMessage, setDesk, show, sites, spot, startCall, takeOver, toggleItem, under } from "./brain"
@@ -34,16 +37,16 @@ function Win({ app, title, tools, children, plain }: { app: App; title?: ReactNo
   // The one in use faces you. The rest stand further back on a curve, turned towards you and a little out of focus.
   const side = { notes: 1, messages: -1, calendar: 0.35, safari: -0.35, freeform: -0.3, music: -1, settings: 0 }[app]
   const stand = phone || still ? { rotateY: 0, scale: 1, z: 0 } : first ? { rotateY: 0, scale: 1, z: 0 } : { rotateY: side * 16, scale: 0.96, z: app === "calendar" || app === "safari" || app === "freeform" ? -210 : -50 }
-  const focus = phone || still || first ? "blur(0px)" : `blur(${Math.min(2.4, 0.9 + (s.open.length - 1 - z) * 0.7)}px)`
+  const focus = phone || still || first ? "blur(0px)" : `blur(${Math.min(2, 0.8 + (s.open.length - 1 - z) * 0.7)}px)`
   const start = (e: React.PointerEvent) => { if (!phone && !(e.target as HTMLElement).closest("button,input")) drag.start(e) }
   return (
     <Layer z={phone ? 0 : first ? 11 : 5} className="pointer-events-none absolute inset-0" style={{ zIndex: z + 1, perspective: 1500 }}>
     <motion.div role="group" aria-label={appName(app)} drag={!phone} dragListener={false} dragControls={drag} dragConstraints={desk} dragElastic={0} dragMomentum={false} onPointerDownCapture={() => { if (s.open.at(-1) !== app) front(app) }}
-      initial={still ? { opacity: 0 } : { opacity: 0, scale: 0.9, filter: "blur(8px)" }} animate={{ opacity: first || phone ? 1 : 0.9, ...stand, filter: focus, ...(first ? { transitionEnd: { filter: "none" } } : {}) }} exit={still ? { opacity: 0 } : { opacity: 0, scale: 0.94, filter: "blur(6px)", transition: { duration: 0.18 } }} transition={still ? { duration: 0.1 } : { type: "spring", visualDuration: 0.5, bounce: 0.04, filter: { duration: 0.45, ease: "easeOut" } }}
-      className={`app pointer-events-auto absolute flex flex-col max-md:!inset-x-2 max-md:!bottom-[70px] max-md:!top-[60px] max-md:!h-auto max-md:!w-auto ${places[app]} ${app === "settings" ? "rounded-[30px]" : "rounded-[26px]"}`} >
+      initial={still ? { opacity: 0 } : { opacity: 0, scale: 0.9, filter: "blur(8px)" }} animate={{ opacity: 1, ...stand, filter: focus, ...(first ? { transitionEnd: { filter: "none" } } : {}) }} exit={still ? { opacity: 0 } : { opacity: 0, scale: 0.94, filter: "blur(6px)", transition: { duration: 0.18 } }} transition={still ? { duration: 0.1 } : { type: "spring", visualDuration: 0.5, bounce: 0.04, filter: { duration: 0.45, ease: "easeOut" } }}
+      data-near={first || phone} className={`app pointer-events-auto absolute flex flex-col max-md:!inset-x-2 max-md:!bottom-[70px] max-md:!top-[60px] max-md:!h-auto max-md:!w-auto ${places[app]} ${app === "settings" ? "rounded-[30px]" : "rounded-[26px]"}`} >
       {plain ? plain(start) : <>
         <div onPointerDown={start} className="flex h-12 shrink-0 items-center gap-3 px-5">
-          <button type="button" data-at={`close-${app}`} data-what="That’s Close. It closes this window." aria-label={`Close ${appName(app)}`} onClick={() => shut(app)} className="group flex gap-2 py-3"><i className="grid size-3 place-items-center rounded-full bg-[#ff5f57]"><X size={9} strokeWidth={4} className="text-black/60 opacity-0 transition-opacity group-hover:opacity-100" /></i><i className="size-3 rounded-full bg-ink/15" /><i className="size-3 rounded-full bg-ink/15" /></button>
+          <button type="button" data-at={`close-${app}`} data-what="That’s Close. It closes this window." aria-label={`Close ${appName(app)}`} onClick={() => shut(app)} className="group flex gap-2 py-3"><i className="grid size-3 place-items-center rounded-full bg-[#ff5f57]"><X size={9} strokeWidth={4} className="text-black/60 opacity-0 transition-opacity group-hover:opacity-100" /></i><i className="size-3 rounded-full bg-signal/25" /><i className="size-3 rounded-full bg-signal/25" /></button>
           <b className="truncate text-[13.5px] font-semibold">{title ?? appName(app)}</b><span className="ml-auto flex items-center gap-1">{tools}</span>
         </div>
         <div className="relative min-h-0 flex-1">{children}</div>
@@ -63,7 +66,7 @@ function Notes() {
     <Win app="notes">
       <div className="flex h-full">
         <div className="flex w-[128px] shrink-0 flex-col gap-0.5 p-2 pl-3 max-md:w-[108px]">
-          {lists.map((l) => <button key={l} type="button" data-at={`list-${l}`} data-what={`That opens the ${l} list.`} onClick={() => set({ list: l, field: "" })} className={`flex h-9 items-center rounded-full px-3.5 text-left text-[13px] transition-colors duration-300 ${s.list === l ? "bg-blue/[0.16] font-semibold" : "hover:bg-ink/[0.06]"}`}>{l}</button>)}
+          {lists.map((l) => <button key={l} type="button" data-at={`list-${l}`} data-what={`That opens the ${l} list.`} onClick={() => set({ list: l, field: "" })} className={`flex h-9 items-center rounded-full px-3.5 text-left text-[13px] transition-colors duration-300 ${s.list === l ? "bg-blue/[0.16] font-semibold" : "hover:bg-signal/[0.10]"}`}>{l}</button>)}
         </div>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div key={s.list} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.25 }} className="flex min-w-0 flex-1 flex-col p-4 pb-3">
@@ -71,21 +74,21 @@ function Notes() {
             {s.list === "Receipts" ? (
               <div ref={rows} className="mt-2 min-h-0 flex-1 overflow-y-auto text-[13px] tabular-nums [scrollbar-width:none]">
                 {!s.receipts && !s.part && <p className="pt-1 text-ink/70">Eight paper receipts to type in. Ask Flick to do it.</p>}
-                {receipts.slice(0, s.receipts + (s.part ? 1 : 0)).map(([d, w, a], i) => { const k = i < s.receipts ? 1 : s.part; return <div key={i} className={`grid h-8 grid-cols-[54px_1fr_auto] items-center border-b border-ink/[0.07] transition-colors duration-700 ${k < 1 ? "bg-blue/10" : ""}`}><span className="text-ink/70">{d}</span><span className="truncate">{w.slice(0, Math.ceil(k * w.length))}</span><span>{k > 0.8 && `$${a.toFixed(2)}`}</span></div> })}
+                {receipts.slice(0, s.receipts + (s.part ? 1 : 0)).map(([d, w, a], i) => { const k = i < s.receipts ? 1 : s.part; return <div key={i} className={`grid h-8 grid-cols-[54px_1fr_auto] items-center border-b border-signal/15 transition-colors duration-700 ${k < 1 ? "bg-blue/10" : ""}`}><span className="text-ink/70">{d}</span><span className="truncate">{w.slice(0, Math.ceil(k * w.length))}</span><span>{k > 0.8 && `$${a.toFixed(2)}`}</span></div> })}
               </div>
             ) : <>
               <div className="-mx-1.5 mt-1.5 min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
                 <AnimatePresence initial={false}>
                   {s.lists[s.list].map((i) => (
                     <motion.div key={i.id} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={still ? { duration: 0 } : { type: "spring", visualDuration: 0.35, bounce: 0.15 }} className="overflow-hidden">
-                      <button type="button" role="checkbox" aria-checked={!!i.done} data-at={`item-${i.id}`} data-what={`That ticks off ${i.text.toLowerCase()}.`} onClick={() => toggleItem(s.list, i.id)} className="flex h-9 w-full items-center gap-2.5 rounded-[12px] px-1.5 text-left text-[14px] hover:bg-ink/[0.04]">
-                        <Tick on={!!i.done} /><span className={`truncate transition-opacity duration-300 ${i.done ? "line-through opacity-55" : ""}`}>{i.text}</span>
+                      <button type="button" role="checkbox" aria-checked={!!i.done} data-at={`item-${i.id}`} data-what={`That ticks off ${i.text.toLowerCase()}.`} onClick={() => toggleItem(s.list, i.id)} className="flex h-9 w-full items-center gap-2.5 rounded-[12px] px-1.5 text-left text-[14px] hover:bg-signal/[0.07]">
+                        <DrawCheckbox on={!!i.done} /><span className={`truncate transition-opacity duration-300 ${i.done ? "line-through opacity-55" : ""}`}>{i.text}</span>
                       </button>
                     </motion.div>
                   ))}
                 </AnimatePresence>
               </div>
-              <form onSubmit={(e) => { e.preventDefault(); addItem() }} className="mt-2 shrink-0"><input data-at="field" data-what="That’s where you write a new item. Press Return to add it." value={s.field} onChange={(e) => set({ field: e.target.value })} aria-label="New item" placeholder="New item" enterKeyHint="done" className="h-10 w-full rounded-full bg-ink/[0.06] px-4 text-[16px] placeholder:text-ink/60 md:text-[14px]" /></form>
+              <form onSubmit={(e) => { e.preventDefault(); addItem() }} className="mt-2 shrink-0"><input data-at="field" data-what="That’s where you write a new item. Press Return to add it." value={s.field} onChange={(e) => set({ field: e.target.value })} aria-label="New item" placeholder="New item" enterKeyHint="done" className="h-10 w-full rounded-full bg-signal/[0.10] px-4 text-[16px] placeholder:text-ink/60 md:text-[14px]" /></form>
             </>}
           </motion.div>
         </AnimatePresence>
@@ -93,7 +96,6 @@ function Notes() {
     </Win>
   )
 }
-export const Tick = ({ on }: { on: boolean }) => <svg aria-hidden width={19} height={19} viewBox="0 0 20 20" className="shrink-0"><circle cx={10} cy={10} r={8.6} fill={on ? "#0e93d6" : "transparent"} stroke={on ? "#0e93d6" : "rgb(7 32 46 / .35)"} strokeWidth={1.7} style={{ transition: "fill .25s,stroke .25s" }} /><path d="M6.2 10.4l2.6 2.6 5-5.6" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} style={{ strokeDashoffset: on ? 0 : 1, transition: "stroke-dashoffset .3s ease-out" }} /></svg>
 
 function Messages() {
   const s = useFlick()
@@ -104,15 +106,16 @@ function Messages() {
       <div className="flex h-full flex-col">
         <div ref={list} className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-3.5 [scrollbar-width:none]">
           <span className="mt-auto" />
-          <AnimatePresence initial={false}>
+          <MessageBubbleGroup><AnimatePresence initial={false}>
             {[...s.chat, ...(s.writing ? [{ id: -1, me: false, text: "" }] : [])].map((c) => (
-              <motion.p key={c.id} initial={still ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.15 }}
-                className={`w-fit max-w-[80%] rounded-[17px] px-3.5 py-2 text-[14px] leading-snug [overflow-wrap:anywhere] ${c.me ? "origin-bottom-right self-end bg-blue text-ink" : "origin-bottom-left bg-ink/[0.08]"}`}>{c.text || <span className="flex h-[19px] items-center gap-1" aria-label="Maya is typing">{[0, 1, 2].map((i) => <i key={i} className="beat size-1.5 rounded-full bg-ink/60" style={{ animationDelay: `${i * 0.17}s` }} />)}</span>}</motion.p>
+              <MessageBubble key={c.id} align={c.me ? "end" : "start"} variant={c.me ? "solid" : "soft"} animateIn exit={{ opacity: 0, transition: { duration: 0.08 } }}>
+                <MessageBubbleContent className="px-3.5 py-2 text-[14px] leading-snug [overflow-wrap:anywhere]">{c.text || <span className="flex h-[19px] items-center gap-1" aria-label="Maya is typing">{[0, 1, 2].map((i) => <i key={i} className="beat size-1.5 rounded-full bg-ink/60" style={{ animationDelay: `${i * 0.17}s` }} />)}</span>}</MessageBubbleContent>
+              </MessageBubble>
             ))}
-          </AnimatePresence>
+          </AnimatePresence></MessageBubbleGroup>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); sendMessage() }} className="flex shrink-0 items-center gap-2 p-3 pt-1">
-          <input data-at="message" data-what="That’s where you write to Maya." value={s.message} onChange={(e) => set({ message: e.target.value })} aria-label="Message Maya" placeholder="Message" enterKeyHint="send" className="h-9 min-w-0 flex-1 rounded-full bg-ink/[0.06] px-4 text-[16px] placeholder:text-ink/60 md:text-[14px]" />
+          <input data-at="message" data-what="That’s where you write to Maya." value={s.message} onChange={(e) => set({ message: e.target.value })} aria-label="Message Maya" placeholder="Message" enterKeyHint="send" className="h-9 min-w-0 flex-1 rounded-full bg-signal/[0.10] px-4 text-[16px] placeholder:text-ink/60 md:text-[14px]" />
           <button data-at="send" data-what="That’s Send. It sends your message to Maya." aria-label="Send" className="key tint disabled:opacity-40" disabled={!s.message.trim()}><ArrowUp size={17} strokeWidth={2.6} /></button>
         </form>
       </div>
@@ -137,13 +140,13 @@ function Calendar() {
         <span />{shown.map(([d]) => <b key={d} className="self-center text-center text-[12px] font-semibold text-ink/75">{d}</b>)}
         <div className="relative">{hours.map((h, i) => <span key={h} className="absolute right-2 -translate-y-1/2 whitespace-nowrap text-[10.5px] text-ink/65" style={{ top: `${((i + 0.5) / 7.4) * 100}%` }}>{clock(h)}</span>)}</div>
         {shown.map(([d, day]) => (
-          <div key={d} data-at={`day-${day}`} data-what={`That’s ${d}. Click a time to add an event.`} className="relative cursor-pointer border-l border-ink/[0.07] transition-colors duration-200 hover:bg-ink/[0.025]"
+          <div key={d} data-at={`day-${day}`} data-what={`That’s ${d}. Click a time to add an event.`} className="relative cursor-pointer border-l border-signal/15 transition-colors duration-200 hover:bg-signal/[0.04]"
             onClick={(e) => { if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect(); add(day, Math.min(20, 7 + Math.round(((e.clientY - r.top) / r.height) * 14))) }}>
-            {hours.map((h, i) => <i key={h} className="pointer-events-none absolute inset-x-0 h-px bg-ink/[0.06]" style={{ top: `${((i + 0.5) / 7.4) * 100}%` }} />)}
+            {hours.map((h, i) => <i key={h} className="pointer-events-none absolute inset-x-0 h-px bg-signal/[0.10]" style={{ top: `${((i + 0.5) / 7.4) * 100}%` }} />)}
             <AnimatePresence initial={false}>
               {s.events.filter((e) => e.day === day).map((e) => (
                 <motion.div key={e.id} layoutId={still ? undefined : `event-${e.id}`} onClick={() => choose(e.id === chosen ? 0 : e.id)} initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ type: "spring", visualDuration: 0.4, bounce: 0.12 }}
-                  className={`absolute inset-x-[3px] min-h-[38px] overflow-hidden rounded-[11px] px-2 py-1 text-[11.5px] font-semibold leading-tight transition-colors duration-300 ${e.id === chosen ? "bg-blue text-ink" : "bg-[#d6f1fe] text-[#07415f]"}`} style={{ top: `${(((e.hour - 8) / 2 + 0.5) / 7.4) * 100}%` }}>
+                  className={`absolute inset-x-[3px] min-h-[38px] overflow-hidden rounded-[11px] px-2 py-1 text-[11.5px] font-semibold leading-tight transition-colors duration-300 ${e.id === chosen ? "bg-blue text-ink" : "bg-[#b4e5fd] text-[#07415f]"}`} style={{ top: `${(((e.hour - 8) / 2 + 0.5) / 7.4) * 100}%` }}>
                   {e.new ? <input autoFocus={e.id === chosen} defaultValue={e.name} aria-label="Event name" onFocus={(v) => v.target.select()} onKeyDown={(v) => v.key === "Enter" && v.currentTarget.blur()} onBlur={(v) => { const name = v.target.value.trim(); set((x) => ({ events: name ? x.events.map((y) => (y.id === e.id ? { ...y, name, new: false } : y)) : x.events.filter((y) => y.id !== e.id) })) }} className="w-full bg-transparent" /> : <span className="line-clamp-2">{e.name}</span>}
                   <span className="font-medium opacity-80">{clock(e.hour)}</span>
                 </motion.div>
@@ -170,7 +173,7 @@ function Safari() {
   return (
     <Win app="safari" title={<span className="sr-only">Safari</span>} tools={<>
       <Tool what="That’s Back. It returns to the page before." label="Back" off={!s.back.length} onClick={() => set((v) => ({ site: v.back.at(-1)!, back: v.back.slice(0, -1) }))}><ChevronLeft size={18} strokeWidth={2.2} /></Tool>
-      <button type="button" data-at="address" data-what="That’s the address. It shows the page you’re on." onClick={() => openSite("")} className="h-8 w-[min(290px,34vw)] truncate rounded-full bg-ink/[0.06] px-4 text-[13px] text-ink/75">{url || "Favourites"}</button>
+      <button type="button" data-at="address" data-what="That’s the address. It shows the page you’re on." onClick={() => openSite("")} className="h-8 w-[min(290px,34vw)] truncate rounded-full bg-signal/[0.10] px-4 text-[13px] text-ink/75">{url || "Favourites"}</button>
       <Tool what="That’s Reload. It loads the page again." label="Reload" onClick={() => setSpin((n) => n + 1)}><RotateCw size={15} strokeWidth={2.2} className="transition-transform duration-700 ease-out" style={{ rotate: `${spin * 360}deg` }} /></Tool>
       <Tool at="share" what="That’s Share. It sends the page to another app or person." label="Share" onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); setSharing({ x: b.left - 180, y: b.bottom }) }}><Share size={15} strokeWidth={2.2} /></Tool>
       <Tool what="That’s New tab. It opens your favourites." label="New tab" onClick={() => openSite("")}><Plus size={17} strokeWidth={2.2} /></Tool>
@@ -181,7 +184,7 @@ function Safari() {
       ]} />
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div key={s.site + spin} data-page data-lenis-prevent initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.3 }} className="h-full overflow-y-auto overscroll-contain px-7 py-6 max-md:px-5">
-          {s.site ? <div className="page">{pages[s.site]}</div> : <><h3 className="text-[15px] font-semibold">Favourites</h3><div className="mt-4 grid grid-cols-3 gap-3">{Object.entries(sites).map(([k, n]) => <button key={k} type="button" data-at={`site-${k}`} data-what={`That opens ${n}.`} onClick={() => openSite(k)} className="press grid justify-items-center gap-2 rounded-[22px] p-3 text-[13px] font-medium hover:bg-ink/[0.05]"><img src={`/icons/${{ walks: "maps", weather: "photos", recipes: "notes" }[k]}.png`} alt="" className="size-14" />{n}</button>)}</div></>}
+          {s.site ? <div className="page">{pages[s.site]}</div> : <><h3 className="text-[15px] font-semibold">Favourites</h3><div className="mt-4 grid grid-cols-3 gap-3">{Object.entries(sites).map(([k, n]) => <button key={k} type="button" data-at={`site-${k}`} data-what={`That opens ${n}.`} onClick={() => openSite(k)} className="press grid justify-items-center gap-2 rounded-[22px] p-3 text-[13px] font-medium hover:bg-signal/[0.09]"><img src={`/icons/${{ walks: "maps", weather: "photos", recipes: "notes" }[k]}.png`} alt="" className="size-14" />{n}</button>)}</div></>}
         </motion.div>
       </AnimatePresence>
     </Win>
@@ -221,7 +224,7 @@ function Music() {
       <div className="flex h-full flex-col justify-between p-4 pt-3">
         <div className="flex items-center gap-3.5">
           <motion.i key={s.track} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="size-14 shrink-0 rounded-[11px]" style={{ background: `linear-gradient(135deg,${art})` }} />
-          <div className="min-w-0 flex-1"><b className="block truncate text-[14.5px] font-semibold">{name}</b><span className="block truncate text-[12.5px] text-ink/70">{by}</span><i className="mt-2 block h-1 overflow-hidden rounded-full bg-ink/10"><i className="block h-full rounded-full bg-ink/45 transition-[width] duration-500 ease-linear" style={{ width: `${k}%` }} /></i></div>
+          <div className="min-w-0 flex-1"><b className="block truncate text-[14.5px] font-semibold">{name}</b><span className="block truncate text-[12.5px] text-ink/70">{by}</span><i className="mt-2 block h-1 overflow-hidden rounded-full bg-signal/17"><i className="block h-full rounded-full bg-ink/45 transition-[width] duration-500 ease-linear" style={{ width: `${k}%` }} /></i></div>
         </div>
         <div className="flex justify-center gap-3">
           <Tool what="That’s Back. It plays the song before." label="Previous song" onClick={() => skip(-1)}><SkipBack size={17} fill="currentColor" /></Tool>
@@ -275,14 +278,14 @@ export function Desk({ onUse, idea }: { onUse?: () => void; idea?: Idea }) {
         </AnimatePresence>
         <Layer z={phone ? 0 : 17} className="pointer-events-none absolute inset-0 z-[60]"><LivePill within={ref} onUse={onUse} idea={idea} /></Layer>
         <AnimatePresence>
-          {!s.shown && <motion.button key="back" type="button" onClick={show} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.25 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }} className="pill absolute left-1/2 top-1 z-[57] flex h-10 !w-auto -translate-x-1/2 items-center gap-2 whitespace-nowrap px-4 text-[13.5px] font-medium">Bring Flick back<kbd className="rounded-[6px] bg-ink/[0.08] px-1.5 py-0.5 font-sans text-[12px] font-semibold max-md:hidden">{keys.ask}</kbd></motion.button>}
+          {!s.shown && <motion.button key="back" type="button" onClick={show} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.25 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }} className="pill absolute left-1/2 top-1 z-[57] flex h-10 !w-auto -translate-x-1/2 items-center gap-2 whitespace-nowrap px-4 text-[13.5px] font-medium">Bring Flick back<kbd className="rounded-[6px] bg-signal/[0.14] px-1.5 py-0.5 font-sans text-[12px] font-semibold max-md:hidden">{keys.ask}</kbd></motion.button>}
         </AnimatePresence>
         <div className="absolute inset-x-0 bottom-0 z-[54] flex justify-center">
-          <Dock size={phone ? 42 : 48} className="dock slab border-0 !rounded-[26px] !px-2 !py-2 shadow-none max-md:gap-1">
-            {dock.map((a) => <DockItem key={a}><button type="button" data-at={`dock-${a}`} data-what={`That opens ${appName(a)}.`} aria-label={`Open ${appName(a)}`} title={appName(a)} onClick={() => front(a)} className="dockicon relative size-full">{art(a)}<i className={`absolute -bottom-[4px] left-1/2 size-[3.5px] -translate-x-1/2 rounded-full bg-ink/70 transition-opacity duration-300 ${s.open.includes(a) ? "" : "opacity-0"}`} /></button></DockItem>)}
-            <DockSeparator className="h-8 bg-ink/15 max-md:mx-0" />
-            <DockItem><button type="button" aria-label={s.shown ? "Hide Flick" : "Show Flick"} title="Flick" data-what="That’s Flick. It shows or hides the pill." onClick={() => (s.shown ? hide() : show())} className="dockicon size-full"><img src="/flick.png" alt="" className="size-full" draggable={false} /></button></DockItem>
-          </Dock>
+          <TooltipProvider><Dock size={phone ? 42 : 48} className="dock border-0 !rounded-[26px] !px-2 !py-2 max-md:gap-1">
+            {dock.map((a) => <DockItem key={a}><Tooltip content={appName(a)} sideOffset={10} className="tip"><button type="button" data-at={`dock-${a}`} data-what={`That opens ${appName(a)}.`} aria-label={`Open ${appName(a)}`} onClick={() => front(a)} className="dockicon relative size-full">{art(a)}<i className={`absolute -bottom-[4px] left-1/2 size-[3.5px] -translate-x-1/2 rounded-full bg-ink/70 transition-opacity duration-300 ${s.open.includes(a) ? "" : "opacity-0"}`} /></button></Tooltip></DockItem>)}
+            <DockSeparator className="h-8 bg-signal/25 max-md:mx-0" />
+            <DockItem><Tooltip content="Flick" sideOffset={10} className="tip"><button type="button" aria-label={s.shown ? "Hide Flick" : "Show Flick"} data-what="That’s Flick. It shows or hides the pill." onClick={() => (s.shown ? hide() : show())} className="dockicon size-full"><img src="/flick.svg" alt="" className="size-full" draggable={false} /></button></Tooltip></DockItem>
+          </Dock></TooltipProvider>
         </div>
         {s.ring && <i className="pointer-events-none absolute left-0 top-0 z-[80] -ml-[22px] -mt-[22px] size-11 rounded-full border-[3px] border-line bg-blue/10" style={{ transform: `translate(${mine.x}px,${mine.y}px)` }} />}
         {/* Flick's pointer: a ring, and an arrow */}

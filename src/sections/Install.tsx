@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { Bug, Lightbulb } from "lucide-react"
 import { BouncyAccordion } from "@/components/motion/bouncy-accordion"
 import { ExpandingArrowButton } from "@/components/motion/expanding-arrow-button"
+import { Input } from "@/components/motion/input"
 import { TiltCard } from "@/components/motion/tilt-card"
 import { CopyButton } from "@/components/motion/copy-button"
 import { TextReveal } from "@/components/motion/text-reveal"
@@ -33,7 +34,7 @@ export function Install() {
       <Scene />
       <div data-wall="0.5 0.44 0.8" className="stage absolute inset-2 -z-20 md:inset-2.5" />
       <div className="wrap max-w-[760px]">
-        <Reveal className="text-center"><img src="/flick.png" alt="" width={104} height={104} className="mx-auto size-[clamp(72px,12svh,104px)]" />
+        <Reveal className="text-center"><img src="/flick.svg" alt="" width={104} height={104} className="mx-auto size-[clamp(72px,12svh,104px)]" />
           <TextReveal as="h2" whileInView text="Get Flick." className="display mt-2 text-[clamp(44px,min(6.4vw,10svh),88px)]" />
           <p className="lede mx-auto mt-3 max-w-[30em] !text-ink/80">It’s free. Copy one line and you’re nearly there.</p></Reveal>
         <div className="mt-[clamp(18px,4svh,40px)] flex flex-col gap-4">{[mine, others].map((w, i) => <Reveal key={w.name} delay={0.08 * i}><Line way={w} first={!i} /></Reveal>)}</div>
@@ -57,7 +58,7 @@ export function Questions() {
       <Scene />
       <div className="wrap grid items-center gap-7 min-[1000px]:grid-cols-[0.6fr_1.2fr] min-[1000px]:gap-16">
         <Reveal><h2 className="display text-[clamp(38px,min(4.6vw,7.4svh),64px)]"><span data-guide="1.05 0.62">Questions</span></h2><p className="lede mt-3 max-w-[20em] !text-ink/80">Something else? Ask on GitHub, just below.</p></Reveal>
-        <Reveal delay={0.08} y={30}><BouncyAccordion defaultValue="0" items={questions.map(([title, description], i) => ({ id: String(i), title, description }))} classNames={{ item: "!bg-white/70", trigger: "min-h-[clamp(54px,7.6svh,64px)] px-7", title: "text-[17.5px] font-semibold tracking-[-0.015em] whitespace-normal", content: "", description: "max-w-[40em] px-2 text-[16px] leading-[1.5] text-ink/80" }} /></Reveal>
+        <Reveal delay={0.08} y={30}><BouncyAccordion defaultValue="0" items={questions.map(([title, description], i) => ({ id: String(i), title, description }))} classNames={{ item: "!bg-[#d9f1fe]", trigger: "min-h-[clamp(54px,7.6svh,64px)] px-7", title: "text-[17.5px] font-semibold tracking-[-0.015em] whitespace-normal", content: "", description: "max-w-[40em] px-2 text-[16px] leading-[1.5] text-ink/80" }} /></Reveal>
       </div>
     </section>
   )
@@ -76,7 +77,7 @@ export function Report() {
   const k = kinds[kind]
   const ok = title.trim().length > 2
   const link = `${repo}/issues/new?${new URLSearchParams({ labels: k.label, title: title.trim(), body: `${more.trim()}\n\nComputer: ${on}` })}`
-  const field = "w-full rounded-[22px] bg-ink/[0.055] px-4 text-[16px] placeholder:text-ink/55"
+  const field = "w-full rounded-[22px] bg-signal/[0.09] px-4 text-[16px] placeholder:text-ink/55"
   return (
     <section id="report" className="relative isolate flex min-h-[min(100svh,900px)] flex-col">
       <Scene />
@@ -88,10 +89,10 @@ export function Report() {
           <div data-wall="0.62 0.5 0.6" className="stage absolute -inset-y-10 -right-8 left-10 -z-10 max-[1260px]:-inset-4" />
           <form className="slab flex flex-col gap-4 rounded-[36px] p-5 md:p-7" onSubmit={(e) => { e.preventDefault(); if (ok) open(link, "_blank", "noopener") }}>
             <Segments big label="What is it?" value={kind} of={Object.keys(kinds) as (keyof typeof kinds)[]} onChange={setKind} />
-            <label className="block text-[15px] font-semibold"><Swap>{k.title}</Swap><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={k.eg} maxLength={120} required className={`${field} mt-2 h-12 font-normal`} /></label>
+            <div className="text-[15px] font-semibold"><label htmlFor="report-title"><Swap>{k.title}</Swap></label><Input id="report-title" value={title} onChange={setTitle} placeholder={k.eg} maxLength={120} required className="mt-2" classNames={{ field: "h-12 border-0 bg-signal/10", input: "px-4 font-normal placeholder:text-ink/60" }} /></div>
             <label className="block text-[15px] font-semibold"><Swap>{k.more}</Swap><textarea value={more} onChange={(e) => setMore(e.target.value)} rows={3} maxLength={1500} className={`${field} mt-2 resize-none py-3 font-normal`} /></label>
             <div className="flex flex-wrap items-center justify-between gap-3"><Segments label="Your computer" value={on} of={["Mac", "Windows"]} onChange={setOn} />
-              <span data-guide="0.9 0.8"><ExpandingArrowButton type="submit" disabled={!ok} className="!h-14 !min-w-64 !bg-blue transition-opacity duration-300" accentClassName="!text-line" labelClassName="!text-ink !text-[16px] !font-semibold">Continue on GitHub</ExpandingArrowButton></span></div>
+              <span data-guide="0.9 0.8"><ExpandingArrowButton type="submit" disabled={!ok} className="!h-14 !min-w-64 !bg-ink disabled:!bg-[#4f7d95] disabled:!opacity-100 transition-colors duration-300" accentClassName="!bg-blue !text-ink" labelClassName="!text-white !text-[16px] !font-semibold">Continue on GitHub</ExpandingArrowButton></span></div>
           </form>
         </Reveal>
       </div>

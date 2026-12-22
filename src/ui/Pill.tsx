@@ -4,7 +4,7 @@ import { TextMorph } from "@/components/motion/text-morph"
 
 /* Flick's pill, part by part, at the app's own sizes and colours (Pill.swift, Activity.swift). */
 
-export const Grip = () => <span aria-hidden className="absolute left-1/2 top-[3px] h-[3px] w-7 -translate-x-1/2 rounded-full bg-ink/[0.14]" />
+export const Grip = () => <span aria-hidden className="absolute left-1/2 top-[3px] h-[3px] w-7 -translate-x-1/2 rounded-full bg-signal/[0.24]" />
 
 export const Beats = ({ on = true }: { on?: boolean }) => (
   <span aria-hidden className="flex size-6 shrink-0 items-center justify-center gap-[2px]">
@@ -53,7 +53,7 @@ export const CallKeys = ({ time, working }: { time: string; working?: boolean })
   <span aria-hidden className="flex items-center gap-1">
     <span className="mr-1.5 text-[12px] font-medium tabular-nums text-ink/70">{time}</span>
     {working && <span className="key"><Square size={12} fill="currentColor" strokeWidth={0} /></span>}
-    <span className="key bg-ink/10"><Mic size={14} fill="currentColor" strokeWidth={2} /></span>
+    <span className="key bg-signal/17"><Mic size={14} fill="currentColor" strokeWidth={2} /></span>
     <span className="key !w-10 bg-[#ff383c] text-white"><PhoneOff size={14} fill="currentColor" strokeWidth={2} /></span>
   </span>
 )
@@ -62,7 +62,7 @@ export function Ask({ children, yes = "Always allow", onAnswer }: { children: Re
     <div className="px-4 pb-3.5 pt-0.5">
       <p className="text-[15px] font-medium leading-[1.35]">{children}</p>
       <div className="mt-3 flex justify-end gap-2">
-        <button type="button" className="choice bg-ink/[0.11]" onClick={() => onAnswer(false)}>Deny</button>
+        <button type="button" className="choice bg-signal/[0.19]" onClick={() => onAnswer(false)}>Deny</button>
         <button type="button" className="choice tint" onClick={() => onAnswer(true)}>{yes}</button>
       </div>
     </div>

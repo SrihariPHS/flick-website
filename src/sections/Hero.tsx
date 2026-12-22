@@ -34,10 +34,10 @@ export function Hero() {
       <Scene />
       <div data-wall="0.5 0.5 0.9" className="stage absolute inset-2 -z-20 md:inset-2.5"><i className="edges absolute inset-0 rounded-[inherit]" style={{ opacity: s.edges ? 1 : 0 }} /></div>
       <header className="wrap mt-3 flex h-[72px] shrink-0 items-center justify-between max-md:h-16">
-        <a href="#top" className="flex items-center gap-1 text-[20px] font-semibold tracking-[-0.03em]"><img src="/flick.png" alt="" width={42} height={42} />Flick</a>
+        <a href="#top" className="flex items-center gap-1 text-[20px] font-semibold tracking-[-0.03em]"><img src="/flick.svg" alt="" width={42} height={42} />Flick</a>
         <nav aria-label="On this page" className="flex items-center text-[15px] font-medium">
-          {[["learn", "How it works"], ["apps", "What it does"], ["questions", "Questions"]].map(([id, n]) => <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); goTo(id) }} className="press rounded-full px-4 py-2.5 text-ink/80 hover:bg-white/50 hover:text-ink max-md:hidden">{n}</a>)}
-          <PressButton onClick={() => goTo("install")} className="dark-glass ml-3 h-11 rounded-full px-5 text-[15px] font-semibold !text-white hover:opacity-100">Get Flick</PressButton>
+          {[["learn", "How it works"], ["apps", "What it does"], ["questions", "Questions"]].map(([id, n]) => <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); goTo(id) }} className="press rounded-full px-4 py-2.5 text-ink/80 hover:bg-signal/10 hover:text-ink max-md:hidden">{n}</a>)}
+          <PressButton onClick={() => goTo("install")} className="solid ml-3 h-11 rounded-full px-5 text-[15px] font-semibold !text-white hover:opacity-100">Get Flick</PressButton>
         </nav>
       </header>
       <div className="wrap shrink-0 pt-[clamp(12px,4.4svh,52px)] text-center">
