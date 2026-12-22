@@ -21,7 +21,7 @@ export function Nook() {
     <section id="nook" className="fit relative isolate">
       <div className="wrap">
         <Reveal className="grid items-end gap-3 min-[900px]:grid-cols-[1.1fr_1fr] min-[900px]:gap-16">
-          <TextReveal as="h2" whileInView text="Keep it in the notch." className="display text-[clamp(36px,min(4.6vw,7.4svh),64px)]" />
+          <TextReveal as="h2" whileInView text="Keep it in *the *notch." className="display text-[clamp(36px,min(4.6vw,7.4svh),64px)]" />
           <p className="lede max-w-[32em] !text-ink/80">With <a className="link" href="https://nook.inkwork.studio">Nook</a>, Flick lives at the top of your screen and opens when you need it. Nook is a separate app, and it’s free too.</p>
         </Reveal>
         <Reveal y={36} className="mt-[clamp(16px,3.4svh,36px)]">

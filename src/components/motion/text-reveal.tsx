@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 type SplitMode = "word" | "char";
 
 export interface TextRevealProps {
-  /** Text to reveal. Pass an array to put each string on its own line. */
+  /** Text to reveal. A word that starts with * is drawn in the accent colour. Pass an array to put each string on its own line. */
   text: string | readonly string[];
   /** Element to render as the root. Default: "span" */
   as?: ElementType;
@@ -118,9 +118,9 @@ export function TextReveal({
               // `whitespace-pre` is load-bearing: a unit's trailing space is
               // inside an inline-block and would otherwise collapse to zero
               // width, running every word together.
-              className="inline-block whitespace-pre will-change-transform"
+              className={cn("inline-block whitespace-pre will-change-transform", unit.startsWith("*") && "accent")}
             >
-              {unit}
+              {unit.replace(/^\*/, "")}
             </motion.span>
           );
         };

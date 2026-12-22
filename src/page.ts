@@ -3,6 +3,12 @@ import { onWindows } from "./platform"
 
 export const page: { scrollTo?: (to: ScrollTarget, how?: ScrollToOptions) => void } = {}
 
+/** Goes up to the practice computer and asks Flick for this there. */
+export function askFlick(text: string) {
+  goTo("top")
+  dispatchEvent(new CustomEvent("flick-ask", { detail: text }))
+}
+
 export function goTo(id: string) {
   const el = document.getElementById(id)
   if (el) page.scrollTo?.(el, { duration: 1.8 })

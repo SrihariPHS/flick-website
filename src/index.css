@@ -1,10 +1,10 @@
 @import "tailwindcss";
-@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/hanken-grotesk";
 
 @theme inline {
-  --font-sans: "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Instrument Sans Variable", var(--font-sans);
-  --color-room: #eef9ff;
+  --font-sans: "Hanken Grotesk Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Hanken Grotesk Variable", var(--font-sans);
+  --color-room: #f3f9fd;
   --font-app: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --color-ink: #07202e;
   --color-soft: #3b5563;
@@ -36,19 +36,19 @@
 /* EasyUI's names for the same things */
 :root { --bg: #fff; --surface: #fff; --surface-hover: #fff; --border: transparent; --border-hover: transparent; --text-primary: #07202e; --text-secondary: #07202e; }
 
-html { background: #eef9ff; color-scheme: light; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+html { background: #f3f9fd; color-scheme: light; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 /* Changes a little as you go down the page. */
-body { margin: 0; font-family: var(--font-sans); color: #07202e; overflow-x: clip; -webkit-font-smoothing: antialiased; background: linear-gradient(#eef9ff 0.0%, #e8f6fe 14.3%, #ebf8fd 28.6%, #f1f9fc 42.9%, #f5fafc 57.1%, #f2f8fc 71.4%, #eaf6fd 85.7%, #def3fe 100.0%); }
+body { margin: 0; font-family: var(--font-sans); color: #07202e; overflow-x: clip; -webkit-font-smoothing: antialiased; background: linear-gradient(#f3f9fd, #f8fbfd 45%, #f1f7fb); }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
 ::selection { background: rgb(62 191 249 / 0.22); }
 :focus-visible { outline: 2.5px solid #0e93d6; outline-offset: 2px; }
 input:focus-visible, textarea:focus-visible { outline: none; }
 
-.display { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 500; letter-spacing: -0.042em; line-height: 1.02; text-wrap: balance; }
-.lede { font-size: clamp(16.5px, 1.3vw, 19px); line-height: 1.45; letter-spacing: -0.011em; text-wrap: pretty; }
+.display { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 350; letter-spacing: -0.038em; word-spacing: -0.05em; line-height: 1.04; text-wrap: balance; }
+.lede { font-size: clamp(16.5px, 1.3vw, 19px); line-height: 1.45; letter-spacing: -0.008em; text-wrap: pretty; }
 .wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
 .link { text-decoration: underline; text-decoration-color: rgb(7 32 46 / 0.3); text-underline-offset: 4px; transition: text-decoration-color 0.4s; }
 .link:hover { text-decoration-color: #07202e; }
@@ -60,7 +60,7 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 
 /* The desktop Flick works on: two wide curves of flat colour. */
 .screen, .stage { border-radius: 32px; }
-.stage { background: #bce7fe url("./wall.svg") center / cover; }
+.stage { background: #a4dcfe url("./wall.svg") center / cover; }
 /* Glass: one flat colour over a wide Gaussian blur. No shine, rim, gradient or shadow; what is behind it does the work. */
 :root { --glass: rgb(232 247 255 / 0.8); --near: rgb(244 251 255 / 0.94); --deep: rgb(214 241 255 / 0.66); --blur: blur(40px); }
 .app, .slab, .settings { isolation: isolate; }
@@ -74,7 +74,7 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .menu { background: rgb(232 246 254 / 0.88); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); font-family: var(--font-app); }
 .dock, 
 .bar { background: rgb(255 255 255 / 0.62); }
-.chosen { background: rgb(62 191 249 / 0.2); }
+.chosen { background: #d3effe; }
 .well { background: rgb(8 120 176 / 0.1); }
 .tint { background: #3ebff9; color: #07202e; transition: background 0.3s var(--ease-out); }
 .tint:not(:disabled):hover { background: #22b1f1; }
@@ -129,3 +129,13 @@ button.key:not(:disabled):active { transform: scale(0.88); }
 /* Phones: nothing shows through these there, so they don't pay for a blur nobody sees. */
 @media (max-width: 759px) { .app, .slab, .settings, .pill, .dock, .bar { -webkit-backdrop-filter: none; backdrop-filter: none; } .app, [data-near="true"].app, [data-front="true"] .app, .slab, .settings, .pill { background: #f2faff; } .dock, .bar { background: #d3effe; } }
 .solid:disabled { background: #6b8c9e; }
+.bar-top { background: rgb(240 250 255 / 0.62); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+@keyframes marquee { to { transform: translateX(calc(-100% - var(--gap))); } }
+.animate-marquee { animation: marquee 60s linear infinite; }
+.ask { background: rgb(8 120 176 / 0.09); transition: background 0.3s var(--ease-out), transform 0.3s var(--ease-out); }
+.ask:hover { background: rgb(62 191 249 / 0.3); }
+.ask:active { transform: scale(0.97); }
+@media (max-width: 759px) { .display { font-weight: 400; } .bar-top { -webkit-backdrop-filter: none; backdrop-filter: none; background: #e4f5ff; } }
+@media (min-width: 900px) and (max-height: 779px) { .asks { display: none; } }
+.stage.deep { background: #0b6fb0 url("./wall-deep.svg") center / cover; }
+.accent { color: #0a72b5; }

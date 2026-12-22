@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { Pause, Play } from "lucide-react"
-import { DepthCorridor } from "@/components/easyui/DepthCorridor"
+import { ArrowUp, Pause, Play } from "lucide-react"
+import { Marquee } from "@/components/motion/marquee"
 import { TextReveal } from "@/components/motion/text-reveal"
 import type { Piece } from "@/film/scenes"
+import { askFlick } from "@/page"
 import { still, useClock, useWidth } from "@/platform"
 import { Filling } from "@/ui/Controls"
-import { Layer } from "@/ui/Depth"
 import { Reveal } from "@/ui/Reveal"
 import { Stage } from "@/ui/Stage"
 
@@ -20,10 +20,19 @@ export function Options({ id, title, intro, of, flip }: { id: string; title: str
     <section id={id} className={`relative isolate ${phone ? "py-16" : "fit"}`}>
       <div className="wrap">
         {phone ? <Stacked {...{ title, intro, of }} /> : <Playing {...{ id, title, intro, of, flip }} />}
+        <Asks />
       </div>
     </section>
   )
 }
+
+const asks = ["Put dinner on Saturday at 6", "Find a quiet walk near a station", "Fill in my receipts", "What’s the weather", "Tell Maya I’m on my way", "Open Safari, then the weather", "Tick off eggs", "Play the next song", "Remember that I like tea"]
+/** Things to ask, going by slowly. Each one runs on the practice computer at the top. */
+const Asks = () => (
+  <Reveal className="asks mt-[clamp(22px,5svh,52px)] max-md:-mx-6">
+    <Marquee speed={64} gap="10px">{asks.map((a) => <button key={a} type="button" onClick={() => askFlick(a)} className="ask flex h-11 items-center gap-2.5 whitespace-nowrap rounded-full pl-5 pr-4 text-[15px] font-medium">{a}<ArrowUp size={15} strokeWidth={2.2} className="text-signal" /></button>)}</Marquee>
+  </Reveal>
+)
 
 function Playing({ id, title, intro, of, flip }: { id: string; title: string; intro: string; of: Piece[]; flip?: boolean }) {
   const [on, setOn] = useState(0)
@@ -36,7 +45,7 @@ function Playing({ id, title, intro, of, flip }: { id: string; title: string; in
       <Reveal className={flip ? "order-2" : ""}>
         <TextReveal as="h2" whileInView text={title} className="display text-[clamp(36px,min(4.4vw,7svh),62px)]" />
         <p className="lede mt-3 max-w-[28em] !text-ink/80">{intro}</p>
-        <div role="tablist" aria-label={title} aria-orientation="vertical" className="mt-[clamp(14px,3svh,28px)] flex flex-col">
+        <div role="tablist" aria-label={title.replaceAll("*", "")} aria-orientation="vertical" className="mt-[clamp(14px,3svh,28px)] flex flex-col">
           {of.map((p, i) => (
             <button key={p.name} type="button" role="tab" id={`${id}-${i}`} aria-selected={i === on} aria-controls={`${id}-panel`} tabIndex={i === on ? 0 : -1} onClick={() => pick(i)}
               onKeyDown={(e) => { const by = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!by) return; e.preventDefault(); const n = (i + by + of.length) % of.length; pick(n); document.getElementById(`${id}-${n}`)?.focus({ preventScroll: true }) }}
@@ -51,7 +60,7 @@ function Playing({ id, title, intro, of, flip }: { id: string; title: string; in
       <Reveal delay={0.1} y={36} className="relative">
         <div className="pane"><div id={`${id}-panel`} role="tabpanel" aria-label={`${of[on].name}. ${of[on].line}`} className="stage relative isolate grid h-[clamp(430px,calc(100svh-170px),620px)] place-items-center overflow-hidden" style={{ fontFamily: "var(--font-app)" }}>
           <p className="absolute left-0 right-0 top-6 text-center text-[17px] font-semibold tracking-[-0.015em]"><AnimatePresence mode="popLayout" initial={false}><motion.span key={on} initial={{ opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={{ opacity: 0, filter: "blur(6px)", transition: { duration: 0.15 } }} transition={{ duration: 0.4 }} className="inline-block">“{of[on].say}”</motion.span></AnimatePresence></p>
-          <Layer z={9} className="mt-9 w-full"><div inert aria-hidden className="mx-auto" style={{ width: "min(88%, calc((min(100svh - 170px, 620px) - 150px) * 1.05))" }}><DepthCorridor active={on} layers={of.map((p) => ({ id: p.name, content: (front) => <Picture piece={p} t={front ? t : 0.05} /> }))} /></div></Layer>
+          <div inert aria-hidden className="mx-auto mt-8 grid *:col-start-1 *:row-start-1" style={{ width: "min(88%, calc((min(100svh - 170px, 620px) - 150px) * 1.05))" }}><AnimatePresence initial={false}><motion.div key={on} data-front="true" initial={still ? { opacity: 0 } : { opacity: 0, y: 16, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={still ? { opacity: 0 } : { opacity: 0, y: -10, filter: "blur(8px)", transition: { duration: 0.25 } }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}><Picture piece={of[on]} t={t} /></motion.div></AnimatePresence></div>
           {!still && <button type="button" onClick={() => setRun(!run)} aria-label={run ? "Stop them playing by themselves" : "Play them by themselves"} className="bar key absolute bottom-4 right-4 !size-9">{run ? <Pause size={15} fill="currentColor" strokeWidth={0} /> : <Play size={15} fill="currentColor" strokeWidth={0} className="ml-0.5" />}</button>}
         </div></div>
       </Reveal>

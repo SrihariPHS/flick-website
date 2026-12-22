@@ -30,7 +30,7 @@ export function Film() {
   return (
     <section id="learn" className="fit relative isolate">
       <div className="wrap">
-        <Reveal className="mb-[clamp(16px,3svh,32px)] flex flex-wrap items-end justify-between gap-x-10 gap-y-2"><TextReveal as="h2" whileInView text="See how it works." className="display text-[clamp(36px,min(4.6vw,7.4svh),64px)]" /><p className="lede !text-ink/80">Half a minute, start to finish.</p></Reveal>
+        <Reveal className="mb-[clamp(16px,3svh,32px)] flex flex-wrap items-end justify-between gap-x-10 gap-y-2"><TextReveal as="h2" whileInView text="See how *it *works." className="display text-[clamp(36px,min(4.6vw,7.4svh),64px)]" /><p className="lede !text-ink/80">Half a minute, start to finish.</p></Reveal>
         <Reveal y={36}>
           <div ref={ref} role="group" aria-label="How Flick works, a short film" className="screen">
             <div className="stage relative isolate flex h-[clamp(440px,calc(100svh-270px),640px)] flex-col items-center overflow-hidden max-md:h-[clamp(500px,calc(100svh-230px),600px)]" style={{ fontFamily: "var(--font-app)" }} onClick={(e) => { if (!(e.target as HTMLElement).closest("[data-bar]")) toggle() }}>

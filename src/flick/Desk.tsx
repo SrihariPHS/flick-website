@@ -7,7 +7,6 @@ import { DrawCheckbox } from "@/components/easyui/DrawCheckbox"
 import { MessageBubble, MessageBubbleContent, MessageBubbleGroup } from "@/components/agents/message-bubble"
 import { Tooltip, TooltipProvider } from "@/components/motion/tooltip"
 import { FluidSlider } from "@/components/motion/range-slider-fluid"
-import { Layer } from "@/ui/Depth"
 import { addItem, appName, close, endCall, hide, openSite, sendMessage, setDesk, show, sites, spot, startCall, takeOver, toggleItem, under } from "./brain"
 import { keys, LivePill, type Idea } from "./LivePill"
 import { Menu, type Where } from "./Menu"
@@ -17,9 +16,9 @@ import { days, front, get, id, receipts, set, shut, useFlick, type App } from ".
 /* The practice computer: six small apps that really work, by hand or through Flick. */
 
 const places: Record<App, string> = {
-  notes: "left-[1.5%] top-[84px] w-[460px] h-[min(384px,100%-172px)]",
-  messages: "right-[1.5%] top-[84px] w-[384px] h-[min(384px,100%-172px)]",
-  calendar: "left-[calc(50%-340px)] top-[84px] w-[680px] h-[min(384px,100%-172px)]",
+  notes: "left-0 top-[84px] w-[30.5%] max-[1160px]:w-[calc(50%-6px)] h-[min(384px,100%-172px)]",
+  messages: "right-0 top-[84px] w-[28.5%] max-[1160px]:w-[calc(50%-6px)] h-[min(384px,100%-172px)]",
+  calendar: "left-[31.75%] top-[84px] w-[38.5%] max-[1160px]:left-0 max-[1160px]:w-full h-[min(384px,100%-172px)]",
   safari: "left-[25%] top-[76px] w-[600px] h-[min(370px,100%-154px)]",
   freeform: "left-[29%] top-[80px] w-[500px] h-[min(370px,100%-158px)]",
   music: "right-[6%] top-[88px] w-[330px] h-[228px]",
@@ -30,24 +29,20 @@ function Win({ app, title, tools, children, plain }: { app: App; title?: ReactNo
   const phone = useWidth() < 760
   const z = s.open.indexOf(app)
   const first = s.open.at(-1) === app
-  // The one in use faces you. The rest stand further back on a curve, turned towards you and a little out of focus.
-  const side = { notes: 1, messages: -1, calendar: 0.35, safari: -0.35, freeform: -0.3, music: -1, settings: 0 }[app]
-  const stand = phone || still ? { rotateY: 0, scale: 1, z: 0 } : first ? { rotateY: 0, scale: 1, z: 0 } : { rotateY: side * 16, scale: 0.96, z: app === "calendar" || app === "safari" || app === "freeform" ? -210 : -50 }
-  const focus = phone || still || first ? "blur(0px)" : `blur(${Math.min(2, 0.8 + (s.open.length - 1 - z) * 0.7)}px)`
   return (
-    <Layer z={phone ? 0 : first ? 11 : 5} className="pointer-events-none absolute inset-0" style={{ zIndex: z + 1, perspective: 1500 }}>
+    <div className="pointer-events-none absolute inset-0" style={{ zIndex: z + 1 }}>
     <motion.div role="group" aria-label={appName(app)} onPointerDownCapture={() => { if (s.open.at(-1) !== app) front(app) }}
-      initial={still ? { opacity: 0 } : { opacity: 0, scale: 0.9, filter: "blur(8px)" }} animate={{ opacity: 1, ...stand, filter: focus, ...(first ? { transitionEnd: { filter: "none" } } : {}) }} exit={still ? { opacity: 0 } : { opacity: 0, scale: 0.94, filter: "blur(6px)", transition: { duration: 0.18 } }} transition={still ? { duration: 0.1 } : { type: "spring", visualDuration: 0.5, bounce: 0.04, filter: { duration: 0.45, ease: "easeOut" } }}
-      data-near={first || phone} className={`app pointer-events-auto absolute flex flex-col max-md:!inset-x-2 max-md:!bottom-[70px] max-md:!top-[60px] max-md:!h-auto max-md:!w-auto ${places[app]} ${app === "settings" ? "rounded-[20px]" : "rounded-[18px]"}`} >
+      initial={still ? { opacity: 0 } : { opacity: 0, scale: 0.96, filter: "blur(8px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }} exit={still ? { opacity: 0 } : { opacity: 0, scale: 0.94, filter: "blur(6px)", transition: { duration: 0.18 } }} transition={still ? { duration: 0.1 } : { type: "spring", visualDuration: 0.5, bounce: 0.04, filter: { duration: 0.45, ease: "easeOut" } }}
+      data-near={first || phone} className={`app pointer-events-auto absolute flex flex-col ${app === "calendar" && !first ? "max-[1160px]:invisible" : ""} max-md:!inset-x-2 max-md:!bottom-[70px] max-md:!top-[60px] max-md:!h-auto max-md:!w-auto ${places[app]} ${app === "settings" ? "rounded-[20px]" : "rounded-[18px]"}`} >
       {plain ? plain : <>
         <div className="flex h-12 shrink-0 items-center gap-3 px-5">
-          <button type="button" data-at={`close-${app}`} data-what="That’s Close. It closes this window." aria-label={`Close ${appName(app)}`} onClick={() => shut(app)} className="group flex gap-2 py-3"><i className="grid size-3 place-items-center rounded-full bg-[#ff5f57]"><X size={9} strokeWidth={4} className="text-black/60 opacity-0 transition-opacity group-hover:opacity-100" /></i><i className="size-3 rounded-full bg-signal/25" /><i className="size-3 rounded-full bg-signal/25" /></button>
+          <button type="button" data-at={`close-${app}`} data-what="That’s Close. It closes this window." aria-label={`Close ${appName(app)}`} onClick={() => shut(app)} className="group flex gap-2 py-3"><i className={`grid size-3 place-items-center rounded-full transition-colors duration-300 ${first ? "bg-[#ff5f57]" : "bg-ink/20"}`}><X size={9} strokeWidth={4} className="text-black/60 opacity-0 transition-opacity group-hover:opacity-100" /></i><i className="size-3 rounded-full bg-signal/25" /><i className="size-3 rounded-full bg-signal/25" /></button>
           <b className="truncate text-[13.5px] font-semibold">{title ?? appName(app)}</b><span className="ml-auto flex items-center gap-1">{tools}</span>
         </div>
         <div className="relative min-h-0 flex-1">{children}</div>
       </>}
     </motion.div>
-    </Layer>
+    </div>
   )
 }
 const Tool = ({ what, at, label, onClick, children, off }: { what: string; at?: string; label: string; onClick: (e: React.MouseEvent) => void; children: ReactNode; off?: boolean }) => <button type="button" data-what={what} data-at={at} aria-label={label} disabled={off} onClick={onClick} className="key !size-8 disabled:opacity-30">{children}</button>
@@ -141,7 +136,7 @@ function Calendar() {
             <AnimatePresence initial={false}>
               {s.events.filter((e) => e.day === day).map((e) => (
                 <motion.div key={e.id} layoutId={still ? undefined : `event-${e.id}`} onClick={() => choose(e.id === chosen ? 0 : e.id)} initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ type: "spring", visualDuration: 0.4, bounce: 0.12 }}
-                  className={`absolute inset-x-[3px] min-h-[38px] overflow-hidden rounded-[11px] px-2 py-1 text-[11.5px] font-semibold leading-tight transition-colors duration-300 ${e.id === chosen ? "bg-blue text-ink" : "bg-[#b4e5fd] text-[#07415f]"}`} style={{ top: `${(((e.hour - 8) / 2 + 0.5) / 7.4) * 100}%` }}>
+                  className={`absolute inset-x-[3px] min-h-[38px] overflow-hidden rounded-[9px] px-1.5 py-1 text-[11px] font-semibold leading-tight tracking-[-0.01em] transition-colors duration-300 ${e.id === chosen ? "bg-blue text-ink" : "bg-[#b4e5fd] text-[#07415f]"}`} style={{ top: `${(((e.hour - 8) / 2 + 0.5) / 7.4) * 100}%` }}>
                   {e.new ? <input autoFocus={e.id === chosen} defaultValue={e.name} aria-label="Event name" onFocus={(v) => v.target.select()} onKeyDown={(v) => v.key === "Enter" && v.currentTarget.blur()} onBlur={(v) => { const name = v.target.value.trim(); set((x) => ({ events: name ? x.events.map((y) => (y.id === e.id ? { ...y, name, new: false } : y)) : x.events.filter((y) => y.id !== e.id) })) }} className="w-full bg-transparent" /> : <span className="line-clamp-2">{e.name}</span>}
                   <span className="font-medium opacity-80">{clock(e.hour)}</span>
                 </motion.div>
@@ -262,13 +257,13 @@ export function Desk({ onUse, idea }: { onUse?: () => void; idea?: Idea }) {
         onPointerDownCapture={(e) => { const use = !(thumb.current = e.pointerType === "touch"); if (use) onUse?.(); const w = (e.target as HTMLElement).closest<HTMLElement>("[data-what]"); if (w) under.what = w.dataset.what!; if (use && !(e.target as HTMLElement).closest("[data-pill]")) takeOver() }}
         // A thumb may only be scrolling past, so it counts once it has tapped.
         onClickCapture={(e) => { if (!thumb.current || !e.isTrusted) return; onUse?.(); if (!(e.target as HTMLElement).closest("[data-pill]")) takeOver() }}>
-        <AnimatePresence>{s.open.map((a) => (a === "settings" ? <div key={a} className="contents">{settings()}</div> : <Open key={a} app={Apps[a]} />))}</AnimatePresence>
+        <AnimatePresence>{(phone ? s.open.slice(-1) : s.open).map((a) => (a === "settings" ? <div key={a} className="contents">{settings()}</div> : <Open key={a} app={Apps[a]} />))}</AnimatePresence>
         {/* What it is about to press, as the app marks it */}
         <Aim at={s.aim} desk={ref} />
         <AnimatePresence>
           {s.popup && <motion.div key="note" initial={{ opacity: 0, y: -10, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }} className="app absolute right-4 top-12 z-[58] flex max-w-[260px] items-start gap-3 rounded-[16px] py-3 pl-4 pr-2 text-[14.5px] font-medium max-md:top-[150px]"><span className="pt-1">{s.popup}</span><button type="button" className="key !size-7" aria-label="Dismiss" onClick={() => set({ popup: "" })}><X size={14} strokeWidth={2.6} /></button></motion.div>}
         </AnimatePresence>
-        <Layer z={phone ? 0 : 17} className="pointer-events-none absolute inset-0 z-[60]"><LivePill within={ref} onUse={onUse} idea={idea} /></Layer>
+        <div className="pointer-events-none absolute inset-0 z-[60]"><LivePill within={ref} onUse={onUse} idea={idea} /></div>
         <AnimatePresence>
           {!s.shown && <motion.button key="back" type="button" onClick={show} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.25 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }} className="pill absolute left-1/2 top-1 z-[57] flex h-10 !w-auto -translate-x-1/2 items-center gap-2 whitespace-nowrap px-4 text-[13.5px] font-medium">Bring Flick back<kbd className="rounded-[6px] bg-signal/[0.14] px-1.5 py-0.5 font-sans text-[12px] font-semibold max-md:hidden">{keys.ask}</kbd></motion.button>}
         </AnimatePresence>
