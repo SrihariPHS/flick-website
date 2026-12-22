@@ -1,9 +1,10 @@
-import type Lenis from "lenis"
+import { useSyncExternalStore } from "react"
+import type { ScrollTarget, ScrollToOptions } from "@/components/motion/smooth-scroll"
 import type { Field, Tone } from "./field"
-import { onWindows, still } from "./platform"
+import { onWindows } from "./platform"
 
 /** What Flick can reach on this page: its colour, its scrolling and its glass. */
-export const page: { lenis?: Lenis; field?: Field; tone: Tone; ask?: (text: string) => void } = { tone: "blue" }
+export const page: { scrollTo?: (to: ScrollTarget, how?: ScrollToOptions) => void; field?: Field; tone: Tone; ask?: (text: string) => void } = { tone: "blue" }
 
 export function setTone(tone: Tone) {
   page.tone = tone
@@ -13,9 +14,7 @@ export function setTone(tone: Tone) {
 }
 export function goTo(id: string) {
   const el = document.getElementById(id)
-  if (!el) return
-  if (page.lenis) page.lenis.scrollTo(el, { duration: 1.3 })
-  else el.scrollIntoView({ behavior: still ? "auto" : "smooth" })
+  if (el) page.scrollTo?.(el, { duration: 1.6 })
 }
 
 export const ways = {
@@ -24,3 +23,7 @@ export const ways = {
 }
 export const mine = onWindows ? ways.windows : ways.mac
 export const others = onWindows ? ways.mac : ways.windows
+
+export function useTone() {
+  return useSyncExternalStore((on) => { addEventListener("tone", on); return () => removeEventListener("tone", on) }, () => page.tone)
+}

@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react"
+import { motion } from "motion/react"
 import { RotateCcw } from "lucide-react"
+import { NumberTicker } from "@/components/motion/number-ticker"
+import { usePart, useScene } from "@/scroll"
 import { Lights } from "@/ui/Stage"
 import { Beats, Done, Grip, Head, PauseKey, StopKey } from "@/ui/Pill"
 import { still, useClock } from "@/platform"
@@ -24,18 +27,25 @@ export function Background() {
   const part = done ? 0 : (t / PACE) % 1
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight }) }, [n])
+  const sofar = receipts.slice(0, n).reduce((a, r) => a + r[2], 0)
+  const section = useRef<HTMLElement>(null)
+  const p = useScene(section, ["start end", "start start"])
+  const words = { x: usePart(p, [0.25, 0.95], [-90, 0]), opacity: usePart(p, [0.25, 0.8], [0, 1]) }
+  const sheet = { y: usePart(p, [0, 1], [150, 0]), scale: usePart(p, [0, 1], [0.88, 1]) }
+  const front = { y: usePart(p, [0.1, 1], [330, 0]), x: usePart(p, [0.1, 1], [70, 0]) }
+  const pill = { y: usePart(p, [0.35, 1], [-90, 0]), opacity: usePart(p, [0.45, 0.8], [0, 1]) }
   const again = () => { setT(0); setStopped(false); setRunning(true) }
 
   return (
-    <section id="background" className="scroll-mt-16 py-[13vh]">
-      <div className="wrap grid items-center gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
-        <div>
+    <section ref={section} id="background" className="relative overflow-clip">
+      <div className="wrap grid min-h-svh content-center items-center py-20 gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
+        <motion.div style={words}>
           <h2 className="display text-[clamp(38px,4.9vw,72px)]">You write the note. Flick does the receipts.</h2>
           <p className="lede mt-6 max-w-[29em] text-white/90">Start with “In the background” and Flick works in its own window while you stay in yours. Give it the long, dull jobs. You can pause it, stop it or add to it at any point.</p>
-        </div>
+        </motion.div>
         <div ref={ref} data-own-pill className="relative h-[560px] sm:h-[600px]">
-          <div className="window absolute left-0 right-0 top-0 h-[440px] sm:right-10">
-            <div className="flex h-12 items-center gap-3 border-b border-black/[0.07] px-4"><Lights /><b className="text-[14px]">December receipts</b></div>
+          <motion.div style={sheet} className="window absolute left-0 right-0 top-0 h-[440px] sm:right-10">
+            <div className="flex h-12 items-center gap-3 border-b border-black/[0.07] px-4"><Lights /><b className="text-[14px]">December receipts</b><NumberTicker value={sofar} decimals={2} prefix="$" startOnView={false} className="text-[14px] font-medium text-black/65 max-sm:ml-auto" /></div>
             <div className="grid grid-cols-[76px_1fr_84px] border-b border-black/10 bg-black/[0.03] px-4 py-2 text-[12px] font-semibold text-black/65"><span>Date</span><span>What for</span><span className="text-right">Amount</span></div>
             <div ref={list} className="h-[270px] overflow-hidden sm:h-[214px]">
               {receipts.slice(0, n + 1).map(([d, w, a], i) => {
@@ -48,8 +58,8 @@ export function Background() {
                 )
               })}
             </div>
-          </div>
-          <div className="pill absolute right-0 top-[62px] w-[min(330px,82%)] sm:top-[-24px]">
+          </motion.div>
+          <motion.div style={pill} className="pill absolute right-0 top-[62px] w-[min(330px,82%)] sm:top-[-24px]">
             <Grip />
             {done || stopped ? (
               <>
@@ -59,12 +69,12 @@ export function Background() {
             ) : (
               <Head mark={<Beats on={running} />} title={running ? "Working…" : "Paused"} note="In the background"><PauseKey paused={!running} onClick={() => setRunning(!running)} /><StopKey onClick={() => setStopped(true)} /></Head>
             )}
-          </div>
-          <div className="window absolute bottom-0 left-4 right-0 h-[214px] !shadow-[0_0_0_0.5px_rgb(3_19_47/0.3),0_40px_80px_-16px_rgb(3_19_47/0.75)] sm:left-[24%] sm:h-[272px]">
+          </motion.div>
+          <motion.div style={front} className="window absolute bottom-0 left-4 right-0 h-[214px] !shadow-[0_0_0_0.5px_rgb(3_19_47/0.3),0_40px_80px_-16px_rgb(3_19_47/0.75)] sm:left-[24%] sm:h-[272px]">
             <div className="flex h-12 items-center gap-3 px-4"><Lights /><b className="text-[14px]">Your note</b></div>
             <textarea value={note} onChange={(e) => setNote(e.target.value)} aria-label="Your note" spellCheck={false} placeholder="Type here. Flick won’t get in your way."
               className="h-[calc(100%-48px)] w-full resize-none bg-transparent px-5 pb-4 pt-1 text-[18px] leading-relaxed text-[#10141b] placeholder:text-black/55" />
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

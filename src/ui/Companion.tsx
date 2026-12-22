@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
-import { AnimatePresence, animate, motion, useMotionValue } from "motion/react"
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
+import { AnimatePresence, animate, motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react"
 import { ArrowUp, Mic, X } from "lucide-react"
 import { Asking, Ask, Bars, Beats, Done, Grip, Head, StopKey } from "./Pill"
 import { Pointer, Rays } from "./Pointer"
@@ -15,7 +15,7 @@ const places: [RegExp, string, string][] = [
   [/install|download|get flick|get it/, "install", "Here you go. Pick your computer."],
   [/background|receipt|note/, "background", "This is Flick working behind you."],
   [/nook|notch/, "nook", "This is Flick in Nook’s notch."],
-  [/call|talk|calendar/, "call", "This is a call. Press play to watch it."],
+  [/call|talk|calendar/, "call", "Keep scrolling to play the call."],
   [/question/, "questions", "Here are the questions."],
   [/\b(top|start)\b/, "top", "Back at the top."],
   [/bottom|\bend\b/, "end", "That’s the end of the page."],
@@ -41,29 +41,26 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
   const job = useRef(0)
 
   // It rests under the headline, and goes to the top of the screen, where the app lives, as you scroll.
-  useLayoutEffect(() => {
-    const el = box.current!
-    if (phone) { el.style.transform = ""; return }
-    let sx = 0
-    let sy = 0
-    const place = () => {
-      const k = clamp(scrollY / Math.max(1, sy - 14))
-      const e = k * k * (3 - 2 * k)
-      el.style.transform = `translate(${sx + ((innerWidth - el.offsetWidth) / 2 - sx) * e}px, ${Math.max(14, sy - scrollY)}px)`
-    }
+  const { scrollY: top } = useScroll()
+  const [rest, setRest] = useState({ x: 0, y: 0, w: innerWidth })
+  const way = useTransform(top, (v) => { const k = clamp(v / (innerHeight * 0.5)); return k * k * (3 - 2 * k) })
+  const soft = useSpring(way, { stiffness: 70, damping: 24, mass: 1 })
+  const from = still ? way : soft
+  const boxX = useTransform(from, (k) => rest.x + ((rest.w - 408) / 2 - rest.x) * k)
+  const boxY = useTransform(from, (k) => rest.y + (14 - rest.y) * k)
+  useEffect(() => {
+    if (phone) return
     const measure = () => {
-      const r = slot.current!.getBoundingClientRect()
-      sx = r.left
-      sy = r.top + scrollY
-      place()
+      const s = slot.current!.getBoundingClientRect()
+      const screen = slot.current!.closest("[data-screen]")!.getBoundingClientRect()
+      setRest({ x: s.left, y: s.top - screen.top, w: document.documentElement.clientWidth })
     }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(document.body)
     ro.observe(slot.current!)
-    addEventListener("scroll", place, { passive: true })
     document.fonts?.ready.then(measure)
-    return () => { ro.disconnect(); removeEventListener("scroll", place) }
+    return () => ro.disconnect()
   }, [phone, slot])
 
   const run = useCallback(async (asked: string) => {
@@ -142,7 +139,7 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
       const copied = navigator.clipboard?.writeText(mine.line).then(() => true, () => false)
       setState({ is: "working" })
       goTo("install")
-      await wait(1500)
+      await wait(2300)
       if (!live()) return
       const b = document.querySelector("[data-copy]")?.getBoundingClientRect()
       come()
@@ -153,14 +150,13 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
     const place = places.find(([k]) => k.test(q))
     if (place) {
       goTo(place[1])
-      await wait(1300)
+      await wait(1900)
       return end(place[2])
     }
     if (/scroll|down|next/.test(q)) {
       const top = scrollY + innerHeight * 0.9 * (/up/.test(q) ? -1 : 1)
-      if (page.lenis) page.lenis.scrollTo(top)
-      else scrollTo({ top, behavior: still ? "auto" : "smooth" })
-      await wait(700)
+      page.scrollTo?.(top, { duration: 1.6 })
+      await wait(1500)
       return end("Scrolled.")
     }
     return end("Here I can recolour the page, draw or show you around. The rest needs the app.")
@@ -217,7 +213,7 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
   const busy = state.is === "working" || state.is === "ask"
   return (
     <>
-      <div ref={box} className="fixed left-3 right-3 z-40 max-md:bottom-[max(12px,env(safe-area-inset-bottom))] md:left-0 md:right-auto md:top-0 md:w-[408px]">
+      <motion.div ref={box} style={phone ? undefined : { x: boxX, y: boxY }} className="fixed left-3 right-3 z-40 max-md:bottom-[max(12px,env(safe-area-inset-bottom))] md:left-0 md:right-auto md:top-0 md:w-[408px]">
         <div inert={tucked} className={`transition-[transform,opacity] duration-500 ease-out ${tucked ? "opacity-0 max-md:translate-y-24 md:-translate-y-24" : ""}`}>
         <div className="pill rise relative overflow-hidden" style={{ animationDelay: "0.75s" }}>
           <Grip />
@@ -251,7 +247,7 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
         </div>
         </div>
         <span aria-live="polite" className="sr-only">{state.is === "done" ? state.reply : state.is === "ask" ? state.text : ""}</span>
-      </div>
+      </motion.div>
 
       {ink && (
         <svg aria-hidden className="pointer-events-none fixed z-30" style={{ left: ink.x, top: ink.y, width: ink.size, height: ink.size, overflow: "visible", filter: "drop-shadow(0 4px 10px rgb(3 19 47/.35))" }} viewBox="0 0 100 100" fill="none" stroke="#fff" strokeWidth={2.1} strokeLinecap="round" strokeLinejoin="round">

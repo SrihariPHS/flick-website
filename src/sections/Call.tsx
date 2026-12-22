@@ -1,11 +1,12 @@
-import { useState } from "react"
-import { Pause, Play, RotateCcw } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { animate, motion, useMotionValueEvent } from "motion/react"
 import { Lights, Stage } from "@/ui/Stage"
 import { Pointer, Rays } from "@/ui/Pointer"
 import { Ask, Asking, Bars, Beats, CallKeys, Grip, Head } from "@/ui/Pill"
-import { clamp, ease, still, useClock, useWidth } from "@/platform"
+import { clamp, ease, still, useWidth } from "@/platform"
+import { usePart, useScene } from "@/scroll"
 
-/* A call, drawn live from the time, so it can be paused and replayed. It waits at the approval for a real answer. */
+/* A call that plays as you scroll, forwards and back. It waits at the approval for a real answer, and the answer plays by itself. */
 
 const said: { from: number; to: number; text: string }[] = [
   { from: 0.7, to: 3.6, text: "Put dinner with Maya in my calendar, Thursday at seven." },
@@ -25,11 +26,26 @@ const travel = (t: number, stops: [number, number, Pt][], start: Pt): Pt => {
 
 export function Call() {
   const wide = useWidth() >= 760
-  const [playing, setPlaying] = useState(!still)
+  const ref = useRef<HTMLElement>(null)
+  const p = useScene(ref)
+  const [scrolled, setScrolled] = useState(still ? ASK : 0)
   const [answer, setAnswer] = useState<boolean | null>(null)
-  const { ref, t: raw, setT } = useClock(playing, still ? ASK : 0)
-  const t = answer === null ? Math.min(raw, ASK) : Math.min(raw, END)
-  const over = t >= END
+  const [after, setAfter] = useState(ASK)
+  useMotionValueEvent(p, "change", (v) => {
+    if (still) return
+    setScrolled(clamp((v - 0.2) / 0.68) * ASK)
+    // Scrolling back into the call takes the answer back too.
+    if (v < 0.84) setAnswer(null)
+  })
+  useEffect(() => {
+    if (answer === null) return
+    const run = animate(ASK, END, { duration: still ? 0 : END - ASK, ease: "linear", onUpdate: setAfter })
+    return () => run.stop()
+  }, [answer])
+  const t = answer === null ? scrolled : after
+
+  const words = { opacity: usePart(p, [0.03, 0.13], [1, 0]), y: usePart(p, [0, 0.13], [0, -90]), scale: usePart(p, [0, 0.13], [1, 0.94]) }
+  const film = { opacity: usePart(p, [0.07, 0.15], [0, 1]), y: usePart(p, [0.07, 0.21], ["46vh", "0vh"]), scale: usePart(p, [0.07, 0.21], [0.82, 1]), rotateX: usePart(p, [0.07, 0.21], [24, 0]) }
 
   const g = wide
     ? { w: 1180, h: 660, cal: [40, 92, 726, 528], msg: [792, 150, 348, 440], days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], gutter: 58, bar: 88 }
@@ -58,15 +74,15 @@ export function Call() {
   const working = !talking && !asking && t > 3.7 && t < 15.8 && !(t > 5.95 && t < 6.6) && !(t > 9.8 && t < 10.4)
   const time = `0:${String(Math.floor(t) + 4).padStart(2, "0")}`
 
-  const again = () => { setAnswer(null); setT(0); setPlaying(true) }
   return (
-    <section id="call" className="scroll-mt-16 py-[13vh]">
-      <div className="wrap">
-        <div className="grid items-end gap-6 md:grid-cols-[1.15fr_1fr] md:gap-16">
-          <h2 className="display text-[clamp(38px,5.2vw,76px)]">Change your mind halfway through.</h2>
-          <p className="lede max-w-[32em] text-white/90">Start a call and talk as you would to a person. Flick does each thing as you go. When you say “actually”, it goes back and fixes it.</p>
-        </div>
-        <div ref={ref} data-own-pill className="mx-auto mt-12" style={wide ? { maxWidth: "max(720px, calc((100svh - 170px) * 1.788))" } : undefined}>
+    <section ref={ref} id="call" className="relative h-[560svh] motion-reduce:h-auto">
+      <div className="sticky top-0 flex h-svh items-center overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:flex-col motion-reduce:gap-12 motion-reduce:py-24">
+        <motion.div style={words} className="wrap absolute inset-x-0 motion-reduce:static">
+          <h2 className="display max-w-[11ch] text-[clamp(46px,8.4vw,128px)]">Change your mind halfway through.</h2>
+          <p className="lede mt-8 max-w-[32em]">Start a call and talk as you would to a person. Flick does each thing as you go. When you say “actually”, it goes back and fixes it.</p>
+        </motion.div>
+        <div className="wrap" style={{ perspective: 1600 }}>
+          <motion.div data-own-pill style={{ ...film, maxWidth: wide ? "calc((100svh - 176px) * 1.788)" : "calc((100svh - 190px) * 0.615)" }} className="mx-auto w-full origin-top">
           <Stage w={g.w} h={g.h} className="rounded-[22px] shadow-[0_40px_90px_-30px_rgb(3_19_47/0.7)] md:rounded-[28px]">
             <div className="absolute inset-0" style={{ background: "radial-gradient(90% 120% at 12% 0%, #dff3ff, transparent 60%), radial-gradient(80% 100% at 90% 100%, var(--lit), transparent 65%), linear-gradient(160deg, #bfe3fb, var(--mid))" }} />
             {/* Calendar */}
@@ -106,25 +122,21 @@ export function Call() {
             {/* Flick */}
             <div className="pill absolute left-1/2 top-3 w-[376px] -translate-x-1/2 md:w-[408px]">
               <Grip />
-              <Head mark={asking ? <Asking /> : working ? <Beats on={playing} /> : <Bars on={talking && playing} />} title={asking ? "Needs approval" : working ? "Working…" : "Listening"}><CallKeys time={time} /></Head>
-              {asking && <Ask onAnswer={(ok) => { setAnswer(ok); setT(ASK); setPlaying(true) }}>Send in Messages?</Ask>}
+              <Head mark={asking ? <Asking /> : working ? <Beats /> : <Bars on={talking} />} title={asking ? "Needs approval" : working ? "Working…" : "Listening"}><CallKeys time={time} /></Head>
+              {asking && <Ask onAnswer={(ok) => { setAfter(ASK); setAnswer(ok) }}>Send in Messages?</Ask>}
               {answer !== null && t > ASK + (answer ? 1.3 : 0.2) && <p className="rise px-4 pb-3.5 text-[15px]">{answer ? "Sent. Dinner is on Friday at seven." : "Not sent. It’s still there as a draft."}</p>}
             </div>
             {t > 3.8 && !(answer === false) && (
               <div className="absolute" style={{ left: at.x, top: at.y, opacity: ease(t, 3.8, 4.1) }}><Rays k={k} size={26} /><Pointer size={25} press={k > 0 && k < 0.4 ? 1 : holding ? 0.7 : 0} /></div>
             )}
           </Stage>
-          <div className="mt-6 flex items-start justify-between gap-6">
-            <p className="display min-h-[2.1em] flex-1 text-[clamp(22px,2.9vw,40px)] !leading-[1.12]" aria-label={line ? `You say: ${line.text}` : undefined}>
-              {line ? line.text.split(" ").map((word, i, all) => {
+            <p className="display mt-6 min-h-[2.2em] text-center text-[clamp(22px,2.7vw,38px)] !leading-[1.12]">
+              {line?.text.split(" ").map((word, i, all) => {
                 const when = line.from + ((line.to - line.from) * i) / all.length
-                return <span key={line.from + word + i} className="transition-opacity duration-200" style={{ opacity: t >= when ? 1 : 0 }}>{word} </span>
-              }) : null}
+                return <span key={line.from + word + i} className="transition-[opacity,filter] duration-300" style={t >= when ? undefined : { opacity: 0, filter: "blur(6px)" }}>{word} </span>
+              })}
             </p>
-            <button type="button" onClick={() => (over || (still && answer !== null) ? again() : setPlaying(!playing))} className="glass grid size-12 shrink-0 place-items-center rounded-full transition-[background,transform] duration-200 hover:bg-white/22 active:scale-95" aria-label={over ? "Play the call again" : playing ? "Pause the call" : "Play the call"}>
-              {over ? <RotateCcw size={18} strokeWidth={2.4} /> : playing ? <Pause size={18} fill="currentColor" strokeWidth={0} /> : <Play size={18} fill="currentColor" strokeWidth={0} />}
-            </button>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

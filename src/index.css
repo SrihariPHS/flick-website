@@ -1,7 +1,19 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geologica/slnt.css";
 
+@custom-variant dark (&:is(.dark *));
+
 @theme inline {
+  --color-background: var(--deep);
+  --color-foreground: var(--foreground);
+  --color-muted: rgb(255 255 255 / 0.14);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: #fff;
+  --color-primary-foreground: #03132f;
+  --color-border: rgb(255 255 255 / 0.18);
+  --color-ring: currentColor;
+  --color-card: #fff;
+  --color-card-foreground: #03132f;
   --font-sans: "Geologica Variable", ui-sans-serif, system-ui, sans-serif;
   --font-app: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --color-ice: #e6f3fd;
@@ -9,10 +21,51 @@
   --color-mint: #63e6cf;
   --color-send: #006fe6;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --color-border-strong: var(--border-strong);
+  --color-neon: var(--neon);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --animate-marquee: marquee 30s linear infinite;
+  --animate-marquee-vertical: marquee-vertical 30s linear infinite;
+  --animate-shimmer: shimmer 2.5s linear infinite;
+  --color-glass-thin-bg: var(--glass-thin-bg);
+  --color-glass-strong-bg: var(--glass-strong-bg);
+  --color-glass-border: var(--glass-border);
+  --color-glass-bg: var(--glass-bg);
+  @keyframes marquee {
+  from {
+    transform: translateX(0);
+    }
+  to {
+    transform: translateX(calc(-100% - var(--gap, 1rem)));
+    }
+  }
+  @keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+    }
+  to {
+    transform: translateY(calc(-100% - var(--gap, 1rem)));
+    }
+  }
+  @keyframes shimmer {
+  from {
+    background-position: 200% 0;
+    }
+  to {
+    background-position: -200% 0;
+    }
+  }
 }
 
+:root { --foreground: #fff; --muted-foreground: rgb(255 255 255 / 0.82);
+  /* EasyUI's names for the same things */
+  --bg: #03132f; --surface: rgb(255 255 255 / 0.12); --surface-hover: rgb(255 255 255 / 0.2); --border: rgb(255 255 255 / 0.14); --border-hover: rgb(255 255 255 / 0.3); --text-primary: #fff; --text-secondary: #fff; }
+
 /* The page's colour, which the pill can change. The field behind it (field.ts) uses the same names. */
-:root { --deep: #0b3fae; --mid: #1b74e4; --lit: #3fbffa; }
+:root { --deep: #0b3fae; --mid: #1b74e4; --lit: #3fbffa; --border-strong: oklch(15% 0 0 / 0.12); --neon: oklch(80% 0.22 145); --success: oklch(70% 0.18 155); --warning: oklch(78% 0.18 75); --glass-bg: oklch(99% 0 0 / 0.55); --glass-border: oklch(15% 0 0 / 0.08); --glass-strong-bg: rgb(255 255 255 / 0.7); --glass-thin-bg: rgb(255 255 255 / 0.45); }
 :root[data-tone="red"] { --deep: #8e1020; --mid: #dc2f35; --lit: #ff8a70; }
 :root[data-tone="green"] { --deep: #05523f; --mid: #0c8f66; --lit: #6fe3a4; }
 :root[data-tone="night"] { --deep: #040a1c; --mid: #10234f; --lit: #4a78c8; }
@@ -51,14 +104,62 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .level { animation: level 0.42s ease-in-out infinite alternate; }
 
 .glass { background: rgb(255 255 255 / 0.11); -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13), inset 0 1px 0 rgb(255 255 255 / 0.18); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; padding: 0 26px; border-radius: 99px; font-size: 16px; font-weight: 550; transition: transform 0.25s var(--ease-out), background 0.15s; }
-.btn:active { transform: scale(0.96); }
 .window { font-family: var(--font-app); border-radius: 14px; overflow: hidden; background: #fff; color: #10141b; box-shadow: 0 0 0 0.5px rgb(3 19 47 / 0.25), 0 24px 60px -18px rgb(3 19 47 / 0.5); }
 
-details summary { list-style: none; cursor: pointer; }
-details summary::-webkit-details-marker { display: none; }
-details[open] .plus { transform: rotate(45deg); }
+/* The picked colour's ring has to show on that same colour. */
+.tones [style*="border-color"] { border-color: #fff !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+
+.dark {
+  --border-strong: rgb(255 255 255 / 0.1);
+  --neon: oklch(80% 0.22 145);
+  --success: oklch(70% 0.18 155);
+  --warning: oklch(78% 0.18 75);
+  --glass-bg: rgb(28 28 28 / 0.55);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --glass-strong-bg: rgb(28 28 28 / 0.6);
+  --glass-thin-bg: rgb(21 21 21 / 0.45);
+}
+
+@utility scrollbar-hide {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+    scrollbar-width: none;
+}
+
+@utility mask-radial-fade {
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+}
+
+@utility mask-b-fade {
+    mask-image: linear-gradient(to bottom, black 60%, transparent);
+}
+
+@utility glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 24px 60px -24px rgb(0 0 0 / 0.45);
+}
+
+@utility glass-strong {
+    background: var(--glass-strong-bg);
+    backdrop-filter: blur(16px);
+}
+
+@utility glass-thin {
+    background: var(--glass-thin-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+}
+
+@utility press {
+    transition: transform 120ms var(--ease-out);
+  &:active {
+    transform: scale(0.97);
+  }
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { CircleCheck, Hand, Mic, Pause, PhoneOff, Play, Square } from "lucide-react"
+import { TextMorph } from "@/components/motion/text-morph"
 
 /* The parts of Flick's pill, as the app draws them. */
 
@@ -25,7 +26,7 @@ export function Head({ mark, title, note, children }: { mark: ReactNode; title: 
     <div className="flex h-12 items-center gap-2.5 pl-3.5 pr-2">
       {mark}
       <div className="min-w-0 flex-1 leading-tight">
-        <div className="truncate text-[14px] font-semibold">{title}</div>
+        <div className="truncate text-[14px] font-semibold"><TextMorph>{title}</TextMorph></div>
         {note && <div className="truncate text-[12px] text-white/70">{note}</div>}
       </div>
       {children}

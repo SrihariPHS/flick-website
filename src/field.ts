@@ -12,7 +12,7 @@ const tones: Record<Tone, [string, string, string, string]> = {
 }
 
 const frag = `
-uniform vec2 res; uniform float t, scroll, calm; uniform vec3 c0, c1, c2, c3;
+uniform vec2 res; uniform float t, calm; uniform vec3 c0, c1, c2, c3;
 varying vec2 vUv;
 float h(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
 float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
@@ -20,7 +20,6 @@ float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
 void main(){
   vec2 p=(vUv-.5)*vec2(res.x/res.y,1.);
   float a=.56; p=mat2(cos(a),sin(a),-sin(a),cos(a))*p;
-  p.y+=scroll*.42;
   float bend=n(p*vec2(.9,1.3)+vec2(t*.03,2.))-.5;
   p.y+=bend*.34;
   float broad=n(p*vec2(.75,2.3)+vec2(-t*.07,1.));
@@ -100,7 +99,7 @@ export function startField(canvas: HTMLCanvasElement, still: boolean): Field {
   const now = tones.blue.map((c) => new THREE.Color(c))
   let goal = tones.blue.map((c) => new THREE.Color(c))
   const uniforms = {
-    res: { value: new THREE.Vector2(1, 1) }, t: { value: 20 }, scroll: { value: 0 }, calm: { value: 0 },
+    res: { value: new THREE.Vector2(1, 1) }, t: { value: 20 }, calm: { value: 0 },
     c0: { value: now[0] }, c1: { value: now[1] }, c2: { value: now[2] }, c3: { value: now[3] },
   }
   // Drawn as an ordinary far plane, so the glass in front has something to bend.
@@ -162,26 +161,31 @@ export function startField(canvas: HTMLCanvasElement, still: boolean): Field {
     at.x = (e.clientX / w - 0.5) * 2
     at.y = (e.clientY / h - 0.5) * 2
   }
-  let y = scrollY
-  let shown = scrollY
-  let speed = 0
+  let shown = scrollY / innerHeight
+  let calm = shown > 0.6 ? 1 : 0
   let since = 0
   let clock = 20
   let pressed = still ? 9 : -0.55
+  let through = shown > 0.42
 
+  const smooth = (v: number, a: number, b: number) => {
+    const k = Math.min(1, Math.max(0, (v - a) / (b - a)))
+    return k * k * (3 - 2 * k)
+  }
   const draw = (dt: number) => {
-    const top = scrollY
-    speed += (Math.min(2600, Math.abs(top - y) / Math.max(dt, 0.008)) - speed) * Math.min(1, dt * 5)
-    y = top
-    shown += (top - shown) * Math.min(1, dt * 9)
-    clock += dt * (1 + speed / 380)
-    uniforms.t.value = clock
-    uniforms.scroll.value = shown / h
-    uniforms.calm.value = Math.min(1, Math.max(0, shown / h - 0.25) * 1.4)
+    // The streaks drift by themselves, very slowly. Scrolling never moves them.
+    clock += dt
+    uniforms.t.value = 20 + clock * 0.38
+    const to = Math.min(1.3, scrollY / h)
+    shown = still ? to : shown + (to - shown) * Math.min(1, dt * 3.4)
+    calm += ((to > 0.6 ? 1 : 0) - calm) * (still ? 1 : Math.min(1, dt * 1.6))
+    uniforms.calm.value = calm
     now.forEach((c, i) => c.lerp(goal[i], still ? 1 : Math.min(1, dt * 3.2)))
 
-    lean.x += (at.x - lean.x) * Math.min(1, dt * 4)
-    lean.y += (at.y - lean.y) * Math.min(1, dt * 4)
+    lean.x += (at.x - lean.x) * Math.min(1, dt * 3)
+    lean.y += (at.y - lean.y) * Math.min(1, dt * 3)
+    // Scrolling brings the glass to the middle, where it presses once, and then the page goes through it.
+    if (!still && shown > 0.42 !== through) { through = !through; if (through) pressed = 0 }
     pressed += dt
     // A press: down quickly, up slowly, and the rays jump out as it lands.
     const down = pressed < 0 ? 0 : pressed < 0.11 ? pressed / 0.11 : Math.exp(-(pressed - 0.11) * 7)
@@ -192,12 +196,15 @@ export function startField(canvas: HTMLCanvasElement, still: boolean): Field {
     const view = 2 * Math.tan((14 * Math.PI) / 180) * 12
     const wide = view * camera.aspect
     const fit = phone ? Math.min(0.5, wide / 6.4) : Math.min(0.98, wide / 10.6)
-    mark.position.set(phone ? wide * 0.2 : wide * 0.25, (phone ? view * 0.27 : view * 0.055) + (shown / h) * view * 1.12 + Math.sin(clock * 0.7) * 0.05, 0)
-    mark.scale.setScalar(fit * (1 - down * 0.07))
-    mark.rotation.set(-0.12 + lean.y * 0.22 + down * 0.1, -0.34 + lean.x * 0.34 + Math.sin(clock * 0.45) * 0.05, 0.02)
-    mark.visible = shown < h * 1.15
+    const mid = smooth(shown, 0.04, 0.5)
+    const fly = still ? 0 : smooth(shown, 0.5, 1.02)
+    const home = { x: wide * (phone ? 0.2 : 0.25), y: view * (phone ? 0.27 : 0.055) }
+    mark.position.set(home.x * (1 - mid) - 0.1 * mid, home.y * (1 - mid) + (0.35 * mid + 0.75 * fly) + Math.sin(clock * 0.7) * 0.05 * (1 - mid), fly * fly * 12.4)
+    mark.scale.setScalar(fit * (1 + mid * 0.16) * (1 - down * 0.07))
+    mark.rotation.set(-0.12 * (1 - mid) + lean.y * 0.2 * (1 - fly) + down * 0.1, (-0.34 + Math.sin(clock * 0.45) * 0.05) * (1 - mid) + mid * (1 - fly) * 0.16 + lean.x * 0.3 * (1 - fly), 0.02 - mid * 0.1)
+    mark.visible = still ? shown < 0.5 : shown < 1.01
     rays.forEach((r) => {
-      const d = born ? out * 0.42 : -0.9
+      const d = born ? out * 0.42 + fly * 1.1 : -0.9
       r.position.set(Math.cos(r.rotation.z) * d, Math.sin(r.rotation.z) * d, 0)
       r.scale.setScalar(born ? 1 : 0.001)
     })
@@ -210,7 +217,7 @@ export function startField(canvas: HTMLCanvasElement, still: boolean): Field {
   const loop = (t: number) => {
     raf = requestAnimationFrame(loop)
     // Below the first screen only the slow streaks are left, and thirty frames a second is plenty for those.
-    if (!mark.visible && speed < 40 && t - since < 32) return
+    if (!mark.visible && scrollY > h * 1.01 && t - since < 32) return
     since = t
     draw(Math.min(0.06, (t - last) / 1000))
     last = t
@@ -227,7 +234,6 @@ export function startField(canvas: HTMLCanvasElement, still: boolean): Field {
   }
   const onScroll = () => {
     if (!still) return
-    shown = scrollY
     draw(0.016)
   }
   size()
