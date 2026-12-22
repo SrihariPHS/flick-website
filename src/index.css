@@ -39,7 +39,7 @@ html { background: #e6f0fc; color-scheme: light; -webkit-text-size-adjust: 100%;
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 /* The sky, until glass.ts draws it with its clouds, or where that can't run. */
-body { margin: 0; font-family: var(--font-sans); color: #10141c; overflow-x: clip; -webkit-font-smoothing: antialiased; background: linear-gradient(#e6f0fc 0.0%, #e4effc 14.3%, #e8f3fb 28.6%, #eff6f9 42.9%, #f7f7f5 57.1%, #f8f4f0 71.4%, #f0f2fa 85.7%, #dfebfc 100.0%); }
+body { margin: 0; font-family: var(--font-sans); color: #10141c; overflow-x: clip; -webkit-font-smoothing: antialiased; background: linear-gradient(#e6f0fc 0.0%, #e4effc 14.3%, #e8f3fb 28.6%, #eff6f9 42.9%, #f2f7fb 57.1%, #f3f3fb 71.4%, #ecf1fb 85.7%, #dfebfc 100.0%); }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
 ::selection { background: rgb(11 107 242 / 0.22); }
@@ -58,17 +58,23 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .rise { animation: rise 1.2s var(--ease-out) backwards; }
 
 /* The edge of a screen, and the desktop inside it. The picture is drawn behind the page too, so the edge has to be a border. */
-.screen { border-radius: 28px; }
-.stage { background: linear-gradient(135deg, #d3e8ff, #8fc2ff 55%, #2a83f7); border-radius: 28px; }
+.screen { border-radius: 44px; }
+.stage { background: linear-gradient(135deg, #d3e8ff, #8fc2ff 55%, #2a83f7); border-radius: 44px; }
 .liquid .stage { background: none; }
 /* The same desktop without a screen around it. */
-.pane .stage { border-radius: 28px; }
+.pane .stage { border-radius: 44px; }
 /* Glass is drawn behind the page (glass.ts). Here it is only a shape, until that is ready or where it can't run. */
 .glass { background: rgb(255 255 255 / 0.55); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 .liquid .glass { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* A thick piece of glass. Its edge catches the light at the top left and again at the far corner. */
+.app, .slab, .settings { isolation: isolate; }
+.app::before, .slab::before, .settings::before { content: ""; position: absolute; inset: 0; z-index: 5; padding: 1.25px; border-radius: inherit; pointer-events: none; background: linear-gradient(150deg, #fff, rgb(255 255 255 / 0.35) 26%, rgb(255 255 255 / 0.12) 60%, rgb(255 255 255 / 0.85)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.slab { position: relative; background: linear-gradient(160deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.5)); -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%); }
+.settings { position: relative; }
 /* Windows on the practice computer. */
-.app { background: linear-gradient(rgb(255 255 255 / 0.88), rgb(248 251 255 / 0.74)); -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.65); }
-.settings { background: rgb(247 251 255 / 0.84); -webkit-backdrop-filter: blur(34px) saturate(170%); backdrop-filter: blur(34px) saturate(170%); box-shadow: inset 0 0 0 0.65px rgb(16 20 28 / 0.12); }
+.app { background: linear-gradient(rgb(255 255 255 / 0.88), rgb(248 251 255 / 0.74)); -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%); }
+.settings { background: rgb(247 251 255 / 0.84); -webkit-backdrop-filter: blur(34px) saturate(170%); backdrop-filter: blur(34px) saturate(170%); }
+.app .settings::before { display: none; }
 .app .settings { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 .menu { background: rgb(248 251 255 / 0.9); -webkit-backdrop-filter: blur(30px) saturate(170%); backdrop-filter: blur(30px) saturate(170%); box-shadow: 0 0 0 0.5px rgb(16 20 28 / 0.2); font-family: var(--font-app); }
 .dock, .bar { background: rgb(255 255 255 / 0.42); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); }
@@ -109,7 +115,8 @@ button.key:not(:disabled):active { transform: scale(0.88); }
 .choice { min-width: 64px; height: 32px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 600; transition: filter 0.15s, background 0.15s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .choice:not(.tint):hover { background: rgb(12 19 32 / 0.17); }
 .choice:active { transform: scale(0.95); }
-@media (max-width: 759px) { .pill .key { width: 36px; height: 36px; } .choice { height: 40px; } }
+@supports (corner-shape: squircle) { .stage, .app, .slab, .settings { corner-shape: superellipse(1.35); } }
+@media (max-width: 759px) { .stage { border-radius: 34px; } .pill .key { width: 36px; height: 36px; } .choice { height: 40px; } }
 @keyframes beat { 0%, 62%, 100% { opacity: 0.3; transform: none; } 28% { opacity: 1; transform: translateY(-2.5px); } }
 .beat { animation: beat 1.35s ease-in-out infinite; }
 @keyframes level { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
@@ -120,3 +127,5 @@ button.key:not(:disabled):active { transform: scale(0.88); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass, .pill, .settings, .menu, .bar, .dock { background: rgb(243 248 254 / 0.96); } }
 @media (prefers-reduced-transparency: reduce) { .glass, .liquid .glass, .pill, .app, .settings, .menu, .bar, .dock { background: #f3f8fe; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+/* What waits behind shouldn't show through the one in front. */
+[data-front="true"] .app { background: linear-gradient(rgb(253 254 255 / 0.97), rgb(243 249 255 / 0.95)); }

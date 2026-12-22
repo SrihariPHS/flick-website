@@ -9,7 +9,7 @@ export const glide = still ? { duration: 0 } : { type: "spring" as const, visual
 export function Segments<T extends string>({ value, of, onChange, label, big, off }: { value: T; of: readonly T[]; onChange: (v: T) => void; label: string; big?: boolean; off?: boolean }) {
   const name = useId()
   return (
-    <div role="radiogroup" aria-label={label} className={`inline-grid max-w-full auto-cols-fr grid-flow-col bg-ink/[0.08] ${big ? "rounded-[14px] p-1" : "rounded-[9px] p-[3px]"} ${off ? "pointer-events-none opacity-45" : ""}`}>
+    <div role="radiogroup" aria-label={label} className={`inline-grid max-w-full auto-cols-fr grid-flow-col bg-ink/[0.08] ${big ? "rounded-full p-1" : "rounded-full p-[3px]"} ${off ? "pointer-events-none opacity-45" : ""}`}>
       {of.map((v, i) => (
         <button key={v} type="button" role="radio" aria-checked={v === value} tabIndex={v === value ? 0 : -1} disabled={off} onClick={() => onChange(v)}
           onKeyDown={(e) => {
@@ -21,7 +21,7 @@ export function Segments<T extends string>({ value, of, onChange, label, big, of
             (e.currentTarget.parentElement!.children[n] as HTMLElement).focus()
           }}
           className={`relative whitespace-nowrap font-medium ${big ? "min-h-11 px-2 text-[14.5px] md:px-5 md:text-[15px]" : "min-h-7 px-3 text-[13px] max-md:min-h-9"}`}>
-          {v === value && <motion.i layoutId={name} transition={glide} className={`absolute inset-0 bg-white ${big ? "rounded-[10px]" : "rounded-[6.5px]"}`} />}
+          {v === value && <motion.i layoutId={name} transition={glide} className={`absolute inset-0 bg-white ${big ? "rounded-full" : "rounded-full"}`} />}
           <span className="relative">{v}</span>
         </button>
       ))}

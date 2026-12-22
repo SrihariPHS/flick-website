@@ -40,13 +40,13 @@ export function Hero() {
         <p className="lede rise mx-auto mt-[clamp(8px,1.6svh,16px)] max-w-[34em] !text-ink/80 [text-wrap:balance]!" style={{ animationDelay: "0.3s" }}>Say or type what you need, and Flick does it on your {onWindows ? "PC" : "Mac"} while you carry on. Try it here.</p>
       </div>
       <div className="rise wrap mt-[clamp(16px,3.2svh,34px)] !w-[min(1200px,100%-24px)]" style={{ animationDelay: "0.5s" }}>
-        <div className="h-[clamp(420px,calc(100svh-392px),640px)] max-md:h-[clamp(430px,calc(100svh-270px),540px)]"><Desk onUse={use} /></div>
+        <div className="h-[clamp(420px,calc(100svh-406px),640px)] max-md:h-[clamp(430px,calc(100svh-270px),540px)]"><Desk onUse={use} /></div>
       </div>
       <div ref={ref} className="rise mt-4 shrink-0" style={{ animationDelay: "0.7s" }}>
-        <div ref={row} className="flex gap-2 overflow-x-auto px-6 [scrollbar-width:none] min-[1180px]:justify-center">
+        <div ref={row} className="slab mx-auto flex w-fit max-w-[calc(100%-32px)] gap-0.5 overflow-x-auto rounded-full p-1.5 [scrollbar-width:none]">
           {lines.map((l, i) => (
-            <button key={l} type="button" onClick={() => { use(); go(i) }} disabled={s.busy || !!s.access} className="press flex text-white min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-medium transition-opacity duration-300 disabled:opacity-70">
-              “{l}”{!mine && <Filling t={t / REST} on={free && i === next} className={`!bg-white/35 *:!bg-white ${free && i === next ? "ml-1" : "!w-0 -ml-2"}`} />}
+            <button key={l} type="button" onClick={() => { use(); go(i) }} disabled={s.busy || !!s.access} className="press flex min-h-11 hover:bg-white/60 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-medium transition-opacity duration-300 disabled:opacity-70">
+              “{l}”{!mine && <Filling t={t / REST} on={free && i === next} className={`${free && i === next ? "ml-1" : "!w-0 -ml-2"}`} />}
             </button>
           ))}
         </div>

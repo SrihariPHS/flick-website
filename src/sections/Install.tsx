@@ -1,9 +1,11 @@
 import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { ArrowUpRight, Bug, Lightbulb } from "lucide-react"
-import { SmoothAccordion } from "@/components/easyui/SmoothAccordion"
-import { PressButton } from "@/components/easyui/PressButton"
+import { Bug, Lightbulb } from "lucide-react"
+import { BouncyAccordion } from "@/components/motion/bouncy-accordion"
+import { ExpandingArrowButton } from "@/components/motion/expanding-arrow-button"
+import { TiltCard } from "@/components/motion/tilt-card"
 import { CopyButton } from "@/components/motion/copy-button"
+import { TextReveal } from "@/components/motion/text-reveal"
 import { mine, others } from "@/page"
 import { enter, still } from "@/platform"
 import { Segments } from "@/ui/Controls"
@@ -14,14 +16,14 @@ const repo = "https://github.com/SrihariPHS/Flick"
 
 function Line({ way, first }: { way: typeof mine; first?: boolean }) {
   return (
-    <div data-glass="" data-white="0.66" className="glass rounded-[22px] p-3">
+    <TiltCard max={5} glare={false} className="slab !overflow-visible !rounded-[36px] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-3 pb-3 pt-1.5"><h3 className="text-[21px] font-semibold tracking-[-0.02em]">{way.name}</h3><p className="text-[15px] text-ink/75">{way.needs}</p></div>
-      <div className="well flex items-center gap-2 rounded-[14px] py-1.5 pl-5 pr-1.5">
+      <div className="well flex items-center gap-2 rounded-full py-1.5 pl-5 pr-1.5">
         <code tabIndex={0} aria-label={`The line for ${way.name}`} className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[14px] [scrollbar-width:none]">{way.line}</code>
-        <span data-guide={first ? "0.8 0.7" : undefined}><CopyButton value={way.line} showLabel aria-label={`Copy the line for ${way.name}`} className="tint h-11 shrink-0 !rounded-[10px] border-0 px-4 text-[15px] font-semibold !text-white" /></span>
+        <span data-guide={first ? "0.8 0.7" : undefined}><CopyButton value={way.line} showLabel aria-label={`Copy the line for ${way.name}`} className="tint h-11 shrink-0 !rounded-full border-0 px-4 text-[15px] font-semibold !text-white" /></span>
       </div>
       <p className="px-3 pb-1.5 pt-3 text-[15px] text-ink/75">Open {way.app}, paste the line and press {enter}.</p>
-    </div>
+    </TiltCard>
   )
 }
 
@@ -29,9 +31,10 @@ export function Install() {
   return (
     <section id="install" className="fit relative isolate">
       <Scene />
+      <div data-wall="0.5 0.44 0.8" className="stage absolute inset-2 -z-20 md:inset-2.5" />
       <div className="wrap max-w-[760px]">
         <Reveal className="text-center"><img src="/flick.png" alt="" width={104} height={104} className="mx-auto size-[clamp(72px,12svh,104px)]" />
-          <h2 className="display mt-2 text-[clamp(44px,min(6.4vw,10svh),88px)]">Get Flick.</h2>
+          <TextReveal as="h2" whileInView text="Get Flick." className="display mt-2 text-[clamp(44px,min(6.4vw,10svh),88px)]" />
           <p className="lede mx-auto mt-3 max-w-[30em] !text-ink/80">It’s free. Copy one line and you’re nearly there.</p></Reveal>
         <div className="mt-[clamp(18px,4svh,40px)] flex flex-col gap-4">{[mine, others].map((w, i) => <Reveal key={w.name} delay={0.08 * i}><Line way={w} first={!i} /></Reveal>)}</div>
       </div>
@@ -54,7 +57,7 @@ export function Questions() {
       <Scene />
       <div className="wrap grid items-center gap-7 min-[1000px]:grid-cols-[0.6fr_1.2fr] min-[1000px]:gap-16">
         <Reveal><h2 className="display text-[clamp(38px,min(4.6vw,7.4svh),64px)]"><span data-guide="1.05 0.62">Questions</span></h2><p className="lede mt-3 max-w-[20em] !text-ink/80">Something else? Ask on GitHub, just below.</p></Reveal>
-        <Reveal delay={0.08} y={30}><div data-glass="" data-white="0.6" className="glass rounded-[24px]"><SmoothAccordion defaultOpen={["0"]} items={questions.map(([title, content], i) => ({ id: String(i), title, content }))} /></div></Reveal>
+        <Reveal delay={0.08} y={30}><BouncyAccordion defaultValue="0" items={questions.map(([title, description], i) => ({ id: String(i), title, description }))} classNames={{ item: "!bg-white/70", trigger: "min-h-[clamp(54px,7.6svh,64px)] px-7", title: "text-[17.5px] font-semibold tracking-[-0.015em] whitespace-normal", content: "", description: "max-w-[40em] px-2 text-[16px] leading-[1.5] text-ink/80" }} /></Reveal>
       </div>
     </section>
   )
@@ -73,21 +76,22 @@ export function Report() {
   const k = kinds[kind]
   const ok = title.trim().length > 2
   const link = `${repo}/issues/new?${new URLSearchParams({ labels: k.label, title: title.trim(), body: `${more.trim()}\n\nComputer: ${on}` })}`
-  const field = "w-full rounded-[13px] bg-ink/[0.055] px-4 text-[16px] placeholder:text-ink/55"
+  const field = "w-full rounded-[22px] bg-ink/[0.055] px-4 text-[16px] placeholder:text-ink/55"
   return (
     <section id="report" className="relative isolate flex min-h-[min(100svh,900px)] flex-col">
       <Scene />
       <div className="wrap my-auto grid items-center gap-8 py-14 min-[1000px]:grid-cols-[0.8fr_1fr] min-[1000px]:gap-16">
-        <Reveal><h2 className="display text-[clamp(38px,min(4.6vw,7.4svh),64px)]">Help make it better.</h2>
+        <Reveal><TextReveal as="h2" whileInView text="Help make it better." className="display text-[clamp(38px,min(4.6vw,7.4svh),64px)]" />
           <p className="lede mt-4 max-w-[26em] !text-ink/80">Say what broke, or what you wish it did. This fills in a post on GitHub for you to check and send. Anyone can read it there, so leave out anything private.</p>
           <p className="mt-5 text-[16px]"><a className="link inline-flex min-h-11 items-center" href={`${repo}/issues`}>See what others have said</a></p></Reveal>
-        <Reveal delay={0.08} y={30}>
-          <form data-glass="" data-white="0.62" className="glass flex flex-col gap-4 rounded-[24px] p-5 md:p-6" onSubmit={(e) => { e.preventDefault(); if (ok) open(link, "_blank", "noopener") }}>
+        <Reveal delay={0.08} y={30} className="relative">
+          <div data-wall="0.62 0.5 0.6" className="stage absolute -inset-y-10 -right-8 left-10 -z-10 max-[1260px]:-inset-4" />
+          <form className="slab flex flex-col gap-4 rounded-[36px] p-5 md:p-7" onSubmit={(e) => { e.preventDefault(); if (ok) open(link, "_blank", "noopener") }}>
             <Segments big label="What is it?" value={kind} of={Object.keys(kinds) as (keyof typeof kinds)[]} onChange={setKind} />
             <label className="block text-[15px] font-semibold"><Swap>{k.title}</Swap><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={k.eg} maxLength={120} required className={`${field} mt-2 h-12 font-normal`} /></label>
             <label className="block text-[15px] font-semibold"><Swap>{k.more}</Swap><textarea value={more} onChange={(e) => setMore(e.target.value)} rows={3} maxLength={1500} className={`${field} mt-2 resize-none py-3 font-normal`} /></label>
             <div className="flex flex-wrap items-center justify-between gap-3"><Segments label="Your computer" value={on} of={["Mac", "Windows"]} onChange={setOn} />
-              <span data-guide="0.9 0.8"><PressButton type="submit" disabled={!ok} className="tint h-12 gap-2 rounded-full px-6 text-[15px] font-semibold !text-white transition-opacity duration-300 hover:opacity-100 disabled:opacity-45">Continue on GitHub<ArrowUpRight size={17} strokeWidth={2.4} /></PressButton></span></div>
+              <span data-guide="0.9 0.8"><ExpandingArrowButton type="submit" disabled={!ok} className="!h-14 !min-w-64 !bg-blue transition-opacity duration-300" accentClassName="!text-blue" labelClassName="!text-[16px] !font-semibold">Continue on GitHub</ExpandingArrowButton></span></div>
           </form>
         </Reveal>
       </div>

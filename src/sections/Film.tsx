@@ -1,3 +1,4 @@
+import { TextReveal } from "@/components/motion/text-reveal"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { Pause, Play, RotateCcw } from "lucide-react"
@@ -31,7 +32,7 @@ export function Film() {
     <section id="learn" className="fit relative isolate">
       <Scene />
       <div className="wrap">
-        <Reveal className="mb-[clamp(16px,3svh,32px)] flex flex-wrap items-end justify-between gap-x-10 gap-y-2"><h2 className="display text-[clamp(36px,min(4.6vw,7.4svh),64px)]">Learn it in a minute.</h2><p className="lede !text-ink/80">Seven things, and then you know Flick.</p></Reveal>
+        <Reveal className="mb-[clamp(16px,3svh,32px)] flex flex-wrap items-end justify-between gap-x-10 gap-y-2"><TextReveal as="h2" whileInView text="Learn it in a minute." className="display text-[clamp(36px,min(4.6vw,7.4svh),64px)]" /><p className="lede !text-ink/80">Seven things, and then you know Flick.</p></Reveal>
         <Reveal y={36}>
           <div ref={ref} role="group" aria-label="How Flick works, a short film" className="screen">
             <div data-wall="0.5 0.42 0.7" className="stage relative isolate flex h-[clamp(440px,calc(100svh-270px),640px)] flex-col items-center overflow-hidden max-md:h-[clamp(500px,calc(100svh-230px),600px)]" style={{ fontFamily: "var(--font-app)" }} onClick={(e) => { if (!(e.target as HTMLElement).closest("[data-bar]")) toggle() }}>

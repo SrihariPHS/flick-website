@@ -21,8 +21,8 @@ const Row = ({ title, about, children, beta }: { title: string; about?: string; 
 )
 type Flag = { [K in keyof State]: State[K] extends boolean ? K : never }[keyof State]
 const Line = () => <i className="block h-px shrink-0 bg-ink/10" />
-const Btn = ({ children, onClick, off }: { children: ReactNode; onClick?: () => void; off?: boolean }) => <button type="button" disabled={off} onClick={onClick} className="soft min-h-7 rounded-[7px] px-3 text-[13px] font-medium disabled:opacity-40 max-md:min-h-9">{children}</button>
-const box = "w-full rounded-[8px] bg-ink/[0.08] px-2.5 text-[16px] md:text-[13px] placeholder:text-ink/55"
+const Btn = ({ children, onClick, off }: { children: ReactNode; onClick?: () => void; off?: boolean }) => <button type="button" disabled={off} onClick={onClick} className="soft min-h-7 rounded-full px-3.5 text-[13px] font-medium disabled:opacity-40 max-md:min-h-9">{children}</button>
+const box = "w-full rounded-[14px] bg-ink/[0.08] px-3.5 text-[16px] md:text-[13px] placeholder:text-ink/55"
 const Nothing = ({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) => <div className="grid h-full min-h-[180px] place-content-center justify-items-center gap-1.5 text-center"><span className="text-ink/45">{icon}</span><b className="text-[15px] font-semibold">{title}</b><p className="max-w-[24em] text-[12.5px] text-ink/70">{children}</p></div>
 
 function Toggle({ title, about, of, beta, off }: { title: string; about?: string; of: Flag; beta?: boolean; off?: boolean }) {
@@ -121,7 +121,7 @@ function Memory() {
       <div className="flex gap-2">
         {cut && <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Name" placeholder="Name" className={`${box} h-8 max-w-[92px] max-md:h-10`} />}
         <input ref={field} value={text} onChange={(e) => setText(e.target.value)} aria-label="What to remember" placeholder={cut ? "Open Calendar and play music" : "What should Flick remember?"} className={`${box} h-8 min-w-0 max-md:h-10`} />
-        <button disabled={!ok} className="tint min-h-8 shrink-0 rounded-[8px] px-3.5 text-[13px] font-semibold disabled:opacity-40">{editing ? "Update" : "Save"}</button>
+        <button disabled={!ok} className="tint min-h-8 shrink-0 rounded-full px-4 text-[13px] font-semibold disabled:opacity-40">{editing ? "Update" : "Save"}</button>
       </div>
     </form>
     <div className="flex items-center gap-2.5">
@@ -136,7 +136,7 @@ function Memory() {
               <div className="flex items-start gap-2 border-b border-ink/[0.08] py-2.5">
                 <div className="min-w-0 flex-1"><p className="text-[13px] font-medium leading-snug [overflow-wrap:anywhere]">{f.text}</p><p className="mt-0.5 text-[11.5px] text-ink/70">{f.name ? `Say “Run ${f.name}” · ` : ""}{f.scope} · {f.kind}</p></div>
                 <Btn onClick={() => { setKind(f.kind); setText(f.text); setName(f.name ?? ""); setEditing(f.id); field.current?.focus({ preventScroll: true }) }}>Edit</Btn>
-                <button type="button" aria-label={`Forget “${f.text}”`} className="soft grid size-7 place-items-center rounded-[7px] max-md:size-9" onClick={() => { set((v) => ({ facts: v.facts.filter((x) => x.id !== f.id) })); setGone(f); if (editing === f.id) { setEditing(0); setText("") } }}><Trash2 size={14} /></button>
+                <button type="button" aria-label={`Forget “${f.text}”`} className="soft grid size-7 place-items-center rounded-full max-md:size-9" onClick={() => { set((v) => ({ facts: v.facts.filter((x) => x.id !== f.id) })); setGone(f); if (editing === f.id) { setEditing(0); setText("") } }}><Trash2 size={14} /></button>
               </div>
             </motion.div>
           ))}
@@ -187,7 +187,7 @@ export function SettingsWindow({ tab, onTab, onClose, auto, drag }: { tab: Tab; 
   const strip = useRef<HTMLDivElement>(null)
   useEffect(() => { const b = strip.current?.querySelector<HTMLElement>('[aria-selected="true"]'), p = strip.current; if (b && p && p.scrollWidth > p.clientWidth) p.scrollTo({ left: b.offsetLeft - p.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }) }, [tab])
   return (
-    <div className="settings @container flex size-full overflow-hidden rounded-[24px]" style={{ fontFamily: "var(--font-app)" }}>
+    <div className="settings @container flex size-full overflow-hidden rounded-[30px]" style={{ fontFamily: "var(--font-app)" }}>
       <div className="flex size-full min-h-0 @max-[560px]:flex-col">
         <div className="flex w-[172px] shrink-0 flex-col bg-ink/[0.035] p-3 pt-4 @max-[560px]:w-full @max-[560px]:p-2" onPointerDown={(e) => { if (!(e.target as HTMLElement).closest("button")) drag?.(e) }}>
           <div className="mb-3.5 flex items-center gap-2 pl-2.5 text-[15px] font-semibold @max-[560px]:hidden"><img src="/flick.png" alt="" className="-m-1 size-7" />Settings</div>
@@ -197,8 +197,8 @@ export function SettingsWindow({ tab, onTab, onClose, auto, drag }: { tab: Tab; 
               return (
                 <button key={t} type="button" role="tab" aria-selected={on} data-guide={auto !== undefined && on ? "0.94 0.7" : undefined} tabIndex={on ? 0 : -1} onClick={() => onTab(t)}
                   onKeyDown={(e) => { const by = /Down|Right/.test(e.key) ? 1 : /Up|Left/.test(e.key) ? -1 : 0; if (!by || !e.key.startsWith("Arrow")) return; e.preventDefault(); const n = (i + by + tabs.length) % tabs.length; onTab(tabs[n][0]); (e.currentTarget.parentElement!.children[n] as HTMLElement).focus({ preventScroll: true }) }}
-                  className={`relative flex h-8 shrink-0 items-center gap-2.5 rounded-[9px] px-2.5 text-[13px] font-medium transition-colors duration-200 @max-[560px]:h-9 ${on ? "" : "hover:bg-ink/[0.07]"}`}>
-                  {on && <motion.i layoutId={glider} transition={glide} className="absolute inset-0 rounded-[9px] bg-ink/[0.11]" />}
+                  className={`relative flex h-8 shrink-0 items-center gap-2.5 rounded-full px-2.5 text-[13px] font-medium transition-colors duration-200 @max-[560px]:h-9 ${on ? "" : "hover:bg-ink/[0.07]"}`}>
+                  {on && <motion.i layoutId={glider} transition={glide} className="absolute inset-0 rounded-full bg-ink/[0.11]" />}
                   <I size={15} strokeWidth={2.1} className={`relative w-[18px] transition-colors duration-200 ${on ? "text-blue" : "text-ink/60"}`} /><span className="relative whitespace-nowrap">{t}</span>
                   {auto !== undefined && on && <Filling t={auto} on className="relative ml-auto !w-6" />}
                 </button>

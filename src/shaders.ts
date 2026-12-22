@@ -1,31 +1,33 @@
 export const quad = `#version 300 es
 in vec2 a; out vec2 uv; void main(){ uv=a*.5+.5; gl_Position=vec4(a,0.,1.); }`
 
-/** The desktop: tall panes of clear glass in front of Flick's blue. Painted once, then used as a picture. */
+/** The desktop: curved sheets of clear glass, one behind another, over Flick's blue. Painted once, then used as a picture. */
 export const silk = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 o;
 float grain(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
 // The light behind everything: a pale sky that deepens towards the floor, with one glow low on the right.
 vec3 light(vec2 p){
-  float g=(1.-p.y)+.10*(p.x-.8);
-  vec3 c=mix(vec3(.925,.955,.992),vec3(.66,.82,1.),smoothstep(.18,.56,g));
-  c=mix(c,vec3(.13,.43,.95),smoothstep(.48,.84,g));
-  c=mix(c,vec3(.02,.17,.60),smoothstep(.80,1.12,g));
-  vec2 q=(p-vec2(1.18,.40))*vec2(.95,1.7);
-  return mix(c,vec3(.80,.91,1.),.75*exp(-dot(q,q)*6.));
+  float g=(1.-p.y)+.08*(p.x-.8);
+  vec3 c=mix(vec3(.93,.96,.995),vec3(.70,.85,1.),smoothstep(.14,.52,g));
+  c=mix(c,vec3(.22,.53,.98),smoothstep(.46,.86,g));
+  c=mix(c,vec3(.03,.22,.70),smoothstep(.84,1.2,g));
+  vec2 q=(p-vec2(1.16,.36))*vec2(.9,1.5);
+  return mix(c,vec3(.80,.92,1.),.7*exp(-dot(q,q)*5.));
 }
 void main(){
   vec2 p=vec2(uv.x*1.6,uv.y); vec3 c=light(p);
-  // Tall panes of clear glass, one in front of another. Each moves the light behind it a little, and has one polished edge.
-  float at[6]=float[6](.10,.27,.56,.98,1.22,1.50), wide[6]=float[6](.30,.46,.62,.40,.44,.3);
-  for(int i=0;i<6;i++){
-    float n=float(i), x=p.x-at[i]-(p.y-.5)*.16, t=clamp(x/wide[i],0.,1.), on=smoothstep(0.,.0011,x);
-    vec3 s=light(p+vec2(-.16+.24*t,.085-.15*t));
-    s=mix(s,vec3(1.),.05*(1.-t));
-    c=mix(c,s,on*(1.-smoothstep(.45,1.,t))*.9);
-    float up=.30+.70*smoothstep(1.05,.2,p.y+.2*sin(n*1.9));
-    c=mix(c,vec3(1.),exp(-abs(x-.0011)*1000.)*.62*up);
+  // Furthest first. Each sheet is a wide arc: it bends the light just inside its edge, and is thicker there.
+  for(int i=0;i<5;i++){
+    float n=float(i); vec2 mid=vec2(.8+.62*cos(n*2.4+.5),-1.34-.1*n); float r=2.02-.17*n;
+    vec2 v=p-mid; float d=r-length(v); if(d<-.002) continue;
+    vec2 out1=normalize(v); float on=smoothstep(0.,.0013,d), near=exp(-d*5.5);
+    vec3 s=light(p+out1*(.30*near)-vec2(0.,.035*(1.-near)));
+    s=mix(s,vec3(1.),.20*exp(-d*16.));
+    s*=1.-.05*smoothstep(.05,.4,d);
+    c=mix(c,s,on*.93);
+    float lit=pow(clamp(dot(out1,normalize(vec2(-.42+.2*n,1.))),0.,1.),26.);
+    c=mix(c,vec3(1.),exp(-abs(d-.0014)*820.)*(.22+.72*lit));
   }
   o=vec4(clamp(c+(grain(gl_FragCoord.xy)-.5)/140.,0.,1.),1.);
 }`
@@ -50,7 +52,7 @@ void main(){
 /** That sky, with a piece of the desktop in each stage. Positions are in pixels from the top left. */
 export const wall = `#version 300 es
 precision highp float;
-uniform vec2 res; uniform sampler2D page; uniform int n; uniform vec4 box[3]; uniform vec4 crop[3]; uniform sampler2D art;
+uniform vec2 res; uniform sampler2D page; uniform int n; uniform vec4 box[8]; uniform vec4 crop[8]; uniform sampler2D art;
 in vec2 uv; out vec4 o;
 void main(){
   vec2 p=vec2(uv.x,1.-uv.y)*res; vec3 c=texture(page,uv).rgb;
