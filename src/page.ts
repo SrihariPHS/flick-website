@@ -4,7 +4,7 @@ import type { Field, Tone } from "./field"
 import { onWindows } from "./platform"
 
 /** What Flick can reach on this page: its colour, its scrolling and its glass. */
-export const page: { scrollTo?: (to: ScrollTarget, how?: ScrollToOptions) => void; field?: Field; tone: Tone; ask?: (text: string) => void } = { tone: "blue" }
+export const page: { scrollTo?: (to: ScrollTarget, how?: ScrollToOptions) => void; field?: Field; tone: Tone; perch?: HTMLElement | null; ask?: (text: string) => void } = { tone: "blue" }
 
 export function setTone(tone: Tone) {
   page.tone = tone

@@ -5,6 +5,7 @@ import { page } from "@/page"
 import { usePart, useScene } from "@/scroll"
 import { Pin, Share } from "lucide-react"
 import { Asking, Beats, Done, Grip, Head } from "@/ui/Pill"
+import { Depth, Layer } from "@/ui/Depth"
 import { Pointer } from "@/ui/Pointer"
 import { drawings, follow, pathOf } from "@/drawings"
 import { clamp, still, useWidth } from "@/platform"
@@ -12,7 +13,7 @@ import { clamp, still, useWidth } from "@/platform"
 const slow = { type: "spring", stiffness: 90, damping: 22, mass: 1 } as const
 
 const Reply = ({ mark = <Done />, title = "Done", children }: { mark?: ReactNode; title?: string; children?: ReactNode }) => (
-  <div className="pill relative w-full max-w-[340px]"><Grip /><Head mark={mark} title={title} />{children && <p className="px-4 pb-3.5 text-[15px] leading-snug">{children}</p>}</div>
+  <Layer z={120} className="pill relative w-[min(340px,74vw)]"><Grip /><Head mark={mark} title={title} />{children && <p className="px-4 pb-3.5 text-[15px] leading-snug">{children}</p>}</Layer>
 )
 const castle = follow(drawings.castle).map(pathOf)
 
@@ -87,10 +88,10 @@ export function Say() {
               </div>
             )}
           </div>
-          <div id="answer" role="tabpanel" aria-label={asks[on].say} className="relative grid min-h-[min(430px,52svh)] overflow-hidden rounded-[28px] lg:min-h-[min(620px,74svh)]" style={{ background: "radial-gradient(70% 60% at 85% 8%, var(--lit), transparent 70%), radial-gradient(90% 70% at 10% 100%, var(--lit), transparent 60%), linear-gradient(150deg, var(--mid), var(--deep))" }}>
+          <div id="answer" role="tabpanel" aria-label={asks[on].say} className="lit slab relative grid min-h-[min(430px,52svh)] rounded-[30px] lg:min-h-[min(620px,74svh)]">
             <AnimatePresence initial={false}>
-              <motion.div key={on} className="col-start-1 row-start-1 flex flex-col items-center justify-center gap-9 p-6 text-white" initial={still ? { opacity: 0 } : { opacity: 0, x: -70, scale: 0.94, filter: "blur(12px)" }} animate={{ opacity: 1, x: 0, scale: 1, filter: "blur(0px)" }} exit={still ? { opacity: 0 } : { opacity: 0, x: 70, scale: 0.96, filter: "blur(12px)" }} transition={slow}>
-                {asks[on].show}
+              <motion.div key={on} className="col-start-1 row-start-1 flex flex-col items-center justify-center p-6 text-white" initial={still ? { opacity: 0 } : { opacity: 0, x: -70, scale: 0.94, filter: "blur(12px)" }} animate={{ opacity: 1, x: 0, scale: 1, filter: "blur(0px)" }} exit={still ? { opacity: 0 } : { opacity: 0, x: 70, scale: 0.96, filter: "blur(12px)" }} transition={slow}>
+                <Depth turn={13}><div className="deep3d flex flex-col items-center gap-9">{asks[on].show}</div></Depth>
               </motion.div>
             </AnimatePresence>
           </div>
@@ -101,11 +102,11 @@ export function Say() {
 }
 
 const Question = ({ children, yes }: { children: string; yes: string }) => (
-  <div aria-hidden className="pill relative w-full max-w-[350px]"><Grip /><Head mark={<Asking />} title="Needs approval" />
+  <Depth turn={12} className="relative w-full max-w-[350px]"><Layer z={90} className="pill relative w-full"><Grip /><Head mark={<Asking />} title="Needs approval" />
     <div className="px-4 pb-3.5 pt-0.5"><p className="text-[15px] font-medium">{children}</p><div className="mt-3 flex justify-end gap-2"><span className="choice grid place-items-center bg-white/12">Deny</span><span className="choice grid place-items-center bg-send">{yes}</span></div></div>
-  </div>
+  </Layer></Depth>
 )
-const lit = "bg-[radial-gradient(80%_70%_at_85%_10%,var(--lit),transparent_70%),linear-gradient(150deg,var(--mid),var(--deep))]"
+const lit = "lit"
 
 /** What it won't do without you. */
 export function Asks() {
@@ -116,9 +117,9 @@ export function Asks() {
       <div className="wrap">
         <motion.h2 style={{ x: usePart(p, [0.2, 1], [-130, 0]), opacity: usePart(p, [0.2, 0.8], [0, 1]) }} className="display max-w-[14ch] text-[clamp(40px,6.2vw,94px)]">It asks before anything you can’t take back.</motion.h2>
         <StackedCards className="mt-[12vh]" cards={[
-          { id: "send", title: "Send, post or submit", description: "It asks the first time in each app. Choose Always allow, and it won’t ask there again.", className: "bg-white text-ink", visual: <><i className={`absolute inset-0 ${lit}`} /><Question yes="Always allow">Send in Messages?</Question></> },
-          { id: "delete", title: "Delete or pay", description: "It asks once for every task, even if you said yes last time.", className: "bg-[#c9e6fb] text-ink", visual: <><i className={`absolute inset-0 ${lit}`} /><Question yes="Allow">Delete 4 files in Downloads?</Question></> },
-          { id: "protect", title: "Uninstall, or turn off protection", description: "It asks every single time. It never reads password fields either, and when it can’t tell whether something worked, it says so.", className: "bg-ink text-white", visual: <><i className={`absolute inset-0 ${lit}`} /><Question yes="Allow">Uninstall Paint Studio?</Question></> },
+          { id: "send", title: "Send, post or submit", description: "It asks the first time in each app. Choose Always allow, and it won’t ask there again.", className: "bg-[linear-gradient(#fff,#e3effb)] text-ink", visual: <><i className={`absolute inset-0 ${lit}`} /><Question yes="Always allow">Send in Messages?</Question></> },
+          { id: "delete", title: "Delete or pay", description: "It asks once for every task, even if you said yes last time.", className: "bg-[linear-gradient(#cfe8fc,#a9d2f5)] text-ink", visual: <><i className={`absolute inset-0 ${lit}`} /><Question yes="Allow">Delete 4 files in Downloads?</Question></> },
+          { id: "protect", title: "Uninstall, or turn off protection", description: "It asks every single time. It never reads password fields either, and when it can’t tell whether something worked, it says so.", className: "bg-[linear-gradient(#142341,#0a1326)] text-white", visual: <><i className={`absolute inset-0 ${lit}`} /><Question yes="Allow">Uninstall Paint Studio?</Question></> },
         ]} />
       </div>
     </section>

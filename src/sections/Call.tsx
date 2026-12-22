@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { animate, motion, useMotionValueEvent } from "motion/react"
+import { Depth, Layer } from "@/ui/Depth"
 import { Lights, Stage } from "@/ui/Stage"
 import { Pointer, Rays } from "@/ui/Pointer"
 import { Ask, Asking, Bars, Beats, CallKeys, Grip, Head } from "@/ui/Pill"
@@ -45,7 +46,8 @@ export function Call() {
   const t = answer === null ? scrolled : after
 
   const words = { opacity: usePart(p, [0.03, 0.13], [1, 0]), y: usePart(p, [0, 0.13], [0, -90]), scale: usePart(p, [0, 0.13], [1, 0.94]) }
-  const film = { opacity: usePart(p, [0.07, 0.15], [0, 1]), y: usePart(p, [0.07, 0.21], ["46vh", "0vh"]), scale: usePart(p, [0.07, 0.21], [0.82, 1]), rotateX: usePart(p, [0.07, 0.21], [24, 0]) }
+  const film = { opacity: usePart(p, [0.07, 0.15], [0, 1]), y: usePart(p, [0.07, 0.21], ["46vh", "0vh"]), scale: usePart(p, [0.07, 0.21], [0.82, 1]), rotateX: usePart(p, [0.07, 0.24], [38, 0]) }
+  const spread = usePart(p, [0.14, 0.32], [0, 1])
 
   const g = wide
     ? { w: 1180, h: 660, cal: [40, 92, 726, 528], msg: [792, 150, 348, 440], days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], gutter: 58, bar: 88 }
@@ -81,12 +83,12 @@ export function Call() {
           <h2 className="display max-w-[11ch] text-[clamp(46px,8.4vw,128px)]">Change your mind halfway through.</h2>
           <p className="lede mt-8 max-w-[32em]">Start a call and talk as you would to a person. Flick does each thing as you go. When you say “actually”, it goes back and fixes it.</p>
         </motion.div>
-        <div className="wrap" style={{ perspective: 1600 }}>
-          <motion.div data-own-pill style={{ ...film, maxWidth: wide ? "calc((100svh - 176px) * 1.788)" : "calc((100svh - 190px) * 0.615)" }} className="mx-auto w-full origin-top">
-          <Stage w={g.w} h={g.h} className="rounded-[22px] shadow-[0_40px_90px_-30px_rgb(3_19_47/0.7)] md:rounded-[28px]">
-            <div className="absolute inset-0" style={{ background: "radial-gradient(90% 120% at 12% 0%, #dff3ff, transparent 60%), radial-gradient(80% 100% at 90% 100%, var(--lit), transparent 65%), linear-gradient(160deg, #bfe3fb, var(--mid))" }} />
+        <div className="wrap">
+          <motion.div data-own-pill style={{ opacity: film.opacity, y: film.y, scale: film.scale, maxWidth: wide ? "calc((100svh - 176px) * 1.788)" : "calc((100svh - 190px) * 0.615)" }} className="mx-auto w-full origin-top">
+          <Depth spread={spread} turn={wide ? 5 : 0}><motion.div className="deep3d" style={{ rotateX: film.rotateX }}><Stage w={g.w} h={g.h}>
+            <div className="lit slab absolute inset-0 rounded-[26px] md:rounded-[30px]" />
             {/* Calendar */}
-            <div className="window absolute" style={{ left: cx, top: cy, width: cw, height: ch }}>
+            <Layer z={34} className="window absolute" style={{ left: cx, top: cy, width: cw, height: ch }}>
               <div className="flex items-center gap-3 px-4" style={{ height: g.bar - 34 }}>
                 <Lights /><img src="/icons/calendar.png" alt="" className="ml-1 size-6" /><b className="text-[15px]">This week</b>
               </div>
@@ -104,9 +106,9 @@ export function Call() {
                   {title}
                 </div>
               )}
-            </div>
+            </Layer>
             {/* Messages */}
-            <div className="window absolute flex flex-col" style={{ left: mx, top: my, width: mw, height: mh }}>
+            <Layer z={84} className="window absolute flex flex-col" style={{ left: mx, top: my, width: mw, height: mh }}>
               <div className="flex h-[52px] shrink-0 items-center gap-3 border-b border-black/[0.07] px-4"><Lights /><img src="/icons/messages.png" alt="" className="ml-1 size-6" /><b className="text-[15px]">Maya</b></div>
               <div className="flex flex-1 flex-col justify-end gap-1.5 px-3.5 pb-3 text-[14px]">
                 <span className="max-w-[80%] self-start rounded-[18px] bg-[#e9e9eb] px-3.5 py-2">We should have dinner this week</span>
@@ -118,19 +120,19 @@ export function Call() {
                 </div>
                 <span className="grid size-8 place-items-center rounded-full bg-[#0a6fe0] text-[17px] font-bold text-white" style={{ opacity: typed ? 1 : 0.35 }}>↑</span>
               </div>
-            </div>
+            </Layer>
             {/* Flick */}
-            <div className="pill absolute left-1/2 top-3 w-[376px] -translate-x-1/2 md:w-[408px]">
+            <Layer z={118} className="pill absolute top-3" style={{ left: (g.w - (wide ? 408 : 376)) / 2, width: wide ? 408 : 376 }}>
               <Grip />
               <Head mark={asking ? <Asking /> : working ? <Beats /> : <Bars on={talking} />} title={asking ? "Needs approval" : working ? "Working…" : "Listening"}><CallKeys time={time} /></Head>
               {asking && <Ask onAnswer={(ok) => { setAfter(ASK); setAnswer(ok) }}>Send in Messages?</Ask>}
               {answer !== null && t > ASK + (answer ? 1.3 : 0.2) && <p className="rise px-4 pb-3.5 text-[15px]">{answer ? "Sent. Dinner is on Friday at seven." : "Not sent. It’s still there as a draft."}</p>}
-            </div>
+            </Layer>
             {t > 3.8 && !(answer === false) && (
-              <div className="absolute" style={{ left: at.x, top: at.y, opacity: ease(t, 3.8, 4.1) }}><Rays k={k} size={26} /><Pointer size={25} press={k > 0 && k < 0.4 ? 1 : holding ? 0.7 : 0} /></div>
+              <Layer z={t < 12.6 ? 40 : 90} className="absolute" style={{ left: at.x, top: at.y, opacity: ease(t, 3.8, 4.1) }}><Rays k={k} size={26} /><Pointer size={25} press={k > 0 && k < 0.4 ? 1 : holding ? 0.7 : 0} /></Layer>
             )}
-          </Stage>
-            <p className="display mt-6 min-h-[2.2em] text-center text-[clamp(22px,2.7vw,38px)] !leading-[1.12]">
+          </Stage></motion.div></Depth>
+            <p className="display mt-8 min-h-[2.2em] text-center text-[clamp(22px,2.7vw,38px)] !leading-[1.12]">
               {line?.text.split(" ").map((word, i, all) => {
                 const when = line.from + ((line.to - line.from) * i) / all.length
                 return <span key={line.from + word + i} className="transition-[opacity,filter] duration-300" style={t >= when ? undefined : { opacity: 0, filter: "blur(6px)" }}>{word} </span>

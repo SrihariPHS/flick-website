@@ -10,8 +10,8 @@ export function Stage({ w, h, children, className = "" }: { w: number; h: number
     return () => ro.disconnect()
   }, [w])
   return (
-    <div ref={ref} className={`relative overflow-hidden ${className}`} style={{ aspectRatio: `${w}/${h}` }}>
-      <div className="absolute left-0 top-0 origin-top-left" style={{ width: w, height: h, transform: `scale(${k})`, visibility: k ? undefined : "hidden" }}>{children}</div>
+    <div ref={ref} className={`deep3d relative ${className}`} style={{ aspectRatio: `${w}/${h}` }}>
+      <div className="deep3d absolute left-0 top-0 origin-top-left" style={{ width: w, height: h, transform: `scale3d(${k},${k},${k})`, visibility: k ? undefined : "hidden" }}>{children}</div>
     </div>
   )
 }

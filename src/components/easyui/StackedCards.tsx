@@ -11,9 +11,10 @@ export interface StackedCard { id: string; title: string; description: string; v
 function Card({ card, index, total, progress }: { card: StackedCard; index: number; total: number; progress: MotionValue<number> }) {
   // A card starts to shrink back once the next one arrives. Deeper cards end up a little smaller.
   const scale = useTransform(progress, [index / total, 1], [1, still ? 1 : 1 - (total - index - 1) * 0.055])
+  const rotateX = useTransform(progress, [index / total, 1], [0, still ? 0 : -(total - index - 1) * 5])
   return (
     <div className="sticky w-full" style={{ top: `calc(max(5.5rem, 50svh - 250px) + ${index * 18}px)`, zIndex: index + 1 }}>
-      <motion.article style={{ scale, transformOrigin: "top center" }} className={cn("grid overflow-hidden rounded-[28px] shadow-[0_30px_70px_-24px_rgb(3_19_47/0.65)] md:min-h-[440px] md:grid-cols-2", card.className)}>
+      <motion.article style={{ scale, rotateX, transformPerspective: 1400, transformOrigin: "top center" }} className={cn("slab grid overflow-hidden rounded-[30px] md:min-h-[440px] md:grid-cols-2", card.className)}>
         <div className="flex flex-col justify-between gap-8 p-7 sm:p-11">
           <h3 className="display text-[clamp(30px,3.6vw,54px)]">{card.title}</h3>
           <p className="max-w-[28em] text-[17px] leading-relaxed">{card.description}</p>

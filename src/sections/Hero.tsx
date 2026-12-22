@@ -23,7 +23,7 @@ function Header() {
               {tones.map(([t, c]) => <span key={t} data-dot={t}><ColorSelectorItem value={t} color={c} label={`Make the page ${t}`} className="size-8 border-white/30 bg-white/15" /></span>)}
             </ColorSelectorList>
           </ColorSelector>
-          <Magnetic strength={0.22}><PressButton onClick={() => goTo("install")} className="h-11 rounded-full bg-white px-5 text-[15px] font-semibold text-ink hover:bg-ice hover:opacity-100">Get Flick</PressButton></Magnetic>
+          <Magnetic strength={0.22}><PressButton onClick={() => goTo("install")} className="h-11 rounded-full white px-5 text-[15px] font-semibold hover:opacity-100">Get Flick</PressButton></Magnetic>
         </div>
       </div>
     </header>

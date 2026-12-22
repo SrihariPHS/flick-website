@@ -2,7 +2,7 @@ import { useRef } from "react"
 import { motion } from "motion/react"
 import { BouncyAccordion } from "@/components/motion/bouncy-accordion"
 import { CopyButton } from "@/components/motion/copy-button"
-import { mine, others } from "@/page"
+import { mine, others, page } from "@/page"
 import { enter } from "@/platform"
 import { usePart, useScene } from "@/scroll"
 
@@ -12,9 +12,9 @@ function Line({ way, first }: { way: typeof mine; first?: boolean }) {
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 px-5"><h3 className="text-[19px] font-semibold tracking-[-0.01em]">{way.name}</h3><p className="text-[14px]">Paste into {way.app}. {way.needs}</p></div>
-      <div className="mt-2.5 flex items-center gap-2 rounded-full bg-[rgb(3_13_36/0.62)] py-1.5 pl-5 pr-1.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]">
+      <div className="mt-2.5 flex items-center gap-2 rounded-full glass py-1.5 pl-5 pr-1.5">
         <code tabIndex={0} aria-label={`The line for ${way.name}`} className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[14px] [scrollbar-width:none]">{way.line}</code>
-        <span data-copy={first ? "" : undefined}><CopyButton value={way.line} showLabel aria-label={`Copy the line for ${way.name}`} className="h-11 shrink-0 border-0 bg-white px-4 text-[15px] font-semibold !text-ink hover:bg-ice" /></span>
+        <span data-copy={first ? "" : undefined}><CopyButton value={way.line} showLabel onCopy={() => page.field?.press()} aria-label={`Copy the line for ${way.name}`} className="h-11 shrink-0 border-0 white px-4 text-[15px] font-semibold !text-ink hover:bg-ice" /></span>
       </div>
     </div>
   )
@@ -37,12 +37,14 @@ export function Install() {
   return (
     <section ref={ref} id="install" className="relative overflow-x-clip pb-[12vh]">
       <div className="wrap">
-        <div className="mx-auto flex min-h-svh max-w-[760px] flex-col justify-center py-20">
+        <div className="mx-auto flex min-h-svh max-w-[760px] flex-col justify-center py-14">
+          {/* The glass from the first screen comes to sit here (field.ts). */}
+          <div aria-hidden ref={(el) => { page.perch = el }} className="mx-auto mb-8 size-[min(250px,28svh)]" />
           <motion.div style={title}>
-            <h2 className="display text-center text-[clamp(56px,10vw,150px)]">Get Flick.</h2>
+            <h2 className="display text-center text-[clamp(56px,8.4vw,124px)]">Get Flick.</h2>
             <p className="lede mx-auto mt-6 max-w-[30em] text-center">Free. Copy the line for your computer, paste it in and press {enter}.</p>
           </motion.div>
-          <div className="mt-12 flex flex-col gap-7">
+          <div className="mt-10 flex flex-col gap-6">
             {[mine, others].map((w, i) => <motion.div key={w.name} style={{ y: lines[i] }}><Line way={w} first={!i} /></motion.div>)}
           </div>
         </div>

@@ -3,6 +3,7 @@ import { motion } from "motion/react"
 import { RotateCcw } from "lucide-react"
 import { NumberTicker } from "@/components/motion/number-ticker"
 import { usePart, useScene } from "@/scroll"
+import { Depth, Layer } from "@/ui/Depth"
 import { Lights } from "@/ui/Stage"
 import { Beats, Done, Grip, Head, PauseKey, StopKey } from "@/ui/Pill"
 import { still, useClock } from "@/platform"
@@ -44,7 +45,9 @@ export function Background() {
           <p className="lede mt-6 max-w-[29em] text-white/90">Start with “In the background” and Flick works in its own window while you stay in yours. Give it the long, dull jobs. You can pause it, stop it or add to it at any point.</p>
         </motion.div>
         <div ref={ref} data-own-pill className="relative h-[560px] sm:h-[600px]">
-          <motion.div style={sheet} className="window absolute left-0 right-0 top-0 h-[440px] sm:right-10">
+          <i aria-hidden className="absolute -inset-[14%]" style={{ background: "radial-gradient(closest-side, rgb(var(--glow) / 0.6), transparent)" }} />
+          <Depth className="absolute inset-0" turn={8}>
+          <Layer z={0} style={sheet} className="window absolute left-0 right-0 top-0 h-[440px] sm:right-14">
             <div className="flex h-12 items-center gap-3 border-b border-black/[0.07] px-4"><Lights /><b className="text-[14px]">December receipts</b><NumberTicker value={sofar} decimals={2} prefix="$" startOnView={false} className="text-[14px] font-medium text-black/65 max-sm:ml-auto" /></div>
             <div className="grid grid-cols-[76px_1fr_84px] border-b border-black/10 bg-black/[0.03] px-4 py-2 text-[12px] font-semibold text-black/65"><span>Date</span><span>What for</span><span className="text-right">Amount</span></div>
             <div ref={list} className="h-[270px] overflow-hidden sm:h-[214px]">
@@ -58,8 +61,8 @@ export function Background() {
                 )
               })}
             </div>
-          </motion.div>
-          <motion.div style={pill} className="pill absolute right-0 top-[62px] w-[min(330px,82%)] sm:top-[-24px]">
+          </Layer>
+          <Layer z={70} style={pill} className="pill absolute right-0 top-[62px] w-[min(330px,82%)] sm:top-[-24px]">
             <Grip />
             {done || stopped ? (
               <>
@@ -69,12 +72,13 @@ export function Background() {
             ) : (
               <Head mark={<Beats on={running} />} title={running ? "Working…" : "Paused"} note="In the background"><PauseKey paused={!running} onClick={() => setRunning(!running)} /><StopKey onClick={() => setStopped(true)} /></Head>
             )}
-          </motion.div>
-          <motion.div style={front} className="window absolute bottom-0 left-4 right-0 h-[214px] !shadow-[0_0_0_0.5px_rgb(3_19_47/0.3),0_40px_80px_-16px_rgb(3_19_47/0.75)] sm:left-[24%] sm:h-[272px]">
+          </Layer>
+          <Layer z={120} style={front} className="window absolute bottom-0 left-4 right-0 h-[214px] !shadow-[0_0_0_0.5px_rgb(3_19_47/0.3),0_40px_80px_-16px_rgb(3_19_47/0.75)] sm:left-[24%] sm:h-[272px]">
             <div className="flex h-12 items-center gap-3 px-4"><Lights /><b className="text-[14px]">Your note</b></div>
             <textarea value={note} onChange={(e) => setNote(e.target.value)} aria-label="Your note" spellCheck={false} placeholder="Type here. Flick won’t get in your way."
               className="h-[calc(100%-48px)] w-full resize-none bg-transparent px-5 pb-4 pt-1 text-[18px] leading-relaxed text-[#10141b] placeholder:text-black/55" />
-          </motion.div>
+          </Layer>
+          </Depth>
         </div>
       </div>
     </section>
