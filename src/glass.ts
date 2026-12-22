@@ -5,7 +5,7 @@ import { gauss, liquid, quad, silk, sky, wall } from "./shaders"
    a piece of glass. A canvas is only drawn again when something on it has moved. */
 
 /** The sky from the top of the page to the bottom: morning, midday, a warm afternoon, and a clear evening. index.css has the same. */
-export const day = ["#e6f0fc", "#e4effc", "#e8f3fb", "#eff6f9", "#f2f7fb", "#f3f3fb", "#ecf1fb", "#dfebfc"]
+export const day = ["#eef9ff", "#e8f6fe", "#ebf8fd", "#f1f9fc", "#f5fafc", "#f2f8fc", "#eaf6fd", "#def3fe"]
 const rgb = day.flatMap((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255))
 
 export type Glass = { stop: () => void }

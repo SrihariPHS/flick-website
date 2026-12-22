@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { AnimatePresence, animate, motion, useDragControls, useMotionValue } from "motion/react"
 import { AppWindow, ArrowUp, ArrowUpToLine, Camera, Clipboard, Clock, Copy, Eye, FileText, Layers, List, Mic, MicOff, Paperclip, Phone, PhoneOff, Pin, Plus, Settings, SquarePen, TextCursor, X } from "lucide-react"
 import { Ask, Asking, Bars, Beats, Done, Fold, Head, Held, PauseKey, StopKey, Told } from "@/ui/Pill"
+import { Filling } from "@/ui/Controls"
 import { Morph, shape } from "@/ui/Morph"
 import { onWindows, still } from "@/platform"
 import { allow, appName, close, endCall, hide, newChat, pause, resume, run, startCall, stop } from "./brain"
@@ -23,7 +24,8 @@ const Chip = ({ icon, text, remove, onRemove }: { icon: React.ReactNode; text: s
 )
 
 /** The pill itself, working: type, talk, pause, stop, fold, attach, right-click, drag. */
-export function LivePill({ within, onUse }: { within: RefObject<HTMLElement | null>; onUse?: () => void }) {
+export type Idea = { text: string; t: number; playing: boolean; go: () => void }
+export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElement | null>; onUse?: () => void; idea?: Idea }) {
   const s = useFlick()
   const [menu, setMenu] = useState<{ which: "add" | "more"; at: Where } | null>(null)
   const input = useRef<HTMLTextAreaElement>(null)
@@ -40,7 +42,9 @@ export function LivePill({ within, onUse }: { within: RefObject<HTMLElement | nu
   const header = under || (!!s.reply && !short)
   const typing = !s.access && (!under || s.inline)
   const [writing, setWriting] = useState(false)
-  const confirming = short && !s.draft && !writing
+  // Between jobs it offers something to ask for. The confirmation has its moment first.
+  const offer = idea && !s.draft && !writing && !under && !s.background && !s.attached && !s.pinned && (!s.reply || (short && idea.t > 0.45)) ? idea : undefined
+  const confirming = short && !s.draft && !writing && !offer
   const reply = !!s.reply && !short && !under
   const title = s.access ? "Needs approval" : s.paused ? "Paused" : s.busy ? (s.muted ? "Working · muted" : "Working…") : s.call ? (s.muted ? "Muted" : "Listening") : s.outcome === "ask" ? "Your turn" : s.outcome === "stopped" ? "Stopped" : s.outcome === "told" ? "Last reply" : "Done"
   const note = s.added || (s.access || s.paused ? "" : s.call ? (s.busy || s.muted ? "" : s.heard) : s.busy ? (s.away ? "In the background" : "") : s.asked)
@@ -136,10 +140,12 @@ export function LivePill({ within, onUse }: { within: RefObject<HTMLElement | nu
                       <span className="relative flex min-h-8 min-w-0 flex-1 items-center">
                         <textarea ref={input} rows={1} value={s.draft} onChange={(e) => { onUse?.(); set({ draft: e.target.value }) }} onFocus={() => setWriting(true)} onBlur={() => setWriting(false)} aria-label="Ask Flick"
                           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send() } }} enterKeyHint="send" spellCheck={false}
-                          placeholder={confirming ? "" : s.background ? "Name the app and task…" : s.busy ? "Add to this task…" : s.call ? "Type a message…" : s.reply ? "Ask a follow-up…" : "Ask Flick…"}
+                          placeholder={confirming || offer ? "" : s.background ? "Name the app and task…" : s.busy ? "Add to this task…" : s.call ? "Type a message…" : s.reply ? "Ask a follow-up…" : "Ask Flick…"}
                           className="block max-h-[150px] w-full resize-none bg-transparent px-1 py-[5px] text-[16px] leading-[22px] placeholder:text-ink/60 md:text-[15px]" style={{ fieldSizing: "content" } as React.CSSProperties} />
                         {confirming && <span className="pointer-events-none absolute inset-0 flex items-center truncate px-1 text-[15px] font-medium">{s.reply}</span>}
+                        <AnimatePresence initial={false}>{offer && <motion.span key={offer.text} aria-hidden className="pointer-events-none absolute inset-0 flex items-center px-1 text-[15px] text-ink/70" initial={{ opacity: 0, filter: "blur(5px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={{ opacity: 0, filter: "blur(5px)", transition: { duration: 0.15 } }} transition={{ duration: 0.45 }}><span className="truncate">“{offer.text}”</span></motion.span>}</AnimatePresence>
                       </span>
+                      {offer && <button type="button" onClick={offer.go} aria-label={`Ask Flick: ${offer.text}`} className="soft flex h-8 shrink-0 items-center gap-2 rounded-full px-3 text-[13px] font-semibold max-md:h-9">Try it{offer.playing && <Filling on t={offer.t} className="!w-6" />}</button>}
                       {s.draft.trim() || s.attached || s.pinned || under ? <button className="key tint disabled:opacity-40" disabled={!s.draft.trim() && !s.attached && !s.pinned} aria-label="Send"><ArrowUp size={17} strokeWidth={2.6} /></button>
                         : <button type="button" className="key" aria-label="Talk hands-free" title={`Talk hands-free${keys.call ? " · " + keys.call : ""}`} onClick={() => { onUse?.(); startCall() }}><Mic size={16} fill="currentColor" strokeWidth={2} /></button>}
                       <button type="button" className="key" aria-label={under ? "Close typing" : "Close Flick"} onClick={() => { onUse?.(); close() }}><X size={16} strokeWidth={2.6} /></button>

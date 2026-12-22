@@ -6,28 +6,31 @@ export const silk = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 o;
 float grain(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
-// The light behind everything: a pale sky that deepens towards the floor, with one glow low on the right.
+// The light behind everything, in the icon's own colour: ice at the top, deepening to the blue of the app.
 vec3 light(vec2 p){
-  float g=(1.-p.y)+.08*(p.x-.8);
-  vec3 c=mix(vec3(.93,.96,.995),vec3(.70,.85,1.),smoothstep(.14,.52,g));
-  c=mix(c,vec3(.22,.53,.98),smoothstep(.46,.86,g));
-  c=mix(c,vec3(.03,.22,.70),smoothstep(.84,1.2,g));
-  vec2 q=(p-vec2(1.16,.36))*vec2(.9,1.5);
-  return mix(c,vec3(.80,.92,1.),.7*exp(-dot(q,q)*5.));
+  float g=(1.-p.y)+.07*(p.x-.8);
+  vec3 c=mix(vec3(.955,.988,1.),vec3(.80,.935,.998),smoothstep(.10,.46,g));
+  c=mix(c,vec3(.44,.815,.988),smoothstep(.38,.74,g));
+  c=mix(c,vec3(.243,.749,.976),smoothstep(.66,.96,g));
+  c=mix(c,vec3(.08,.60,.87),smoothstep(.94,1.3,g));
+  vec2 q=(p-vec2(1.12,.40))*vec2(.8,1.5);
+  return mix(c,vec3(.93,.985,1.),.55*exp(-dot(q,q)*4.5));
 }
 void main(){
   vec2 p=vec2(uv.x*1.6,uv.y); vec3 c=light(p);
-  // Furthest first. Each sheet is a wide arc: it bends the light just inside its edge, and is thicker there.
-  for(int i=0;i<5;i++){
-    float n=float(i); vec2 mid=vec2(.8+.62*cos(n*2.4+.5),-1.34-.1*n); float r=2.02-.17*n;
-    vec2 v=p-mid; float d=r-length(v); if(d<-.002) continue;
-    vec2 out1=normalize(v); float on=smoothstep(0.,.0013,d), near=exp(-d*5.5);
-    vec3 s=light(p+out1*(.30*near)-vec2(0.,.035*(1.-near)));
-    s=mix(s,vec3(1.),.20*exp(-d*16.));
-    s*=1.-.05*smoothstep(.05,.4,d);
-    c=mix(c,s,on*.93);
-    float lit=pow(clamp(dot(out1,normalize(vec2(-.42+.2*n,1.))),0.,1.),26.);
-    c=mix(c,vec3(1.),exp(-abs(d-.0014)*820.)*(.22+.72*lit));
+  // Furthest first. Each sheet is a wide arc of clear glass. It bends the light most just inside its edge, red a little more
+  // than blue, and the polished edge itself catches the sun in one place and fades along the rest of the curve.
+  for(int i=0;i<7;i++){
+    float n=float(i); vec2 mid=vec2(.8+.70*cos(n*2.13+.35),-1.50-.07*n); float r=2.24-.145*n;
+    vec2 v=p-mid; float d=r-length(v); if(d<-.003) continue;
+    vec2 e=normalize(v); float on=smoothstep(0.,.0016,d), near=exp(-d*7.), body=exp(-d*2.2);
+    vec2 bend=e*(.26*near)-vec2(0.,.03*(1.-near));
+    vec3 s=vec3(light(p+bend*1.10).r,light(p+bend).g,light(p+bend*.93).b);
+    s=mix(s,vec3(1.),.13*exp(-d*26.)+.05*body);
+    s=mix(s,s*s,.10*smoothstep(.02,.35,d));
+    c=mix(c,s,on*.9);
+    float lit=pow(clamp(dot(e,normalize(vec2(-.34+.19*n-.02*n*n,1.))),0.,1.),60.);
+    c=mix(c,vec3(1.),exp(-abs(d-.0012)*1100.)*(.10+.85*lit)+.22*lit*exp(-d*60.)*on);
   }
   o=vec4(clamp(c+(grain(gl_FragCoord.xy)-.5)/140.,0.,1.),1.);
 }`

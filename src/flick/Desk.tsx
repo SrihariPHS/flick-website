@@ -7,7 +7,7 @@ import { Dock, DockItem, DockSeparator } from "@/components/motion/dock"
 import { FluidSlider } from "@/components/motion/range-slider-fluid"
 import { Layer } from "@/ui/Depth"
 import { addItem, appName, close, endCall, hide, openSite, sendMessage, setDesk, show, sites, spot, startCall, takeOver, toggleItem, under } from "./brain"
-import { keys, LivePill } from "./LivePill"
+import { keys, LivePill, type Idea } from "./LivePill"
 import { Menu, type Where } from "./Menu"
 import { SettingsWindow } from "./Settings"
 import { days, front, get, id, receipts, set, shut, useFlick, type App } from "./store"
@@ -16,9 +16,9 @@ import { days, front, get, id, receipts, set, shut, useFlick, type App } from ".
 
 const Around = createContext<RefObject<HTMLDivElement | null>>({ current: null })
 const places: Record<App, string> = {
-  notes: "left-[3.5%] top-[72px] w-[470px] h-[min(350px,100%-150px)]",
-  messages: "right-[3.5%] top-[72px] w-[390px] h-[min(370px,100%-150px)]",
-  calendar: "left-[19%] top-[80px] w-[660px] h-[min(360px,100%-158px)]",
+  notes: "left-[1.5%] top-[84px] w-[460px] h-[min(384px,100%-172px)]",
+  messages: "right-[1.5%] top-[84px] w-[384px] h-[min(384px,100%-172px)]",
+  calendar: "left-[calc(50%-340px)] top-[84px] w-[680px] h-[min(384px,100%-172px)]",
   safari: "left-[25%] top-[76px] w-[600px] h-[min(370px,100%-154px)]",
   freeform: "left-[29%] top-[80px] w-[500px] h-[min(370px,100%-158px)]",
   music: "right-[6%] top-[88px] w-[330px] h-[228px]",
@@ -33,8 +33,8 @@ function Win({ app, title, tools, children, plain }: { app: App; title?: ReactNo
   const first = s.open.at(-1) === app
   // The one in use faces you. The rest stand further back on a curve, turned towards you and a little out of focus.
   const side = { notes: 1, messages: -1, calendar: 0.35, safari: -0.35, freeform: -0.3, music: -1, settings: 0 }[app]
-  const stand = phone || still ? { rotateY: 0, scale: 1, z: 0 } : first ? { rotateY: side * 3, scale: 1, z: 0 } : { rotateY: side * 17, scale: 0.95, z: -60 }
-  const focus = phone || still || first ? "blur(0px)" : "blur(1.4px)"
+  const stand = phone || still ? { rotateY: 0, scale: 1, z: 0 } : first ? { rotateY: 0, scale: 1, z: 0 } : { rotateY: side * 16, scale: 0.96, z: app === "calendar" || app === "safari" || app === "freeform" ? -210 : -50 }
+  const focus = phone || still || first ? "blur(0px)" : `blur(${Math.min(2.4, 0.9 + (s.open.length - 1 - z) * 0.7)}px)`
   const start = (e: React.PointerEvent) => { if (!phone && !(e.target as HTMLElement).closest("button,input")) drag.start(e) }
   return (
     <Layer z={phone ? 0 : first ? 11 : 5} className="pointer-events-none absolute inset-0" style={{ zIndex: z + 1, perspective: 1500 }}>
@@ -93,7 +93,7 @@ function Notes() {
     </Win>
   )
 }
-export const Tick = ({ on }: { on: boolean }) => <svg aria-hidden width={19} height={19} viewBox="0 0 20 20" className="shrink-0"><circle cx={10} cy={10} r={8.6} fill={on ? "#0b6bf2" : "transparent"} stroke={on ? "#0b6bf2" : "rgb(16 20 28 / .35)"} strokeWidth={1.7} style={{ transition: "fill .25s,stroke .25s" }} /><path d="M6.2 10.4l2.6 2.6 5-5.6" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} style={{ strokeDashoffset: on ? 0 : 1, transition: "stroke-dashoffset .3s ease-out" }} /></svg>
+export const Tick = ({ on }: { on: boolean }) => <svg aria-hidden width={19} height={19} viewBox="0 0 20 20" className="shrink-0"><circle cx={10} cy={10} r={8.6} fill={on ? "#0e93d6" : "transparent"} stroke={on ? "#0e93d6" : "rgb(7 32 46 / .35)"} strokeWidth={1.7} style={{ transition: "fill .25s,stroke .25s" }} /><path d="M6.2 10.4l2.6 2.6 5-5.6" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} style={{ strokeDashoffset: on ? 0 : 1, transition: "stroke-dashoffset .3s ease-out" }} /></svg>
 
 function Messages() {
   const s = useFlick()
@@ -107,7 +107,7 @@ function Messages() {
           <AnimatePresence initial={false}>
             {[...s.chat, ...(s.writing ? [{ id: -1, me: false, text: "" }] : [])].map((c) => (
               <motion.p key={c.id} initial={still ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.15 }}
-                className={`w-fit max-w-[80%] rounded-[17px] px-3.5 py-2 text-[14px] leading-snug [overflow-wrap:anywhere] ${c.me ? "origin-bottom-right self-end bg-blue text-white" : "origin-bottom-left bg-ink/[0.08]"}`}>{c.text || <span className="flex h-[19px] items-center gap-1" aria-label="Maya is typing">{[0, 1, 2].map((i) => <i key={i} className="beat size-1.5 rounded-full bg-ink/60" style={{ animationDelay: `${i * 0.17}s` }} />)}</span>}</motion.p>
+                className={`w-fit max-w-[80%] rounded-[17px] px-3.5 py-2 text-[14px] leading-snug [overflow-wrap:anywhere] ${c.me ? "origin-bottom-right self-end bg-blue text-ink" : "origin-bottom-left bg-ink/[0.08]"}`}>{c.text || <span className="flex h-[19px] items-center gap-1" aria-label="Maya is typing">{[0, 1, 2].map((i) => <i key={i} className="beat size-1.5 rounded-full bg-ink/60" style={{ animationDelay: `${i * 0.17}s` }} />)}</span>}</motion.p>
             ))}
           </AnimatePresence>
         </div>
@@ -143,7 +143,7 @@ function Calendar() {
             <AnimatePresence initial={false}>
               {s.events.filter((e) => e.day === day).map((e) => (
                 <motion.div key={e.id} layoutId={still ? undefined : `event-${e.id}`} onClick={() => choose(e.id === chosen ? 0 : e.id)} initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ type: "spring", visualDuration: 0.4, bounce: 0.12 }}
-                  className={`absolute inset-x-[3px] min-h-[38px] overflow-hidden rounded-[11px] px-2 py-1 text-[11.5px] font-semibold leading-tight transition-colors duration-300 ${e.id === chosen ? "bg-blue text-white" : "bg-[#d5e7ff] text-[#0a3f8f]"}`} style={{ top: `${(((e.hour - 8) / 2 + 0.5) / 7.4) * 100}%` }}>
+                  className={`absolute inset-x-[3px] min-h-[38px] overflow-hidden rounded-[11px] px-2 py-1 text-[11.5px] font-semibold leading-tight transition-colors duration-300 ${e.id === chosen ? "bg-blue text-ink" : "bg-[#d6f1fe] text-[#07415f]"}`} style={{ top: `${(((e.hour - 8) / 2 + 0.5) / 7.4) * 100}%` }}>
                   {e.new ? <input autoFocus={e.id === chosen} defaultValue={e.name} aria-label="Event name" onFocus={(v) => v.target.select()} onKeyDown={(v) => v.key === "Enter" && v.currentTarget.blur()} onBlur={(v) => { const name = v.target.value.trim(); set((x) => ({ events: name ? x.events.map((y) => (y.id === e.id ? { ...y, name, new: false } : y)) : x.events.filter((y) => y.id !== e.id) })) }} className="w-full bg-transparent" /> : <span className="line-clamp-2">{e.name}</span>}
                   <span className="font-medium opacity-80">{clock(e.hour)}</span>
                 </motion.div>
@@ -195,7 +195,7 @@ function Freeform() {
   return (
     <Win app="freeform" tools={<><Tool what="That’s Undo. It takes away your last line." label="Undo" off={!s.ink.length} onClick={() => set((v) => ({ ink: v.ink.slice(0, -1) }))}><Undo2 size={16} strokeWidth={2.2} /></Tool><Tool what="That’s Clear. It empties the board." label="Clear" off={!s.ink.length} onClick={() => set({ ink: [] })}><Eraser size={16} strokeWidth={2.2} /></Tool></>}>
       <div className="h-full p-4">
-        <svg data-at="board" data-what="That’s the board. Draw on it with your pointer." viewBox="0 0 100 100" className="size-full cursor-crosshair touch-none overflow-visible" fill="none" stroke="#0b6bf2" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Drawing board"
+        <svg data-at="board" data-what="That’s the board. Draw on it with your pointer." viewBox="0 0 100 100" className="size-full cursor-crosshair touch-none overflow-visible" fill="none" stroke="#0e93d6" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Drawing board"
           onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); line.current = [at(e)]; set((v) => ({ ink: [...v.ink, pathOf([at(e), at(e)])] })) }}
           onPointerMove={(e) => { const l = line.current; if (!l) return; l.push(at(e)); set((v) => ({ ink: [...v.ink.slice(0, -1), pathOf(l)] })) }}
           onPointerUp={() => { line.current = null }} onPointerCancel={() => { line.current = null }}>
@@ -235,9 +235,9 @@ function Music() {
 }
 
 const dock: App[] = ["notes", "messages", "calendar", "safari", "freeform", "music"]
-const art = (a: App) => (a === "freeform" ? <span className="freeform grid size-full place-items-center rounded-[22.5%]"><svg viewBox="0 0 24 24" className="w-[64%]" fill="none" stroke="#0b6bf2" strokeWidth={2.2} strokeLinecap="round"><path d="M3 15c3-9 6-9 7-3s4 6 5 0 4-5 6-3" /></svg></span> : <img src={`/icons/${a}.png`} alt="" className="size-full" draggable={false} />)
+const art = (a: App) => (a === "freeform" ? <span className="freeform grid size-full place-items-center rounded-[22.5%]"><svg viewBox="0 0 24 24" className="w-[64%]" fill="none" stroke="#0e93d6" strokeWidth={2.2} strokeLinecap="round"><path d="M3 15c3-9 6-9 7-3s4 6 5 0 4-5 6-3" /></svg></span> : <img src={`/icons/${a}.png`} alt="" className="size-full" draggable={false} />)
 
-export function Desk({ onUse }: { onUse?: () => void }) {
+export function Desk({ onUse, idea }: { onUse?: () => void; idea?: Idea }) {
   const s = useFlick()
   const ref = useRef<HTMLDivElement>(null)
   const near = useRef(false)
@@ -273,7 +273,7 @@ export function Desk({ onUse }: { onUse?: () => void }) {
         <AnimatePresence>
           {s.popup && <motion.div key="note" initial={{ opacity: 0, y: -10, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }} className="app absolute right-4 top-12 z-[58] flex max-w-[260px] items-start gap-3 rounded-[16px] py-3 pl-4 pr-2 text-[14.5px] font-medium max-md:top-[150px]"><span className="pt-1">{s.popup}</span><button type="button" className="key !size-7" aria-label="Dismiss" onClick={() => set({ popup: "" })}><X size={14} strokeWidth={2.6} /></button></motion.div>}
         </AnimatePresence>
-        <Layer z={phone ? 0 : 17} className="pointer-events-none absolute inset-0 z-[60]"><LivePill within={ref} onUse={onUse} /></Layer>
+        <Layer z={phone ? 0 : 17} className="pointer-events-none absolute inset-0 z-[60]"><LivePill within={ref} onUse={onUse} idea={idea} /></Layer>
         <AnimatePresence>
           {!s.shown && <motion.button key="back" type="button" onClick={show} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.25 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }} className="pill absolute left-1/2 top-1 z-[57] flex h-10 !w-auto -translate-x-1/2 items-center gap-2 whitespace-nowrap px-4 text-[13.5px] font-medium">Bring Flick back<kbd className="rounded-[6px] bg-ink/[0.08] px-1.5 py-0.5 font-sans text-[12px] font-semibold max-md:hidden">{keys.ask}</kbd></motion.button>}
         </AnimatePresence>
@@ -284,10 +284,10 @@ export function Desk({ onUse }: { onUse?: () => void }) {
             <DockItem><button type="button" aria-label={s.shown ? "Hide Flick" : "Show Flick"} title="Flick" data-what="That’s Flick. It shows or hides the pill." onClick={() => (s.shown ? hide() : show())} className="dockicon size-full"><img src="/flick.png" alt="" className="size-full" draggable={false} /></button></DockItem>
           </Dock>
         </div>
-        {s.ring && <i className="pointer-events-none absolute left-0 top-0 z-[80] -ml-[22px] -mt-[22px] size-11 rounded-full border-[3px] border-blue bg-blue/10" style={{ transform: `translate(${mine.x}px,${mine.y}px)` }} />}
+        {s.ring && <i className="pointer-events-none absolute left-0 top-0 z-[80] -ml-[22px] -mt-[22px] size-11 rounded-full border-[3px] border-line bg-blue/10" style={{ transform: `translate(${mine.x}px,${mine.y}px)` }} />}
         {/* Flick's pointer: a ring, and an arrow */}
         <motion.div aria-hidden className="pointer-events-none absolute left-0 top-0 z-[75]" style={{ x: spot.x, y: spot.y, opacity: spot.on }}>
-          <motion.i className="absolute -left-[15px] -top-[15px] size-[30px] rounded-full border-[2.5px] border-blue" style={{ scale: ringX }}><motion.i className="absolute inset-0 rounded-full bg-blue" style={{ opacity: tone }} /></motion.i>
+          <motion.i className="absolute -left-[15px] -top-[15px] size-[30px] rounded-full border-[2.5px] border-line" style={{ scale: ringX }}><motion.i className="absolute inset-0 rounded-full bg-blue" style={{ opacity: tone }} /></motion.i>
           <svg width={17} height={24} viewBox="0 0 22 31" className="absolute overflow-visible"><path d="M2 2v22.2l5.3-5 3.4 8 3.9-1.7-3.3-7.7h7.4z" fill="#000" stroke="#fff" strokeWidth={2} strokeLinejoin="round" /></svg>
         </motion.div>
       </div>

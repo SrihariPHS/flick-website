@@ -4,53 +4,54 @@
 @theme inline {
   --font-sans: "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-display: "Instrument Sans Variable", var(--font-sans);
-  --color-room: #e6f0fc;
+  --color-room: #eef9ff;
   --font-app: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --color-ink: #10141c;
-  --color-soft: #454d5b;
-  --color-blue: #0b6bf2;
+  --color-ink: #07202e;
+  --color-soft: #3b5563;
+  --color-blue: #3ebff9; /* the app icon */
+  --color-line: #0e93d6; /* the same, deep enough to draw and write with */
   --color-mint: #63e6cf;
-  --color-signal: #006b63; /* the pill's own marks */
+  --color-signal: #0878b0;
   /* EasyUI's names */
   --color-surface: rgb(255 255 255 / 0.5);
   --color-surface-raised: rgb(255 255 255 / 0.6);
   --color-surface-hover: rgb(255 255 255 / 0.7);
   --color-border-hover: rgb(255 255 255 / 0.9);
-  --color-text-primary: #10141c;
-  --color-text-secondary: #454d5b;
-  --color-text-subtle: #454d5b;
-  --color-text-muted: #454d5b;
+  --color-text-primary: #07202e;
+  --color-text-secondary: #3b5563;
+  --color-text-subtle: #3b5563;
+  --color-text-muted: #3b5563;
   --color-background: var(--color-room);
-  --color-foreground: #10141c;
-  --color-muted: rgb(12 19 32 / 0.06);
-  --color-muted-foreground: #454d5b;
-  --color-primary: #10141c;
+  --color-foreground: #07202e;
+  --color-muted: rgb(7 32 46 / 0.06);
+  --color-muted-foreground: #3b5563;
+  --color-primary: #07202e;
   --color-primary-foreground: #fff;
-  --color-border: rgb(12 19 32 / 0.1);
-  --color-ring: #0b6bf2;
+  --color-border: rgb(7 32 46 / 0.1);
+  --color-ring: #0e93d6;
   --color-card: #fff;
-  --color-card-foreground: #10141c;
+  --color-card-foreground: #07202e;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 /* EasyUI's names for the same things */
-:root { --bg: #fff; --surface: #fff; --surface-hover: #fff; --border: transparent; --border-hover: transparent; --text-primary: #10141c; --text-secondary: #10141c; }
+:root { --bg: #fff; --surface: #fff; --surface-hover: #fff; --border: transparent; --border-hover: transparent; --text-primary: #07202e; --text-secondary: #07202e; }
 
-html { background: #e6f0fc; color-scheme: light; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+html { background: #eef9ff; color-scheme: light; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 /* The sky, until glass.ts draws it with its clouds, or where that can't run. */
-body { margin: 0; font-family: var(--font-sans); color: #10141c; overflow-x: clip; -webkit-font-smoothing: antialiased; background: linear-gradient(#e6f0fc 0.0%, #e4effc 14.3%, #e8f3fb 28.6%, #eff6f9 42.9%, #f2f7fb 57.1%, #f3f3fb 71.4%, #ecf1fb 85.7%, #dfebfc 100.0%); }
+body { margin: 0; font-family: var(--font-sans); color: #07202e; overflow-x: clip; -webkit-font-smoothing: antialiased; background: linear-gradient(#eef9ff 0.0%, #e8f6fe 14.3%, #ebf8fd 28.6%, #f1f9fc 42.9%, #f5fafc 57.1%, #f2f8fc 71.4%, #eaf6fd 85.7%, #def3fe 100.0%); }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
-::selection { background: rgb(11 107 242 / 0.22); }
-:focus-visible { outline: 2.5px solid #0b6bf2; outline-offset: 2px; }
+::selection { background: rgb(62 191 249 / 0.22); }
+:focus-visible { outline: 2.5px solid #0e93d6; outline-offset: 2px; }
 input:focus-visible, textarea:focus-visible { outline: none; }
 
 .display { font-family: var(--font-display); font-optical-sizing: auto; font-weight: 500; letter-spacing: -0.042em; line-height: 1.02; text-wrap: balance; }
 .lede { font-size: clamp(16.5px, 1.3vw, 19px); line-height: 1.45; letter-spacing: -0.011em; text-wrap: pretty; }
 .wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
-.link { text-decoration: underline; text-decoration-color: rgb(16 20 28 / 0.3); text-underline-offset: 4px; transition: text-decoration-color 0.4s; }
-.link:hover { text-decoration-color: #10141c; }
+.link { text-decoration: underline; text-decoration-color: rgb(7 32 46 / 0.3); text-underline-offset: 4px; transition: text-decoration-color 0.4s; }
+.link:hover { text-decoration-color: #07202e; }
 /* One part of the page, one screen. */
 .fit { display: flex; flex-direction: column; justify-content: center; min-height: min(100svh, 940px); padding-block: 40px; }
 
@@ -59,7 +60,7 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 
 /* The edge of a screen, and the desktop inside it. The picture is drawn behind the page too, so the edge has to be a border. */
 .screen { border-radius: 44px; }
-.stage { background: linear-gradient(135deg, #d3e8ff, #8fc2ff 55%, #2a83f7); border-radius: 44px; }
+.stage { background: linear-gradient(135deg, #eefaff, #a9e3fd 55%, #3ebff9); border-radius: 44px; }
 .liquid .stage { background: none; }
 /* The same desktop without a screen around it. */
 .pane .stage { border-radius: 44px; }
@@ -76,15 +77,17 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .settings { background: rgb(247 251 255 / 0.84); -webkit-backdrop-filter: blur(34px) saturate(170%); backdrop-filter: blur(34px) saturate(170%); }
 .app .settings::before { display: none; }
 .app .settings { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
-.menu { background: rgb(248 251 255 / 0.9); -webkit-backdrop-filter: blur(30px) saturate(170%); backdrop-filter: blur(30px) saturate(170%); box-shadow: 0 0 0 0.5px rgb(16 20 28 / 0.2); font-family: var(--font-app); }
+.menu { background: rgb(248 251 255 / 0.9); -webkit-backdrop-filter: blur(30px) saturate(170%); backdrop-filter: blur(30px) saturate(170%); box-shadow: 0 0 0 0.5px rgb(7 32 46 / 0.2); font-family: var(--font-app); }
 .dock, .bar { background: rgb(255 255 255 / 0.42); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); }
 .bar { background: rgb(255 255 255 / 0.62); }
 .line, .chosen { background: rgb(255 255 255 / 0.55); }
-.well { background: rgb(16 20 28 / 0.055); }
-.tint { background: #0b6bf2; color: #fff; transition: background 0.3s; }
-.tint:hover { background: #0a5fd8; }
-.soft { background: rgb(12 19 32 / 0.085); transition: background 0.2s, transform 0.25s var(--ease-out); }
-.soft:not(:disabled):hover { background: rgb(12 19 32 / 0.14); }
+.well { background: rgb(7 32 46 / 0.055); }
+.tint { background: linear-gradient(#5accfb, #3ebff9 55%, #35b8f4); color: #04202f; transition: filter 0.3s; }
+.tint:hover { filter: brightness(1.05); }
+.dark-glass { background: linear-gradient(rgb(12 48 68 / 0.94), rgb(5 27 40 / 0.96)); color: #fff; transition: filter 0.3s; }
+.dark-glass:hover { filter: brightness(1.25); }
+.soft { background: rgb(7 32 46 / 0.085); transition: background 0.2s, transform 0.25s var(--ease-out); }
+.soft:not(:disabled):hover { background: rgb(7 32 46 / 0.14); }
 .soft:not(:disabled):active, .press:not(:disabled):active { transform: scale(0.96); }
 .press { transition: transform 0.25s var(--ease-out), background 0.3s, opacity 0.3s; }
 .dockicon { transition: transform 0.35s var(--ease-out); }
@@ -93,27 +96,27 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .freeform { background: linear-gradient(#fff, #e6effb); scale: 0.82; }
 .folder { display: block; width: 62px; height: 48px; border-radius: 4px 9px 9px 9px; background: linear-gradient(#7cc0ff, #3d94f6); position: relative; }
 .folder::before { content: ""; position: absolute; left: 0; top: -6px; width: 26px; height: 10px; border-radius: 5px 5px 0 0; background: #6ab4fc; }
-.keycap { background: rgb(255 255 255 / 0.72); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8), inset 0 -3px 0 rgb(16 20 28 / 0.08); }
+.keycap { background: rgb(255 255 255 / 0.72); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8), inset 0 -3px 0 rgb(7 32 46 / 0.08); }
 .page h3 { font-size: 25px; line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; }
 .page p { margin-top: 16px; font-size: 15px; line-height: 1.5; }
 .page b { display: block; font-weight: 600; }
 /* beUI's switch at the size of the app's. */
 .switch button { height: 22px; width: 38px; padding-inline: 2px; }
-.switch button[data-state="checked"] { background: #0b6bf2; }
-.switch button[data-state="unchecked"] { background: rgb(16 20 28 / 0.2); }
+.switch button[data-state="checked"] { background: #3ebff9; }
+.switch button[data-state="unchecked"] { background: rgb(7 32 46 / 0.2); }
 .switch button > div { width: 18px; height: 18px; background: #fff; box-shadow: none; }
 .switch button > div > div { width: 18px; height: 18px; }
 
 /* Flick's own pill, to the app's measurements (flickSurface). */
-.pill { width: 408px; max-width: 100%; font-family: var(--font-app); border-radius: 24px; background: rgb(244 250 255 / 0.8); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); box-shadow: inset 0 0 0 0.65px rgb(16 20 28 / 0.16); }
+.pill { width: 408px; max-width: 100%; font-family: var(--font-app); border-radius: 24px; background: rgb(244 250 255 / 0.8); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); box-shadow: inset 0 0 0 0.65px rgb(7 32 46 / 0.16); }
 /* What Flick draws on the screen as it works: an outline on the thing it is about to press, and a glow at the edges. */
-.aim { box-shadow: 0 0 0 2.5px #0b6bf2; }
-.edges { box-shadow: inset 0 0 0 1.5px rgb(37 139 255 / 0.6), inset 0 0 22px 2px rgb(37 139 255 / 0.55); transition: opacity 0.6s; }
+.aim { box-shadow: 0 0 0 2.5px #0e93d6; }
+.edges { box-shadow: inset 0 0 0 1.5px rgb(62 191 249 / 0.6), inset 0 0 22px 2px rgb(62 191 249 / 0.55); transition: opacity 0.6s; }
 .key { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; flex: none; transition: background 0.15s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.2s; }
-button.key:not(.tint):not(:disabled):hover { background: rgb(12 19 32 / 0.12); }
+button.key:not(.tint):not(:disabled):hover { background: rgb(7 32 46 / 0.12); }
 button.key:not(:disabled):active { transform: scale(0.88); }
 .choice { min-width: 64px; height: 32px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 600; transition: filter 0.15s, background 0.15s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
-.choice:not(.tint):hover { background: rgb(12 19 32 / 0.17); }
+.choice:not(.tint):hover { background: rgb(7 32 46 / 0.17); }
 .choice:active { transform: scale(0.95); }
 @supports (corner-shape: squircle) { .stage, .app, .slab, .settings { corner-shape: superellipse(1.35); } }
 @media (max-width: 759px) { .stage { border-radius: 34px; } .pill .key { width: 36px; height: 36px; } .choice { height: 40px; } }

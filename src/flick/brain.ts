@@ -384,7 +384,7 @@ const Listener = w.SpeechRecognition ?? w.webkitSpeechRecognition
 let ears: Hears | undefined
 export function startCall() {
   set({ call: Date.now(), muted: false, heard: "", reply: "", outcome: "", asked: "", inline: false, shown: true, hint: "" })
-  if (!Listener) return set({ heard: "Press a line below to say it" })
+  if (!Listener) return set({ heard: "Click here to type" })
   const r = new Listener()
   ears = r
   r.lang = navigator.language
@@ -395,7 +395,7 @@ export function startCall() {
     set({ heard: text })
     if (last.isFinal && (!get().onlyNamed || /^flick\b/i.test(text))) run(text)
   }
-  r.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") { ears = undefined; set({ heard: "No microphone. Press a line below to say it" }) } }
+  r.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") { ears = undefined; set({ heard: "No microphone. Click here to type" }) } }
   r.onend = () => { if (ears === r && get().call) try { r.start() } catch { /* already going */ } }
   try { r.start() } catch { ears = undefined }
 }

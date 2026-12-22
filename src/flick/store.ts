@@ -20,16 +20,16 @@ export const id = () => ++last
 
 const start = {
   // The practice computer
-  open: ["messages", "notes"] as App[], // the last one is in front
+  open: ["calendar", "messages", "notes"] as App[], // the last one is in front
   list: "Trip",
-  lists: { Groceries: [{ id: 1, text: "Eggs" }, { id: 2, text: "Bread" }], Trip: [{ id: 3, text: "Sleeping bags", done: true }, { id: 4, text: "Big tent" }, { id: 5, text: "Water bottles" }] } as Record<string, Item[]>,
+  lists: { Groceries: [{ id: 1, text: "Eggs" }, { id: 2, text: "Bread" }, { id: 14, text: "Tomatoes", done: true }], Trip: [{ id: 3, text: "Sleeping bags", done: true }, { id: 4, text: "Big tent" }, { id: 5, text: "Water bottles" }] } as Record<string, Item[]>,
   field: "",
   receipts: 0,
   part: 0, // how much of the next receipt is written, 0 to 1
-  chat: [{ id: 6, me: false, text: "Are we still on for tonight?" }] as { id: number; me: boolean; text: string }[],
+  chat: [{ id: 11, me: false, text: "I found the good bakery." }, { id: 12, me: true, text: "The one by the lake?" }, { id: 13, me: false, text: "Yes! Saturday, then." }, { id: 6, me: false, text: "Are we still on for tonight?" }] as { id: number; me: boolean; text: string }[],
   message: "",
   writing: false, // Maya
-  events: [{ id: 7, name: "Dentist", day: 1, hour: 10 }, { id: 8, name: "Lunch with Tom", day: 3, hour: 12 }] as Event[],
+  events: [{ id: 7, name: "Dentist", day: 1, hour: 10 }, { id: 8, name: "Lunch with Tom", day: 3, hour: 12 }, { id: 15, name: "Swim", day: 0, hour: 18 }, { id: 16, name: "Pack the car", day: 5, hour: 9 }] as Event[],
   site: "" as string,
   back: [] as string[],
   ink: [] as string[],

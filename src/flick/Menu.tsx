@@ -42,7 +42,7 @@ export function Menu({ at, items, onClose, label }: { at: Where | null; items: E
       <div key={e.name}>
         <button type="button" role={e.on === undefined ? "menuitem" : "menuitemcheckbox"} aria-checked={e.on} aria-expanded={e.more ? down : undefined} disabled={e.off}
           onClick={() => { if (e.more) return setOpen(down ? "" : e.name); onClose(); e.act?.() }}
-          className={`flex min-h-8 w-full items-center gap-2.5 rounded-[8px] px-2.5 text-left text-[13.5px] outline-none transition-colors duration-150 focus:bg-blue focus:text-white enabled:hover:bg-blue enabled:hover:text-white disabled:opacity-40 max-md:min-h-10 ${deep ? "pl-9" : ""}`}>
+          className={`flex min-h-8 w-full items-center gap-2.5 rounded-[8px] px-2.5 text-left text-[13.5px] outline-none transition-colors duration-150 focus:bg-blue focus:text-ink enabled:hover:bg-blue enabled:hover:text-ink disabled:opacity-40 max-md:min-h-10 ${deep ? "pl-9" : ""}`}>
           {!deep && <span className="grid size-4 place-items-center">{e.on ? <Check size={14} strokeWidth={3} /> : e.icon}</span>}
           <span className="min-w-0 flex-1 truncate">{e.name}</span>
           {deep && e.on && <Check size={14} strokeWidth={3} />}

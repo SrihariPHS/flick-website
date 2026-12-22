@@ -20,7 +20,7 @@ function Line({ way, first }: { way: typeof mine; first?: boolean }) {
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-3 pb-3 pt-1.5"><h3 className="text-[21px] font-semibold tracking-[-0.02em]">{way.name}</h3><p className="text-[15px] text-ink/75">{way.needs}</p></div>
       <div className="well flex items-center gap-2 rounded-full py-1.5 pl-5 pr-1.5">
         <code tabIndex={0} aria-label={`The line for ${way.name}`} className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[14px] [scrollbar-width:none]">{way.line}</code>
-        <span data-guide={first ? "0.8 0.7" : undefined}><CopyButton value={way.line} showLabel aria-label={`Copy the line for ${way.name}`} className="tint h-11 shrink-0 !rounded-full border-0 px-4 text-[15px] font-semibold !text-white" /></span>
+        <span data-guide={first ? "0.8 0.7" : undefined}><CopyButton value={way.line} showLabel aria-label={`Copy the line for ${way.name}`} className="tint h-11 shrink-0 !rounded-full border-0 px-4 text-[15px] font-semibold !text-ink" /></span>
       </div>
       <p className="px-3 pb-1.5 pt-3 text-[15px] text-ink/75">Open {way.app}, paste the line and press {enter}.</p>
     </TiltCard>
@@ -91,7 +91,7 @@ export function Report() {
             <label className="block text-[15px] font-semibold"><Swap>{k.title}</Swap><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={k.eg} maxLength={120} required className={`${field} mt-2 h-12 font-normal`} /></label>
             <label className="block text-[15px] font-semibold"><Swap>{k.more}</Swap><textarea value={more} onChange={(e) => setMore(e.target.value)} rows={3} maxLength={1500} className={`${field} mt-2 resize-none py-3 font-normal`} /></label>
             <div className="flex flex-wrap items-center justify-between gap-3"><Segments label="Your computer" value={on} of={["Mac", "Windows"]} onChange={setOn} />
-              <span data-guide="0.9 0.8"><ExpandingArrowButton type="submit" disabled={!ok} className="!h-14 !min-w-64 !bg-blue transition-opacity duration-300" accentClassName="!text-blue" labelClassName="!text-[16px] !font-semibold">Continue on GitHub</ExpandingArrowButton></span></div>
+              <span data-guide="0.9 0.8"><ExpandingArrowButton type="submit" disabled={!ok} className="!h-14 !min-w-64 !bg-blue transition-opacity duration-300" accentClassName="!text-line" labelClassName="!text-ink !text-[16px] !font-semibold">Continue on GitHub</ExpandingArrowButton></span></div>
           </form>
         </Reveal>
       </div>

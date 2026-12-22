@@ -126,7 +126,7 @@ function Memory() {
     </form>
     <div className="flex items-center gap-2.5">
       <label className="relative w-[170px]"><Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink/55" /><input value={find} onChange={(e) => setFind(e.target.value)} aria-label="Search memories" placeholder="Search" className={`${box} h-7 !pl-7 max-md:h-9`} /></label>
-      <span className="ml-auto text-[12px] text-ink/70">{gone ? <button type="button" className="min-h-7 font-semibold text-blue" onClick={() => { set((v) => ({ facts: [gone, ...v.facts] })); setGone(undefined) }}>Undo removal</button> : `${s.facts.length} saved`}</span>
+      <span className="ml-auto text-[12px] text-ink/70">{gone ? <button type="button" className="min-h-7 font-semibold text-line" onClick={() => { set((v) => ({ facts: [gone, ...v.facts] })); setGone(undefined) }}>Undo removal</button> : `${s.facts.length} saved`}</span>
     </div>
     {!list.length ? <Nothing icon={<Bookmark size={26} />} title={find ? "No matches" : "No saved memories"}>{find ? "Try another word." : "Say “remember that…”, or add one above."}</Nothing> : (
       <div className="-mt-1">
@@ -199,7 +199,7 @@ export function SettingsWindow({ tab, onTab, onClose, auto, drag }: { tab: Tab; 
                   onKeyDown={(e) => { const by = /Down|Right/.test(e.key) ? 1 : /Up|Left/.test(e.key) ? -1 : 0; if (!by || !e.key.startsWith("Arrow")) return; e.preventDefault(); const n = (i + by + tabs.length) % tabs.length; onTab(tabs[n][0]); (e.currentTarget.parentElement!.children[n] as HTMLElement).focus({ preventScroll: true }) }}
                   className={`relative flex h-8 shrink-0 items-center gap-2.5 rounded-full px-2.5 text-[13px] font-medium transition-colors duration-200 @max-[560px]:h-9 ${on ? "" : "hover:bg-ink/[0.07]"}`}>
                   {on && <motion.i layoutId={glider} transition={glide} className="absolute inset-0 rounded-full bg-ink/[0.11]" />}
-                  <I size={15} strokeWidth={2.1} className={`relative w-[18px] transition-colors duration-200 ${on ? "text-blue" : "text-ink/60"}`} /><span className="relative whitespace-nowrap">{t}</span>
+                  <I size={15} strokeWidth={2.1} className={`relative w-[18px] transition-colors duration-200 ${on ? "text-line" : "text-ink/60"}`} /><span className="relative whitespace-nowrap">{t}</span>
                   {auto !== undefined && on && <Filling t={auto} on className="relative ml-auto !w-6" />}
                 </button>
               )
