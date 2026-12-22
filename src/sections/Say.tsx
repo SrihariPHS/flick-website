@@ -33,7 +33,7 @@ const asks: { say: string; show: ReactNode }[] = [
   ) },
   { say: "Draw a castle until I stop you.", show: (
     <>
-      <svg viewBox="0 0 100 100" className="well w-52 rounded-[22px] p-6" fill="none" stroke="#0b6bf2" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="A line drawing of a castle">
+      <svg viewBox="0 0 100 100" className="well w-52 rounded-[14px] p-6" fill="none" stroke="#0b6bf2" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="A line drawing of a castle">
         {castle.map((d, i) => <motion.path key={i} d={d} initial={still ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ pathLength: { delay: 0.5 + i * 0.6, duration: 0.8, ease: "easeInOut" }, opacity: { delay: 0.5 + i * 0.6, duration: 0.01 } }} />)}
       </svg>
       <Reply mark={<Beats />} title="Working…" />
@@ -54,9 +54,9 @@ export function Say() {
           <AnimatedTabs variant="glass" className="mt-9 max-w-[460px]" activeTab={on} onChange={setOn} renderContent={false} panelId="answer" tabs={asks.map((a, i) => ({ id: String(i), label: a.say }))} />
         </div>
         {/* One piece of glass. It changes shape to fit each answer. */}
-        <div id="answer" role="tabpanel" aria-live="polite" data-wall="0.42 0.6 0.72" className="stage relative grid min-h-[540px] place-items-center rounded-[36px]">
+        <div id="answer" role="tabpanel" aria-live="polite" data-wall="0.62 0.62 0.62" className="stage relative grid min-h-[540px] place-items-center rounded-[20px]">
           
-            <DynamicIsland view={on} glass className="glass !rounded-[32px] !bg-transparent !text-ink !shadow-none">
+            <DynamicIsland view={on} glass className="glass !rounded-[20px] !bg-transparent !text-ink !shadow-none">
               {asks.map((a, i) => <DynamicIslandView key={a.say} id={String(i)} className="p-6"><div className="flex flex-col items-center gap-6">{a.show}</div></DynamicIslandView>)}
             </DynamicIsland>
         </div>

@@ -4,7 +4,7 @@
 @theme inline {
   --font-sans: "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-display: "Instrument Sans Variable", var(--font-sans);
-  --color-room: #f5f6f8;
+  --color-room: #eff1f4;
   --color-ink: #10141c;
   --color-soft: #454d5b;
   --color-blue: #0b6bf2;
@@ -34,7 +34,7 @@
 /* EasyUI's names for the same things */
 :root { --bg: #fff; --surface: #fff; --surface-hover: #fff; --border: transparent; --border-hover: transparent; --text-primary: #10141c; --text-secondary: #10141c; }
 
-html { background: #f5f6f8; color-scheme: light; -webkit-text-size-adjust: 100%; }
+html { background: #eff1f4; color-scheme: light; -webkit-text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body { margin: 0; font-family: var(--font-sans); color: #10141c; overflow-x: clip; -webkit-font-smoothing: antialiased; }
@@ -57,20 +57,24 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .glass { background: rgb(255 255 255 / 0.55); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 .liquid .glass { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* Glass with words behind it as well has to blur those too. */
-.over, .liquid .over { background: rgb(255 255 255 / 0.62); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), inset 1px 1px 0.5px rgb(255 255 255 / 0.95), 0 18px 44px -14px rgb(16 20 28 / 0.24); }
-.window { border-radius: 24px; overflow: hidden; }
+.over, .liquid .over { background: rgb(255 255 255 / 0.74); -webkit-backdrop-filter: blur(28px) saturate(150%); backdrop-filter: blur(28px) saturate(150%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7); }
+.window { border-radius: 16px; overflow: hidden; }
+/* A window further back: out of focus until something happens in it. */
+.far { background: linear-gradient(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.62)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7); transition: filter 1.4s var(--ease-out), opacity 1.4s var(--ease-out), scale 1.8s var(--ease-out); filter: blur(5px); opacity: 0.72; scale: 0.97; }
+.far[data-near="true"] { filter: blur(0); opacity: 1; scale: 1; }
+/* A solid card on the plain page. It lifts by being lighter, not by casting anything. */
+.card { background: #fff; }
 .well { background: rgb(16 20 28 / 0.055); }
 .knob { background: rgb(255 255 255 / 0.6); }
 .tint { background: #0b6bf2; color: #fff; transition: background 0.5s; }
 .tint:hover { background: #0a5ed6; }
 
 /* Flick's own pill, to the app's measurements (flickSurface). */
-.pill { width: 408px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #10141c; border-radius: 24px; background: rgb(246 251 255 / 0.62); -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
-  box-shadow: inset 0 0 0 0.65px rgb(16 20 28 / 0.12), inset 0 1px 0.5px rgb(255 255 255 / 0.95), inset 0 -1px 0.5px rgb(255 255 255 / 0.5), 0 3px 7px rgb(0 0 0 / 0.1), 0 16px 36px -14px rgb(16 20 28 / 0.3); }
+.pill { width: 408px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #10141c; border-radius: 24px; background: rgb(248 251 255 / 0.78); -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
+  box-shadow: inset 0 0 0 0.65px rgb(16 20 28 / 0.14), inset 0 1px 0.5px rgb(255 255 255 / 0.95); }
 /* What Flick draws on the screen as it works: an outline on the thing it is about to press, and a glow at the edges. */
 .aim { box-shadow: 0 0 0 2.5px #0b6bf2, 0 0 0 4px rgb(255 255 255 / 0.85); }
-.edges { box-shadow: inset 0 0 0 1px rgb(37 139 255 / 0.5), inset 0 0 16px 2px rgb(37 139 255 / 0.62); transition: opacity 0.9s; }
+.edges { box-shadow: inset 0 0 0 1px rgb(37 139 255 / 0.5), inset 0 0 14px 1px rgb(37 139 255 / 0.5); transition: opacity 0.9s; }
 .key { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; flex: none; transition: background 0.2s, transform 0.3s var(--ease-out); }
 .key:hover { background: rgb(12 19 32 / 0.07); }
 .key:active { transform: scale(0.9); }

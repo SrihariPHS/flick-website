@@ -4,13 +4,13 @@ import { gauss, liquid, quad, silk, wall } from "./shaders"
    canvas (<Scene>), which scrolls with it. In that section, [data-wall] is a stage that shows the desktop and [data-glass] is
    a piece of glass. A canvas is only drawn again when something on it has moved. */
 
-const PAGE = [0.961, 0.965, 0.973] // --color-room
+const PAGE = [0.937, 0.945, 0.957] // --color-room
 
-export type Glass = { press: () => void; stop: () => void }
+export type Glass = { stop: () => void }
 type Target = { tex: WebGLTexture; fb: WebGLFramebuffer; w: number; h: number }
 type Scene = { canvas: HTMLCanvasElement; host: HTMLElement; out: CanvasRenderingContext2D; seen: boolean; was: string; full?: Target; a?: Target; b?: Target }
 
-export function startGlass(still: boolean): Glass {
+export function startGlass(): Glass {
   const phone = matchMedia("(max-width: 759px)").matches
   const board = document.createElement("canvas")
   const gl = board.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" })
@@ -71,22 +71,15 @@ export function startGlass(still: boolean): Glass {
 
   const scenes: Scene[] = [...document.querySelectorAll<HTMLCanvasElement>("canvas[data-scene]")].map((canvas) => ({ canvas, host: canvas.parentElement!, out: canvas.getContext("2d", { alpha: false })!, seen: false, was: "" }))
 
-  // Flick itself, on the first screen: one clear drop that keeps near your pointer, a little behind it and never on top of it.
-  const lens = { x: 0, y: 0, set: false }
-  const mouse = { x: -1, y: -1 }
-  let pressed = 9
-  let whole = still ? 1 : 0
   /** Less detail if this computer can't keep up. */
   let detail = Math.min(devicePixelRatio, phone ? 2 : innerWidth > 1800 ? 1.5 : 2)
 
-  const draw = (s: Scene, dt: number) => {
+  const draw = (s: Scene) => {
     const r = s.host.getBoundingClientRect()
     if (!r.width) return
     const px = Math.min(detail, Math.sqrt(6e6 / (r.width * r.height)))
     const [w, h] = [Math.round(r.width * px), Math.round(r.height * px)]
     const at: number[] = [], how: number[] = []
-    const throwOut = pressed < 0.12 ? 0 : Math.exp(-(pressed - 0.12) * 2.2) * Math.sin(Math.min(1, (pressed - 0.12) / 0.22) * 1.57)
-    const down = pressed < 0.16 ? pressed / 0.16 : Math.exp(-(pressed - 0.16) * 3.6)
 
     s.host.querySelectorAll<HTMLElement>("[data-wall]").forEach((el) => {
       const b = el.getBoundingClientRect()
@@ -96,39 +89,14 @@ export function startGlass(still: boolean): Glass {
     })
 
     const box: number[] = [], opt: number[] = []
-    const groups = new Map<string, number>()
-    const panes = [...s.host.querySelectorAll<HTMLElement>("[data-glass]"), ...(s.host.id ? document.querySelectorAll<HTMLElement>(`[data-glass-in="${s.host.id}"]`) : [])]
-    const add = (b: { left: number; top: number; width: number; height: number }, round: number, group: number, frost: number, white: number) => {
-      if (b.width < 2 || b.height < 2 || box.length >= 56 || b.top > r.bottom || b.top + b.height < r.top) return
-      box.push((b.left + b.width / 2 - r.left) * px, (b.top + b.height / 2 - r.top) * px, (b.width / 2) * px, (b.height / 2) * px)
-      opt.push(Math.min(round, b.width / 2, b.height / 2) * px, group, frost, white)
-    }
-    const list = panes.map((el) => ({ el, name: el.dataset.glass || el.dataset.group || "" }))
-    list.sort((a, b) => a.name.localeCompare(b.name)) // the ones that run together have to be next to each other
-    for (const { el, name } of list) {
-      if (name && !groups.has(name)) groups.set(name, groups.size + 1)
+    for (const el of s.host.querySelectorAll<HTMLElement>("[data-glass]")) {
       const b = el.getBoundingClientRect()
+      if (b.width < 2 || b.height < 2 || box.length >= 56 || b.top > r.bottom || b.bottom < r.top) continue
       const scale = el.offsetWidth ? b.width / el.offsetWidth : 1
-      const round = getComputedStyle(el).borderTopLeftRadius // a share of the width while motion is stretching it
-      add(b, round.includes("%") ? (parseFloat(round) / 100) * b.width : parseFloat(round) * scale, name ? groups.get(name)! : 0, 1, Number(el.dataset.white ?? 0.5))
-    }
-    const home = s.host.matches("[data-drop-room]") ? s.host : null
-    const drop = home?.querySelector<HTMLElement>("[data-drop]")
-    const rest = home?.querySelector<HTMLElement>("[data-drop-rest]")
-    if (home && drop && rest) {
-      const b = home.getBoundingClientRect()
-      const q = rest.getBoundingClientRect()
-      const size = (phone ? 30 : 38) * (1 - 0.16 * down + 0.12 * throwOut) * whole
-      // Only beside the letter: over the headline or the buttons it would be in the way.
-      const desk = rest.closest("[data-desk]")!.getBoundingClientRect()
-      const over = !still && !phone && mouse.x > desk.left && mouse.x < desk.right && mouse.y > desk.top && mouse.y < desk.bottom
-      const to = over ? { x: Math.min(b.width - 60, mouse.x - b.left + 74), y: Math.min(b.height - 60, mouse.y - b.top + 58) } : { x: q.left + q.width / 2 - b.left, y: q.top + q.height / 2 - b.top }
-      if (!lens.set) Object.assign(lens, to, { set: true })
-      const k = Math.min(1, dt * 2.1)
-      lens.x += (to.x - lens.x) * k
-      lens.y += (to.y - lens.y) * k
-      drop.style.transform = `translate(${lens.x.toFixed(2)}px, ${lens.y.toFixed(2)}px) scale(${(whole * (1 - 0.14 * down)).toFixed(3)})`
-      add({ left: b.left + lens.x - size, top: b.top + lens.y - size, width: size * 2, height: size * 2 }, size, 0, 0, 0.1)
+      const css = getComputedStyle(el).borderTopLeftRadius // a share of the width while motion is stretching it
+      const round = css.includes("%") ? (parseFloat(css) / 100) * b.width : parseFloat(css) * scale
+      box.push((b.left + b.width / 2 - r.left) * px, (b.top + b.height / 2 - r.top) * px, (b.width / 2) * px, (b.height / 2) * px)
+      opt.push(Math.min(round, b.width / 2, b.height / 2) * px, Number(el.dataset.white ?? 0.5))
     }
 
     // Nothing has moved: leave the picture as it is.
@@ -177,7 +145,7 @@ export function startGlass(still: boolean): Glass {
     gl.uniform2f(glass.u("res"), w, h)
     gl.uniform1f(glass.u("px"), px)
     gl.uniform1i(glass.u("n"), box.length / 4)
-    if (box.length) { gl.uniform4fv(glass.u("box"), box); gl.uniform4fv(glass.u("how"), opt) }
+    if (box.length) { gl.uniform4fv(glass.u("box"), box); gl.uniform2fv(glass.u("how"), opt) }
     go()
     s.out.drawImage(board, 0, 0, w, h, 0, 0, w, h)
   }
@@ -187,13 +155,10 @@ export function startGlass(still: boolean): Glass {
   let slow = 0
   const frame = (t: number) => {
     const gap = t - last
-    const dt = Math.min(0.05, gap / 1000)
     last = t
-    pressed += dt
-    if (whole < 1) whole = Math.min(1, whole + (1 - whole) * dt * 1.7 + dt * 0.02)
     slow = Math.max(0, slow + (gap > 24 && gap < 200 ? 1 : -0.5))
     if (slow > 30 && detail > 1) { detail = Math.max(1, detail * 0.8); slow = 0 }
-    for (const s of scenes) if (s.seen) draw(s, dt)
+    for (const s of scenes) if (s.seen) draw(s)
   }
   const loop = (t: number) => { raf = requestAnimationFrame(loop); frame(t) }
   const wake = () => { cancelAnimationFrame(raf); last = performance.now(); if (!document.hidden) raf = requestAnimationFrame(loop) }
@@ -204,17 +169,13 @@ export function startGlass(still: boolean): Glass {
     if (!s.seen) { free(s); s.was = "" }
   }), { rootMargin: "120px 0px" })
   scenes.forEach((s) => io.observe(s.host))
-  const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { mouse.x = e.clientX; mouse.y = e.clientY } }
-  addEventListener("pointermove", onMove, { passive: true })
   document.addEventListener("visibilitychange", wake)
   document.documentElement.classList.add("liquid")
   wake()
   return {
-    press: () => { if (!still) pressed = 0 },
     stop: () => {
       cancelAnimationFrame(raf)
       io.disconnect()
-      removeEventListener("pointermove", onMove)
       document.removeEventListener("visibilitychange", wake)
       document.documentElement.classList.remove("liquid")
       scenes.forEach(free)

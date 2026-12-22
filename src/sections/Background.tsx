@@ -40,7 +40,7 @@ export function Background() {
       <div className="wrap">
         <h2 className="display mx-auto text-center text-[clamp(42px,5.4vw,78px)]">It works while you do.</h2>
         <p className="lede mx-auto mt-6 max-w-[33em] text-center">Flick can do a job in another window while you stay in yours. Write something below and see.</p>
-        <div ref={ref} data-own-pill data-wall="0.5 0.5 0.96" className="stage relative mx-auto mt-14 h-[640px] rounded-[36px]">
+        <div ref={ref} data-own-pill data-wall="0.5 0.62 0.8" className="stage relative mx-auto mt-14 h-[640px] rounded-[20px]">
           <Depth spread={p} className="absolute inset-x-3 bottom-7 top-[58px] sm:inset-x-[7%]">
           <Layer z={0} glass white={0.6} className="window glass absolute left-0 right-0 top-0 h-[430px] sm:right-[12%]">
             <div className="flex h-12 items-center gap-3 border-b border-ink/[0.07] px-4"><Lights /><b className="text-[14px]">December receipts</b><AnimatedNumber value={sofar} decimals={2} prefix="$" stiffness={70} damping={20} className="text-[14px] font-medium text-soft max-sm:ml-auto" /></div>

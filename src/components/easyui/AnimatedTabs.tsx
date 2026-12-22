@@ -70,7 +70,7 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
         className={cn(
           'flex flex-col gap-1.5 select-none',
           isGlass
-            ? 'glass p-2 rounded-[28px]'
+            ? 'glass p-2 rounded-[18px]'
             : 'p-1 rounded-lg bg-surface-raised border border-border dark:bg-surface dark:border-border',
           tabsContainerClassName
         )}
@@ -104,7 +104,7 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
               className={cn(
                 'relative text-left text-[clamp(17px,1.45vw,20px)] tracking-[-0.015em] font-medium transition-colors duration-500 flex items-center gap-2 cursor-pointer',
                 isGlass
-                  ? 'min-h-[52px] px-5 py-2.5 rounded-[22px]'
+                  ? 'min-h-[52px] px-5 py-2.5 rounded-[12px]'
                   : 'px-3.5 py-1.5 rounded-md',
                 isActive
                   ? 'text-white'
@@ -115,9 +115,9 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
                 <motion.div
                   layoutId={indicatorLayoutId}
                   className={cn(
-                    'absolute inset-0 shadow-xs',
+                    'absolute inset-0',
                     isGlass
-                      ? 'bg-blue rounded-[20px]'
+                      ? 'bg-blue rounded-[11px]'
                       : 'rounded-md bg-surface border border-border-hover dark:bg-surface-raised dark:border-border'
                   )}
                   transition={motionTransitions.springMorph}
@@ -138,7 +138,7 @@ export const AnimatedTabs: React.FC<AnimatedTabsProps> = ({
       </div>
 
       {renderContent && (
-        <div id={`${uniqueId}-panel-${activeTab}`} role="tabpanel" aria-labelledby={`${uniqueId}-tab-${activeTab}`} tabIndex={0} className="relative grid place-items-stretch rounded-[34px]">
+        <div id={`${uniqueId}-panel-${activeTab}`} role="tabpanel" aria-labelledby={`${uniqueId}-tab-${activeTab}`} tabIndex={0} className="relative grid place-items-stretch rounded-[20px]">
           <AnimatePresence mode="wait">
             {currentTabObj?.content && (
               <motion.div

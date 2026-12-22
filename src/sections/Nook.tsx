@@ -24,8 +24,8 @@ export function Nook() {
           <h2 className="display text-[clamp(42px,5.4vw,78px)]">Keep it in the notch.</h2>
           <p className="lede max-w-[30em]">With <a className="text-ink underline decoration-ink/30 underline-offset-4 transition-colors duration-500 hover:decoration-ink" href="https://nook.inkwork.studio">Nook</a>, Flick lives at the top of your screen and opens when you need it. Nook is a separate app, and it’s free too.</p>
         </div>
-        <div className="mt-14 rounded-[38px] border-[11px] border-[#0b0e14] shadow-[0_0_0_1.5px_#aeb4be,0_0_0_3px_#d9dde3,0_44px_80px_-34px_rgb(16_20_28/0.5)]">
-          <div ref={ref} data-own-pill data-wall="0.5 0.52 0.95" className="stage relative isolate h-[440px] overflow-hidden rounded-[27px] md:h-[560px]">
+        <div className="mt-14 rounded-[26px] border-[9px] border-[#0b0e14] outline outline-1 outline-[#c3c8d0]">
+          <div ref={ref} data-own-pill data-wall="0.5 0.6 0.8" className="stage relative isolate h-[440px] overflow-hidden rounded-[17px] md:h-[560px]">
             <div aria-hidden className="absolute inset-x-0 top-0 flex h-9 items-center gap-5 px-5 text-[13px] font-medium max-md:hidden">
               <b>Finder</b>{["File", "Edit", "View", "Go", "Window", "Help"].map((m) => <span key={m}>{m}</span>)}
               <span className="ml-auto flex items-center gap-4"><BatteryFull size={19} strokeWidth={1.7} /><Wifi size={16} strokeWidth={2.2} /><Search size={14} strokeWidth={2.4} /><span className="tabular-nums">Tue 22 Dec 9:41 am</span></span>
@@ -42,7 +42,7 @@ export function Nook() {
               <motion.div style={pill} className="pill relative max-w-[88%]"><Grip /><Head mark={<Bars on />} title="Listening"><CallKeys time="0:12" /></Head></motion.div>
             </div>
             <div className="absolute inset-x-0 bottom-3.5 flex justify-center">
-              <div aria-hidden data-glass="" data-white="0.3" className="glass flex gap-1.5 rounded-[24px] p-2 sm:gap-2">
+              <div aria-hidden data-glass="" data-white="0.3" className="glass flex gap-1.5 rounded-[20px] p-2 sm:gap-2">
                 {dock.map((n, i) => <img key={n} src={`/icons/${n}.png`} alt="" loading="lazy" className={`size-11 md:size-[54px] ${i > 5 ? "max-md:hidden" : ""}`} />)}
               </div>
             </div>

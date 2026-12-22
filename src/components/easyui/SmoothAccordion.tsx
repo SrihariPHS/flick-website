@@ -43,10 +43,10 @@ export const SmoothAccordion: React.FC<SmoothAccordionProps> = ({
       {items.map((item) => {
         const isOpen = openIds.includes(item.id);
         return (
-          <div key={item.id} className={cn('rounded-[22px] transition-[background,box-shadow] duration-700', isOpen && 'well')}>
+          <div key={item.id} className={cn('rounded-[13px] transition-[background,box-shadow] duration-700', isOpen && 'well')}>
             <button
               onClick={() => toggle(item.id)}
-              className="flex w-full items-center justify-between min-h-[60px] rounded-[22px] px-5 py-3 text-left text-text-primary hover:bg-ink/[0.03] transition-colors duration-500 focus-ring cursor-pointer"
+              className="flex w-full items-center justify-between min-h-[60px] rounded-[13px] px-5 py-3 text-left text-text-primary hover:bg-ink/[0.03] transition-colors duration-500 focus-ring cursor-pointer"
               aria-expanded={isOpen}
             >
               <div>

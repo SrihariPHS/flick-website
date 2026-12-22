@@ -82,14 +82,14 @@ export function Together() {
               {steps.map((s, i) => (
                 <div key={s.title} className={`relative p-5 ${i === now ? "" : "max-[999px]:hidden"}`}>
                   {/* One piece of glass, which goes to whichever line is being said. */}
-                  {i === now && <motion.i layoutId="said" data-glass="" data-white="0.72" aria-hidden className="glass absolute inset-0 -z-[1]" style={{ borderRadius: 22 }} transition={{ type: "spring", stiffness: 60, damping: 17, mass: 1 }} />}
+                  {i === now && <motion.i layoutId="said" data-glass="" data-white="1" aria-hidden className="glass absolute inset-0 -z-[1]" style={{ borderRadius: 14 }} transition={{ type: "spring", stiffness: 60, damping: 17, mass: 1 }} />}
                   <h3 className="text-[15px] font-semibold text-soft">{s.title}</h3>
                   <p className={`mt-1 text-[clamp(19px,1.6vw,23px)] font-medium leading-snug tracking-[-0.02em] transition-colors duration-1000 ${i === now ? "" : "text-soft"}`}>“{i === now ? <Said text={s.said} from={s.from} to={s.to} t={t} /> : s.said}”</p>
                 </div>
               ))}
             </div>
           </div>
-          <div data-own-pill data-wall="0.6 0.55 0.8" className="stage relative mx-auto w-full rounded-[36px] p-[5.5%]" style={{ maxWidth: "calc((100svh - 190px) * 1.12)" }}>
+          <div data-own-pill data-wall="0.56 0.6 0.72" className="stage relative mx-auto w-full rounded-[20px] p-[5.5%]" style={{ maxWidth: "calc((100svh - 190px) * 1.12)" }}>
             <i aria-hidden className="edges absolute inset-0 rounded-[inherit]" style={{ opacity: working ? 1 : 0 }} />
             <Depth spread={arrive}>
               <Stage w={752} h={660}>
@@ -101,7 +101,7 @@ export function Together() {
                     <div key={n} className="absolute overflow-hidden rounded-[8px] well px-2 py-1 text-[12px] font-semibold leading-tight text-soft" style={{ left: gutter + d * col + 3, top: bar + y * row, width: col - 6, height: h * row, borderLeft: `3px solid ${["#2fa84f", "", "#a259d9", "", "", "#ee8a1d"][d]}` }}>{n}<span className="block font-medium opacity-80">{["6:10", "", "8:25", "", "", "6:20"][d]}</span></div>
                   ))}
                   {t > 4.8 && (
-                    <div className="tint absolute rounded-[10px] px-2 py-1 text-[12px] font-semibold leading-tight" style={{ left: evX + 3, top: evY, width: col - 6, height: row * 1.5, opacity: ease(t, 4.8, 5.1), transform: `scale(${(0.92 + 0.08 * ease(t, 4.8, 5.2)) * (1 + 0.05 * ease(t, 8.3, 8.7) * (1 - ease(t, 9.6, 9.9)))})`, boxShadow: holding ? "0 16px 24px -8px rgb(16 20 28 / .35)" : "none", transition: "box-shadow .5s" }}>{title}{title.length === 16 && <span className="block font-medium opacity-85">7:00 – 8:30</span>}</div>
+                    <div className="tint absolute rounded-[10px] px-2 py-1 text-[12px] font-semibold leading-tight" style={{ left: evX + 3, top: evY, width: col - 6, height: row * 1.5, opacity: ease(t, 4.8, 5.1), transform: `scale(${(0.92 + 0.08 * ease(t, 4.8, 5.2)) * (1 + 0.05 * ease(t, 8.3, 8.7) * (1 - ease(t, 9.6, 9.9)))})`, outline: holding ? "3px solid rgb(255 255 255 / .85)" : "0 solid transparent", transition: "outline .5s" }}>{title}{title.length === 16 && <span className="block font-medium opacity-85">7:00 – 8:30</span>}</div>
                   )}
                 </Layer>
                 <Layer z={95} className="window over absolute flex flex-col" style={{ left: mx, top: my, width: mw, height: mh }}>

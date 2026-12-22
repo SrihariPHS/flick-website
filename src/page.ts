@@ -2,7 +2,7 @@ import type { ScrollTarget, ScrollToOptions } from "@/components/motion/smooth-s
 import type { Glass } from "./glass"
 import { onWindows } from "./platform"
 
-/** What Flick can reach on this page: its scrolling and its drop of glass. */
+/** What Flick can reach on this page: its scrolling. */
 export const page: { scrollTo?: (to: ScrollTarget, how?: ScrollToOptions) => void; glass?: Glass; ask?: (text: string) => void } = {}
 
 export function goTo(id: string) {

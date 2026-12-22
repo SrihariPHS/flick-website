@@ -136,7 +136,7 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
         className={cn(
           'relative mx-auto transition-all duration-300',
           isFloating
-            ? 'max-w-[860px] rounded-[30px] pl-4 pr-2 py-2'
+            ? 'max-w-[860px] rounded-[18px] pl-4 pr-2 py-2'
             : 'w-full border-b border-border px-4 sm:px-8 py-3.5',
           glass
             ? 'over'
@@ -174,7 +174,7 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
                   onClick={(e) => handleLinkClick(e, item)}
                   onMouseEnter={() => setHoveredIndex(idx)}
                   className={cn(
-                    'relative px-4 min-h-11 text-[15px] font-medium rounded-full transition-colors duration-150 flex items-center gap-1.5 focus-ring select-none cursor-pointer',
+                    'relative px-4 min-h-11 text-[15px] font-medium rounded-[11px] transition-colors duration-150 flex items-center gap-1.5 focus-ring select-none cursor-pointer',
                     isCurrent
                       ? 'text-text-primary'
                       : 'text-text-subtle hover:text-text-primary'
@@ -185,7 +185,7 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
                   {hoveredIndex === idx && (
                     <motion.div
                       layoutId="navbar-hover-pill"
-                      className="absolute inset-0 rounded-full bg-white/55 -z-10"
+                      className="absolute inset-0 rounded-[11px] bg-white/55 -z-10"
                       transition={motionTransitions.springMorph}
                     />
                   )}
@@ -194,7 +194,7 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
                   {isCurrent && hoveredIndex === null && (
                     <motion.div
                       layoutId="navbar-active-pill"
-                      className="well absolute inset-0 rounded-full -z-10"
+                      className="well absolute inset-0 rounded-[11px] -z-10"
                       transition={motionTransitions.springGentle}
                     />
                   )}
@@ -235,7 +235,7 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              className="knob grid size-11 place-items-center rounded-full text-text-primary focus-ring cursor-pointer"
+              className="knob grid size-11 place-items-center rounded-[11px] text-text-primary focus-ring cursor-pointer"
             >
               <motion.div
                 key={mobileMenuOpen ? 'close' : 'menu'}
@@ -277,7 +277,7 @@ export const GlassNavbar: React.FC<GlassNavbarProps> = ({
                       rel={item.external ? 'noopener noreferrer' : undefined}
                       onClick={(e) => handleLinkClick(e, item)}
                       className={cn(
-                        'flex items-center justify-between px-4 min-h-12 rounded-full text-[16px] font-medium transition-colors focus-ring cursor-pointer',
+                        'flex items-center justify-between px-4 min-h-12 rounded-[11px] text-[16px] font-medium transition-colors focus-ring cursor-pointer',
                         isCurrent
                           ? 'well text-text-primary'
                           : 'text-text-subtle hover:text-text-primary hover:bg-surface-raised'

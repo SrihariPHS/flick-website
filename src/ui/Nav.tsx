@@ -17,6 +17,6 @@ export function Nav() {
     <GlassNavbar sticky={false} className="fixed inset-x-0 top-0" activeId={here} brandHref="#top"
       brand={<span className="flex items-center gap-1 text-[19px] font-semibold tracking-[-0.03em]"><img src="/flick.png" alt="" width={36} height={36} />Flick</span>}
       items={links.map(([id, label]) => ({ id, label, href: `#${id}`, onClick: (e) => { e.preventDefault(); goTo(id) } }))}
-      cta={<PressButton onClick={() => goTo("install")} className="tint h-11 rounded-full px-5 text-[15px] font-semibold !text-white hover:opacity-100">Get Flick</PressButton>} />
+      cta={<PressButton data-press onClick={() => goTo("install")} className="tint h-11 rounded-[11px] px-5 text-[15px] font-semibold !text-white hover:opacity-100">Get Flick</PressButton>} />
   )
 }

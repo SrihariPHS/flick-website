@@ -1,6 +1,6 @@
 import { SmoothAccordion } from "@/components/easyui/SmoothAccordion"
 import { CopyButton } from "@/components/motion/copy-button"
-import { mine, others, page } from "@/page"
+import { mine, others } from "@/page"
 import { Scene } from "@/ui/Scene"
 import { enter } from "@/platform"
 
@@ -8,11 +8,11 @@ const repo = "https://github.com/SrihariPHS/Flick"
 
 function Line({ way, first }: { way: typeof mine; first?: boolean }) {
   return (
-    <div data-glass="" data-white="0.66" className="glass rounded-[28px] p-3">
+    <div data-glass="" data-white="0.66" className="glass rounded-[18px] p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-3 pb-3 pt-1.5"><h3 className="text-[21px] font-semibold tracking-[-0.02em]">{way.name}</h3><p className="text-[15px] text-soft">{way.needs}</p></div>
-      <div className="well flex items-center gap-2 rounded-full py-1.5 pl-5 pr-1.5">
+      <div className="well flex items-center gap-2 rounded-[12px] py-1.5 pl-5 pr-1.5">
         <code tabIndex={0} aria-label={`The line for ${way.name}`} className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[14px] [scrollbar-width:none]">{way.line}</code>
-        <span data-copy={first ? "" : undefined}><CopyButton value={way.line} showLabel onCopy={() => page.glass?.press()} aria-label={`Copy the line for ${way.name}`} className="tint h-11 shrink-0 border-0 px-4 text-[15px] font-semibold !text-white" /></span>
+        <span data-copy={first ? "" : undefined}><CopyButton value={way.line} showLabel aria-label={`Copy the line for ${way.name}`} className="tint h-11 shrink-0 !rounded-[9px] border-0 px-4 text-[15px] font-semibold !text-white" /></span>
       </div>
       <p className="px-3 pb-1.5 pt-3 text-[15px] text-soft">Open {way.app}, paste the line and press {enter}.</p>
     </div>
@@ -33,7 +33,7 @@ export function Install() {
   return (
     <section id="install" className="relative isolate px-2 md:px-2.5">
       <Scene />
-      <div data-wall="0.47 0.56 0.9" className="stage rounded-[34px] pb-[11vh] pt-[128px]">
+      <div data-wall="0.5 0.5 0.92" className="stage rounded-[20px] pb-[11vh] pt-[128px]">
         <div data-own-pill className="wrap max-w-[760px]">
           <img src="/flick.png" alt="" width={112} height={112} className="mx-auto" />
           <h2 className="display mt-5 text-center text-[clamp(52px,7.4vw,108px)]">Get Flick.</h2>
@@ -52,7 +52,7 @@ export function Questions() {
         <div className="relative">
           <h2 className="display text-[clamp(42px,5vw,72px)]">Questions</h2>
         </div>
-        <SmoothAccordion className="rounded-[30px] bg-white shadow-[0_0_0_1px_rgb(16_20_28/0.05),0_30px_60px_-34px_rgb(16_20_28/0.28)]" defaultOpen={["0"]} items={questions.map(([title, content], i) => ({ id: String(i), title, content }))} />
+        <SmoothAccordion className="rounded-[20px] card" defaultOpen={["0"]} items={questions.map(([title, content], i) => ({ id: String(i), title, content }))} />
       </div>
     </section>
   )

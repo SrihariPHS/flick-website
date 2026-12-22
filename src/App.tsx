@@ -9,7 +9,6 @@ import { Say } from "@/sections/Say"
 import { Nook } from "@/sections/Nook"
 import { Footer, Install, Questions } from "@/sections/Install"
 import { page } from "@/page"
-import { still } from "@/platform"
 
 /** Lets the pill scroll the page the way a wheel does. */
 function Reach() {
@@ -26,7 +25,7 @@ export function App() {
     import("@/glass").then(({ startGlass }) => {
       if (gone) return
       try {
-        page.glass = startGlass(still)
+        page.glass = startGlass()
       } catch { /* No WebGL: the panels are plain frosted glass. */ }
     })
     return () => { gone = true; page.glass?.stop(); page.glass = undefined }

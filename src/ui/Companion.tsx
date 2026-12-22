@@ -19,7 +19,7 @@ const places: [RegExp, string, string][] = [
   [/\b(top|start)\b/, "top", "Back at the top."],
 ]
 
-const ideas = ["Draw a castle", "Press the drop", "Show me the questions", "Draw a heart"]
+const ideas = ["Draw a sailboat", "Press Get Flick", "Copy the line", "Show me the questions", "Draw a castle"]
 
 type Recogniser = { lang: string; interimResults: boolean; start(): void; stop(): void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void; onend: () => void; onerror: (e: { error: string }) => void }
 const Speech = (window as unknown as Record<string, new () => Recogniser>)
@@ -41,7 +41,13 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
   const job = useRef(0)
   const [folded, setFolded] = useState(false)
   const [shut, setShut] = useState(false)
-  const idea = useRef(0)
+  const [idea, setIdea] = useState(0)
+  // The empty pill suggests things. Return asks for the one it is showing.
+  useEffect(() => {
+    if (still) return
+    const next = setInterval(() => setIdea((i) => (i + 1) % ideas.length), 4200)
+    return () => clearInterval(next)
+  }, [])
 
   // It rests under the headline, and settles at the foot of the screen as you scroll.
   const { scrollY: top } = useScroll()
@@ -82,7 +88,7 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
       const b = animate(y, ty, { duration: s, ease: [0.3, 0, 0.2, 1] })
       await Promise.all([a, b])
     }
-    const click = async () => { page.glass?.press(); setHit((n) => n + 1); await wait(230) }
+    const click = async () => { setHit((n) => n + 1); await wait(230) }
     const come = () => {
       const r = box.current!.getBoundingClientRect()
       x.set(r.left + 26)
@@ -110,11 +116,10 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
 
     if (wantsDrawing && what === "") return end("On this page I know a sailboat, castle, house, star, heart and smile.")
     if (what) {
-      const size = Math.min(380, innerWidth * 0.66, innerHeight * 0.44)
-      // Over the letter on the first screen, where there is room; otherwise in the middle.
-      const desk = document.querySelector("[data-desk]")!.getBoundingClientRect()
-      const beside = !phone && desk.left > innerWidth * 0.4 && desk.top > 0
-      const at = { x: (beside ? desk.left + desk.width / 2 : innerWidth / 2) - size / 2, y: Math.max(118, innerHeight * 0.46 - size / 2) }
+      const size = Math.min(380, innerWidth * 0.66, innerHeight * 0.34)
+      // Under the pill on the first screen, clear of the headline; in the middle everywhere else.
+      const first = !phone && scrollY < innerHeight * 0.3
+      const at = { x: (innerWidth - size) / 2, y: first ? innerHeight - size - 28 : Math.max(118, innerHeight * 0.46 - size / 2) }
       const strokes = follow(drawings[what])
       const done: string[] = []
       setInk({ ...at, size, strokes: [] })
@@ -138,14 +143,15 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
       }
       return end(`Drew a ${what}.`)
     }
-    if (/click|press|glass|drop|icon/.test(q)) {
-      const near = document.querySelector("[data-drop]")?.getBoundingClientRect()
-      if (!near || near.bottom < 0) return end("Go to the top and I’ll press it there.")
+    if (/click|press|button/.test(q)) {
+      const b = [...document.querySelectorAll<HTMLElement>("[data-press]")].map((el) => el.getBoundingClientRect()).find((r) => r.width)
       come()
-      await move(near.left, near.top, 1.1)
+      if (b) await move(b.left + b.width / 2, b.top + b.height / 2, 1.1)
       if (!live()) return
       await click()
-      return end("Pressed it.")
+      goTo("install")
+      await wait(1900)
+      return end("Pressed Get Flick.")
     }
     if (/copy|line|command/.test(q)) {
       const ok = await new Promise<boolean>((answer) => setState({ is: "ask", text: `Copy the line for ${mine.name}?`, answer }))
@@ -225,8 +231,6 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
   }, [])
   const tucked = away && state.is === "rest" && !draft && !hearing
 
-  // An open pill covers the suggestions under it, so they step back until it closes.
-  useEffect(() => { document.documentElement.toggleAttribute("data-pill-open", state.is === "working" || state.is === "ask" || (state.is === "done" && state.reply.length > 32)) }, [state])
 
   const said = state.is === "done" ? state : undefined
   const brief = said && said.reply.length <= 32 ? said : undefined
@@ -236,7 +240,7 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
     <>
       <motion.div ref={box} style={phone ? undefined : { x: boxX, y: boxY }} className="fixed left-3 right-3 z-40 max-md:bottom-[max(12px,env(safe-area-inset-bottom))] md:left-0 md:right-auto md:top-0 md:w-[408px]">
         <div inert={tucked} className={`transition-[transform,opacity] duration-500 ease-out ${tucked ? "opacity-0 max-md:translate-y-24 md:translate-y-24" : ""}`}>
-        <div data-glass-in="top" data-group="drops" data-white="0.6" className="pill rise relative mx-auto max-w-full overflow-hidden transition-[width] duration-700 ease-out" style={{ animationDelay: "0.95s", ...(shut && !busy ? { width: 48 } : {}) }}>
+        <div className="pill rise relative mx-auto max-w-full overflow-hidden transition-[width] duration-700 ease-out" style={{ animationDelay: "0.95s", ...(shut && !busy ? { width: 48 } : {}) }}>
           <Morph>
           <Grip />
           {busy && (
@@ -253,17 +257,18 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
             </>
           )}
           {!busy && (
-            <form className="flex h-12 items-center gap-1 px-2" onSubmit={(e) => { e.preventDefault(); if (draft.trim()) run(draft.trim()) }}>
+            <form className="flex h-12 items-center gap-1 px-2" onSubmit={(e) => { e.preventDefault(); const ask = draft.trim() || (state.is === "rest" ? ideas[idea] : ""); if (ask) run(ask) }}>
               {hearing ? <span className="grid size-8 place-items-center"><Bars on /></span> : shut ? (
                 <button type="button" className="key" onClick={() => { setShut(false); setTimeout(() => input.current?.focus(), 60) }} aria-label="Open Flick"><img src="/flick.png" alt="" className="size-7 max-w-none" /></button>
               ) : (
-                <button type="button" className="key" onClick={() => { setDraft(ideas[idea.current++ % ideas.length]); input.current?.focus() }} aria-label="Suggest something to ask">{brief ? <Done /> : <Plus size={18} strokeWidth={2.4} />}</button>
+                <button type="button" className="key" onClick={() => { setDraft(ideas[idea]); input.current?.focus() }} aria-label="Suggest something to ask">{brief ? <Done /> : <Plus size={18} strokeWidth={2.4} />}</button>
               )}
               {!shut && <>
               <span className="relative h-full min-w-0 flex-1">
                 <input ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} onFocus={() => brief && setState({ is: "rest" })} aria-label="Ask Flick to do something on this page" enterKeyHint="send"
-                  placeholder={hearing ? "Listening…" : brief ? "" : long ? "Ask a follow-up…" : "Ask Flick…"}
+                  placeholder={hearing ? "Listening…" : brief ? "" : long ? "Ask a follow-up…" : ""}
                   className="size-full bg-transparent px-1 text-[16px] placeholder:text-ink/60 md:text-[15px]" />
+                {state.is === "rest" && !draft && !hearing && <span key={idea} aria-hidden className="rise pointer-events-none absolute inset-0 flex items-center truncate px-1 text-[15px] text-ink/65" style={{ animationDuration: "0.9s" }}>Try “{ideas[idea]}”</span>}
                 {brief && !draft && <span className="rise pointer-events-none absolute inset-0 flex items-center truncate px-1 text-[15px] font-medium" style={{ animationDuration: "0.5s" }}>{brief.reply}</span>}
               </span>
               {draft.trim() && !hearing ? (
@@ -283,7 +288,7 @@ export function Companion({ slot }: { slot: RefObject<HTMLDivElement | null> }) 
 
       <AnimatePresence>
         {ink && (
-          <motion.div key="paper" aria-hidden className="over pointer-events-none fixed z-30 rounded-[26px]" style={{ left: ink.x - 28, top: ink.y - 28, width: ink.size + 56, height: ink.size + 56, padding: 28 }}
+          <motion.div key="paper" aria-hidden className="over pointer-events-none fixed z-30 rounded-[18px]" style={{ left: ink.x - 28, top: ink.y - 28, width: ink.size + 56, height: ink.size + 56, padding: 28 }}
             initial={still ? { opacity: 0 } : { opacity: 0, y: 40, scale: 0.95, rotate: -2.5 }} animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }} exit={still ? { opacity: 0 } : { opacity: 0, y: -24, scale: 0.97 }} transition={{ type: "spring", stiffness: 70, damping: 20 }}>
             <svg className="size-full overflow-visible" viewBox="0 0 100 100" fill="none" stroke="#0b6bf2" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
               {ink.strokes.map((d, i) => <path key={i} d={d} />)}
