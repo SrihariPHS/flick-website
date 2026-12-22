@@ -1,0 +1,6 @@
+#!/bin/bash
+# Installs or updates Flick on a Mac. It runs Flick's own installer from its page on GitHub:
+# https://github.com/SrihariPHS/Flick/blob/main/install.sh
+set -euo pipefail
+script="$(curl -fsSL https://raw.githubusercontent.com/SrihariPHS/Flick/main/install.sh)"
+bash -c "$script" flick "$@"
