@@ -1,0 +1,1 @@
+import{i as e,t}from"./index-4ozp6GYL.js";var n={layout:{ProjectionNode:e,Lifecycle:t}};export{n as layout};
