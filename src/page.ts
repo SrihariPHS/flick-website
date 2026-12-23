@@ -2,10 +2,17 @@ import { animate } from "motion/react"
 import { onWindows, still } from "./platform"
 
 /** Links glide down the page. A wheel, a finger or a key takes over at once. */
-export function glideTo(top: number) {
+export function glideTo(top: number, sectionLink = false) {
   const to = Math.min(top, document.documentElement.scrollHeight - innerHeight)
   if (still) return scrollTo(0, to)
-  const moving = animate(scrollY, to, { duration: 1.3, ease: [0.65, 0, 0.2, 1], onUpdate: (y) => scrollTo({ top: y, behavior: "instant" }), onComplete: () => over() })
+  const screens = Math.abs(to - scrollY) / innerHeight
+  const duration = sectionLink ? Math.min(0.68, 0.36 + screens * 0.05) : 1.3
+  const moving = animate(scrollY, to, {
+    duration,
+    ease: sectionLink ? [0.28, 0.36, 0.24, 1] : [0.65, 0, 0.2, 1],
+    onUpdate: (y) => scrollTo({ top: y, behavior: "instant" }),
+    onComplete: () => over(),
+  })
   const halt = () => { moving.stop(); over() }
   const kinds = ["wheel", "touchstart", "keydown", "pointerdown"] as const
   const over = () => kinds.forEach((k) => removeEventListener(k, halt))
@@ -14,13 +21,22 @@ export function glideTo(top: number) {
 
 /** Goes up to the practice computer and asks Flick for this there. */
 export function askFlick(text: string) {
-  goTo("top")
+  glideTo(0)
   dispatchEvent(new CustomEvent("flick-ask", { detail: text }))
 }
 
 export function goTo(id: string) {
-  const el = document.getElementById(id)
-  if (el) glideTo(el.getBoundingClientRect().top + scrollY)
+  const target = document.getElementById(id)
+  if (target) glideTo(scrollY + target.getBoundingClientRect().top, true)
+  else pendingSection = id
+}
+
+// The hero accepts clicks before the rest of the page has mounted.
+let pendingSection: string | undefined
+export function sectionsReady() {
+  const id = pendingSection
+  pendingSection = undefined
+  if (id) goTo(id)
 }
 
 export const ways = {
