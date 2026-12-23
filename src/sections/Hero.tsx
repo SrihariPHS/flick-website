@@ -54,8 +54,10 @@ export function Hero() {
         </nav>
       </header>
       <div className="wrap shrink-0 pt-[clamp(12px,4.4svh,52px)] text-center">
-        <h1 className="display text-[clamp(40px,min(5.1vw,8.6svh),74px)]">A companion that <span className="accent">works with you.</span></h1>
-        <p className="lede mx-auto mt-[clamp(8px,1.8svh,18px)] max-w-[34em] !text-ink/75 [text-wrap:balance]!">Say or type what you need, and Flick does it on your {onWindows ? "PC" : "Mac"} while you carry on.</p>
+        <h1 className="display text-[clamp(40px,min(5.1vw,8.6svh),74px)]">{["Tell", "Flick", "what", "to", "do."].map((word, i) => (
+          <span key={word} className={i >= 2 ? "accent" : undefined}><span className="intro-word inline-block" style={{ animationDelay: i * 45 + "ms" }}>{word}</span>{i < 4 && " "}</span>
+        ))}</h1>
+        <p className="lede mx-auto mt-[clamp(8px,1.8svh,18px)] max-w-[34em] !text-ink/75 [text-wrap:balance]!">Speak or type to plan your day and send messages on your {onWindows ? "PC" : "Mac"}.</p>
       </div>
       <div ref={ref} className="wrap mt-[clamp(16px,3.4svh,38px)] !w-[min(1240px,100%-24px)] md:!w-[min(1240px,100%-72px)]">
         <div className="h-[clamp(430px,calc(100svh-334px),680px)] max-md:h-[clamp(430px,calc(100svh-320px),560px)]"><Desk onUse={use} idea={{ text: lines[next], t: t / REST, playing: free && !mine, go: () => { use(); go(next) } }} /></div>

@@ -16,7 +16,7 @@ import { Reveal } from "@/ui/Reveal"
 function Click() {
   const ref = useRef<HTMLDivElement>(null)
   const seen = useInView(ref)
-  return <div ref={ref} className="relative mx-auto grid size-[clamp(72px,12svh,104px)] place-items-center">{!still && seen && [0, 1, 2].map((i) => <i key={i} className="ring absolute inset-0 rounded-full border-2 border-[#8edcff]" style={{ animationDelay: `${i * 1.2}s` }} />)}<img src="flick.svg" alt="" width={104} height={104} className={`relative size-full ${seen ? "tap" : ""}`} /></div>
+  return <div ref={ref} className="relative mx-auto grid size-[clamp(72px,12svh,104px)] place-items-center">{!still && seen && [0, 1, 2].map((i) => <i key={i} className="ring absolute inset-0 rounded-full border border-[#8edcff]" style={{ animationDelay: `${i * 1.2}s` }} />)}<img src="flick.svg" alt="" width={104} height={104} className={`relative size-full ${seen ? "tap" : ""}`} /></div>
 }
 
 const repo = "https://github.com/SrihariPHS/Flick"
@@ -25,20 +25,20 @@ const repo = "https://github.com/SrihariPHS/Flick"
 export function Install() {
   const [name, setName] = useState(mine.name)
   const way = name === mine.name ? mine : others
-  const steps = [`Open ${way.app}`, "Paste the line", `Press ${way.name === "Windows" ? "Enter" : "Return"}`]
+  const steps = [`Open ${way.app}`, "Paste the command", `Press ${way.name === "Windows" ? "Enter" : "Return"}`]
   return (
     <section id="install" className="fit relative isolate">
       <div className="stage deep absolute inset-2 -z-20 md:inset-2.5"><Hills /></div>
-      <div className="wrap max-w-[720px]">
+      <div className="wrap max-w-[752px]">
         <Reveal className="text-center"><Click />
-          <TextReveal as="h2" whileInView text="Get Flick." className="display mt-2 text-white text-[clamp(44px,min(6.4vw,10svh),88px)]" />
-          <p className="lede mx-auto mt-3 max-w-[30em] !text-white/90">It’s free. Copy one line and you’re nearly there.</p></Reveal>
+          <TextReveal as="h2" whileInView text="Get Flick." className="display mt-5 text-white text-[clamp(44px,min(5.6vw,9svh),76px)]" />
+          <p className="lede mx-auto mt-3 max-w-[30em] !text-white/90">Free for Mac and Windows.</p></Reveal>
         <Reveal delay={0.08} y={30} className="mt-[clamp(18px,4svh,40px)]">
-          <div className="slab rounded-[28px] p-4 md:p-5">
+          <div className="install-panel rounded-[28px] p-4 md:p-6">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><Segments label="Your computer" value={name} of={["Mac", "Windows"]} onChange={setName} /><p className="px-2 text-[15px] text-ink/75"><Swap>{way.needs}</Swap></p></div>
-            <div className="well mt-4 flex items-center gap-2 rounded-full py-1.5 pl-5 pr-1.5">
-              <code tabIndex={0} aria-label={`The line for ${way.name}`} className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[14px] [scrollbar-width:none]"><Swap>{way.line}</Swap></code>
-              <CopyButton key={way.name} value={way.line} showLabel aria-label={`Copy the line for ${way.name}`} className="tint h-11 shrink-0 !rounded-full border-0 px-4 text-[15px] font-semibold !text-ink" />
+            <div className="mt-5 flex items-center gap-3 rounded-[18px] bg-ink p-2 pl-4 text-white max-sm:flex-col max-sm:items-stretch max-sm:p-3">
+              <code tabIndex={0} aria-label={`Install command for ${way.name}`} className="min-w-0 flex-1 font-mono text-[14px] leading-relaxed [overflow-wrap:anywhere] max-sm:p-1 max-sm:text-[clamp(12px,3.1vw,14px)]"><Swap>{way.line}</Swap></code>
+              <CopyButton key={way.name} value={way.line} showLabel aria-label={`Copy the command for ${way.name}`} className="tint h-11 shrink-0 !rounded-xl border-0 px-4 text-[15px] font-semibold !text-ink" />
             </div>
             <Order steps={steps} />
           </div>
@@ -55,25 +55,25 @@ function Order({ steps }: { steps: string[] }) {
   const [on, setOn] = useState(0)
   useEffect(() => { if (still || !seen) return; const t = setInterval(() => setOn((n) => (n + 1) % 3), 1800); return () => clearInterval(t) }, [seen])
   return (
-    <ol ref={ref} className="mt-4 grid gap-x-3 gap-y-2.5 px-2 pb-1 text-[15px] font-medium sm:grid-cols-3">
-      {steps.map((t, i) => <li key={i} className="flex items-center gap-2.5"><span className="relative grid size-6 shrink-0 place-items-center rounded-full bg-blue/30 text-[13px] font-semibold tabular-nums">{i === on && !still && <motion.i layoutId="order" transition={{ type: "spring", visualDuration: 0.7, bounce: 0.12 }} className="absolute inset-0 rounded-full bg-blue" />}<span className="relative">{i + 1}</span></span><Swap>{t}</Swap></li>)}
+    <ol ref={ref} className="mt-5 flex flex-wrap justify-between gap-3 px-1 text-[15px] font-medium max-sm:flex-col">
+      {steps.map((t, i) => <li key={i} className="flex items-center gap-2.5"><span className="relative grid size-6 shrink-0 place-items-center rounded-full bg-blue/30 text-[13px] font-semibold tabular-nums"><span aria-hidden className={`absolute inset-0 rounded-full bg-blue transition-[opacity,scale] duration-300 ${i === on && !still ? "scale-100 opacity-100" : "scale-75 opacity-0"}`} /><span className="relative">{i + 1}</span></span><Swap>{t}</Swap></li>)}
     </ol>
   )
 }
 
 const questions: [string, string][] = [
-  ["What do I need?", "A Codex or Claude account, which is what Flick thinks with. On a Mac you also need the Codex command line tool, even if you use Claude."],
-  ["How long does it take to set up?", "A few minutes on a Mac, with up to about 1 GB to download. It’s quicker on Windows. Paste the same line again whenever you want the newest version."],
-  ["Will it do things without asking?", "It asks before it sends a message, deletes something or pays. In Settings you choose which apps it can use, what it remembers and when it has to ask."],
-  ["What does it send, and where?", "Your words, and what’s in the window it’s using, go to the account you chose. It never reads password boxes. On a Mac your voice is turned into words on the Mac itself. On Windows you choose between Microsoft’s online service and your PC."],
-  ["Does it always get it right?", "No. It’s early, and it can mishear you or miss a step. Start with things you can undo, and check the result."],
-  ["What does it cost?", "Flick is free. If your Codex or Claude account is a paid one, you still pay for that."],
+  ["What do I need?", "A Codex or Claude account. On a Mac, you’ll also need the Codex CLI (the tool that runs in Terminal), even if you use Claude."],
+  ["How long does setup take?", "A few minutes on Mac, with up to 1 GB to download. Windows is usually faster. Run the same command again to update Flick."],
+  ["When does Flick ask first?", "Before sending messages, deleting anything or paying. In Settings, you choose which apps Flick can use, what it remembers and when it asks."],
+  ["What does Flick share?", "Flick sends your words and the contents of the window it’s using to Codex or Claude. It skips password fields. Your Mac turns speech into text locally. On Windows, choose your PC or Microsoft’s online service."],
+  ["Can Flick make mistakes?", "Yes. It can mishear you or miss a step. Start with tasks you can undo and check the result."],
+  ["Is Flick free?", "Yes. Your Codex or Claude plan may cost extra."],
 ]
 export function Questions() {
   return (
     <section id="questions" className="fit relative isolate">
       <div className="wrap grid items-center gap-7 min-[1000px]:grid-cols-[0.6fr_1.2fr] min-[1000px]:gap-16">
-        <Reveal><h2 className="display text-[clamp(38px,min(4.6vw,7.4svh),64px)]"><span>Questions</span></h2><p className="lede mt-3 max-w-[20em] !text-ink/80">Something else? Ask on GitHub, just below.</p></Reveal>
+        <Reveal><h2 className="display text-[clamp(38px,min(4.6vw,7.4svh),64px)]"><span>Questions</span></h2></Reveal>
         <Reveal delay={0.08} y={30} cascade><BouncyAccordion defaultValue="0" items={questions.map(([title, description], i) => ({ id: String(i), title, description }))} classNames={{ item: "!bg-[#e3f4fe]", trigger: "min-h-[clamp(54px,7.6svh,64px)] px-7", title: "text-[17.5px] font-semibold tracking-[-0.015em] whitespace-normal", content: "", description: "max-w-[40em] px-2 text-[16px] leading-[1.5] text-ink/80" }} /></Reveal>
       </div>
     </section>
@@ -82,7 +82,7 @@ export function Questions() {
 
 const kinds = {
   "Report a bug": { icon: Bug, label: "bug", title: "What went wrong?", eg: "It opened the wrong app", more: "What did you ask, and what happened instead?" },
-  "Suggest something": { icon: Lightbulb, label: "enhancement", title: "What should Flick do?", eg: "Two things at once", more: "How would you use it?" },
+  "Share an idea": { icon: Lightbulb, label: "enhancement", title: "What should Flick do?", eg: "Two things at once", more: "How would you use it?" },
 } as const
 /** Opens a filled-in issue on GitHub. Nothing leaves this page until it is posted there. */
 export function Report() {
@@ -98,9 +98,9 @@ export function Report() {
     <section id="report" className="relative isolate flex min-h-[min(100svh,900px)] flex-col">
       <Hills bare className="-z-10 opacity-50" />
       <div className="wrap my-auto grid items-center gap-8 py-14 min-[1000px]:grid-cols-[0.8fr_1fr] min-[1000px]:gap-16">
-        <Reveal><TextReveal as="h2" whileInView text="Help make *it *better." className="display text-[clamp(38px,min(4.6vw,7.4svh),64px)]" />
-          <p className="lede mt-4 max-w-[26em] !text-ink/80">Say what broke, or what you wish it did. This fills in a post on GitHub for you to check and send. Anyone can read it there, so leave out anything private.</p>
-          <p className="mt-5 text-[16px]"><a className="link inline-flex min-h-11 items-center" href={`${repo}/issues`}>See what others have said</a></p></Reveal>
+        <Reveal><TextReveal as="h2" whileInView text="Share *feedback." className="display text-[clamp(38px,min(4.6vw,7.4svh),64px)]" />
+          <p className="lede mt-4 max-w-[26em] !text-ink/80">Review your post on GitHub before you send it. Posts are public, so leave out private details.</p>
+          <p className="mt-5 text-[16px]"><a className="link inline-flex min-h-11 items-center" href={`${repo}/issues`}>View feedback on GitHub</a></p></Reveal>
         <Reveal delay={0.08} y={30} cascade className="relative">
           <form className="flex flex-col gap-4 rounded-[28px] bg-[#e3f4fe] p-5 md:p-7" onSubmit={(e) => { e.preventDefault(); if (ok) open(link, "_blank", "noopener") }}>
             <Segments big label="What is it?" value={kind} of={Object.keys(kinds) as (keyof typeof kinds)[]} onChange={setKind} />
@@ -112,8 +112,8 @@ export function Report() {
         </Reveal>
       </div>
       <footer className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-1 pb-[max(20px,env(safe-area-inset-bottom))] pt-4 text-[15px] text-ink/80">
-        <p>Made by one person. Early, and getting better.</p>
-        <nav aria-label="Elsewhere" className="flex flex-wrap gap-x-7">{[["Code on GitHub", repo], ["Nook", "https://nook.inkwork.studio"]].map(([n, h]) => <a key={n} href={h} className="link inline-flex min-h-11 items-center">{n}</a>)}</nav>
+        <p>Flick for Mac and Windows</p>
+        <nav aria-label="Elsewhere" className="flex flex-wrap gap-x-7">{[["GitHub", repo], ["Nook", "https://nook.inkwork.studio"]].map(([n, h]) => <a key={n} href={h} className="link inline-flex min-h-11 items-center">{n}</a>)}</nav>
       </footer>
     </section>
   )

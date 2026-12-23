@@ -33,7 +33,7 @@ function Toggle({ title, about, of, beta, off }: { title: string; about?: string
 function General() {
   return <>
     <Toggle title="Open at login" of="login" />
-    <Toggle title="Show Flick in Nook’s notch" about="Used when Nook is open and you have allowed it." of="nook" />
+    <Toggle title="Show Flick in Nook’s notch" about="Open Nook and allow Flick to use the notch." of="nook" />
     <Line />
     <b className="text-[14px] font-semibold">Keyboard</b>
     <div className="flex flex-col gap-2 text-[13px]">{[["Ask Flick, or put it away", keys.ask], ["Start or end a call", keys.call], ...(keys.stop ? [["Stop everything", keys.stop]] : []), ["Send, or a new line", "↩ or ⇧ ↩"], ["Close", "esc"]].map(([a, b]) => <div key={a} className="flex items-center justify-between gap-3"><span className="text-ink/70">{a}</span><kbd className="rounded-[6px] bg-signal/[0.14] px-2 py-0.5 font-sans text-[12px] font-semibold">{b}</kbd></div>)}</div>
@@ -47,13 +47,13 @@ function Intelligence() {
   const s = useFlick()
   const locked = s.busy || s.call > 0
   return <>
-    <Row title="Provider"><Segments label="Provider" off={locked} value={s.claude ? "Claude" : "Codex"} of={["Codex", "Claude"]} onChange={(v) => set({ claude: v === "Claude" })} /></Row>
+    <Row title="Use"><Segments label="Provider" off={locked} value={s.claude ? "Claude" : "Codex"} of={["Codex", "Claude"]} onChange={(v) => set({ claude: v === "Claude" })} /></Row>
     {s.claude
       ? <Row title="Model" about={`${{ Sonnet: "Quick to start and strong at using the screen.", Opus: "Best for hard, long tasks. Slower.", Haiku: "Lightest. For simple steps." }[s.claudeModel]} Uses your Claude plan.`}><Segments label="Model" off={locked} value={s.claudeModel} of={["Sonnet", "Opus", "Haiku"]} onChange={(claudeModel) => set({ claudeModel })} /></Row>
       : <Row title="Speed" about={s.fast ? "Fast uses more of your allowance." : "Uses your Codex plan and its default model."}><Segments label="Speed" off={locked} value={s.fast ? "Fast" : "Normal"} of={["Normal", "Fast"]} onChange={(v) => set({ fast: v === "Fast" })} /></Row>}
     <Row title="Thinking"><div className={`flex items-center gap-2.5 ${locked ? "pointer-events-none opacity-45" : ""}`}><span className="w-[150px]"><Slider label="Thinking" value={s.effort} max={4} text={efforts[s.effort]} onChange={(effort) => set({ effort })} /></span><span className="w-[68px] text-right text-[13px]">{efforts[s.effort]}</span></div></Row>
     {locked && <p className="text-[12px] text-ink/70">Finish the current task or call to change the model.</p>}
-    <Toggle title="Think harder on retries" of="adaptive" />
+    <Toggle title="Think longer when trying again" of="adaptive" />
     <Line />
     <div><b className="text-[14px] font-medium">Standing instructions</b>
       <textarea rows={3} value={s.notes} disabled={s.private} onChange={(e) => set({ notes: e.target.value })} aria-label="Standing instructions" placeholder="For example, keep answers short" className={`${box} mt-2 resize-none py-2`} />
@@ -68,7 +68,7 @@ function Voice() {
   // The real one counts clear speech. Here it fills by itself.
   useEffect(() => { if (!reading) return; const t = setTimeout(() => set((v) => (v.voice > 0 && v.voice < 24 ? { voice: v.voice + 1 } : {})), 170); return () => clearTimeout(t) }, [reading, s.voice])
   return <>
-    <Row title="Personal voice focus" about={reading ? "Read aloud at your usual volume." : s.voice ? "Filters voices that sound different from yours." : "Turn the TV down, then read a short passage aloud."}>{s.voice === 24 && <Switch checked={s.useVoice} onCheckedChange={(useVoice) => set({ useVoice })} ariaLabel="Use voice profile" className="switch" />}</Row>
+    <Row title="Recognise my voice" about={reading ? "Read aloud at your usual volume." : s.voice ? "Filters voices that sound different from yours." : "Turn the TV down, then read a short passage aloud."}>{s.voice === 24 && <Switch checked={s.useVoice} onCheckedChange={(useVoice) => set({ useVoice })} ariaLabel="Use voice profile" className="switch" />}</Row>
     {reading && <p className="text-[15px] font-medium leading-snug">“The blue umbrella is beside the green window. There are seven purple flowers on the kitchen table.”</p>}
     {reading ? <div className="flex items-center gap-3"><i className="h-1.5 flex-1 overflow-hidden rounded-full bg-signal/17"><i className="block h-full rounded-full bg-blue transition-[width] duration-200" style={{ width: `${(s.voice / 24) * 100}%` }} /></i><Btn onClick={() => set({ voice: 0 })}>Cancel</Btn></div>
       : <div className="flex gap-2"><Btn onClick={() => set({ voice: 1 })}>{s.voice ? "Record again" : "Set up my voice"}</Btn>{s.voice === 24 && <Btn onClick={() => set({ voice: 0 })}>Delete profile</Btn>}</div>}
@@ -76,7 +76,7 @@ function Voice() {
     <div className="flex flex-col gap-2"><b className="text-[14px] font-medium">Background noise</b><Segments label="Background noise" value={s.room} of={["Quiet room", "Everyday", "Noisy"]} onChange={(room) => set({ room })} /><p className="text-[12px] text-ink/70">{rooms[s.room]}</p></div>
     <Line />
     <Toggle title="Only answer to “Flick”" about="Start with its name, like “Flick, scroll down”." of="onlyNamed" />
-    <Toggle title={`Ignore videos on this ${mac}`} about="Follows your voice over a video, and turns the video down while you talk." of="videoMode" beta />
+    <Toggle title={`Ignore videos on this ${mac}`} about="Lowers video volume while you speak." of="videoMode" beta />
     <Toggle title="Say “unmute” to unmute" about="While muted, Flick listens for that word only." of="voiceUnmute" />
     {!onWindows && <><Line /><div className="flex flex-col gap-2"><b className="text-[14px] font-medium">Speech recognition</b><Segments label="Speech recognition" value={s.largeSpeech ? "Most accurate" : "Fastest"} of={["Most accurate", "Fastest"]} onChange={(v) => set({ largeSpeech: v === "Most accurate" })} /></div></>}
   </>
@@ -86,13 +86,13 @@ function Control() {
   const s = useFlick()
   return <>
     <Row title={`Control of your ${mac}`} about="Flick can read and use windows."><span className="flex items-center gap-1.5 text-[13px] font-medium text-[#1c7a3c]"><CircleCheck size={15} fill="currentColor" stroke="#fff" />Allowed</span></Row>
-    <Toggle title="Use all apps without asking" about="Deleting, paying and sending still ask." of="allowApps" />
-    <Row title="Saved approvals" about={s.approved.length ? s.approved.join(", ") : "What you chose Always allow for."}><Btn off={!s.approved.length} onClick={() => set({ approved: [] })}>Forget all</Btn></Row>
+    <Toggle title="Use all apps without asking" about="Flick still asks before deleting, paying or sending." of="allowApps" />
+    <Row title="Saved approvals" about={s.approved.length ? s.approved.join(", ") : "Apps you always allow."}><Btn off={!s.approved.length} onClick={() => set({ approved: [] })}>Forget all</Btn></Row>
     <Line />
     <Toggle title="Prepare apps while you finish speaking" of="earlyOpen" />
-    <Toggle title="Pause when you take over" about="Moving to the mouse or keyboard mid-task pauses it." of="yieldControl" />
+    <Toggle title="Pause when you take over" about="Use your mouse or keyboard to pause Flick." of="yieldControl" />
     <Toggle title="Use the pointer for “this” and “here”" of="pointing" />
-    <Toggle title="Ask the model to only look" of="reviewOnly" off={s.busy} />
+    <Toggle title="Ask Flick to look without making changes" of="reviewOnly" off={s.busy} />
   </>
 }
 
@@ -157,9 +157,9 @@ function Activity() {
 function Privacy() {
   const s = useFlick()
   return <>
-    <Toggle title="Private session" about="Skips local history, memory and activity. Requests still go to the model provider." of="private" off={s.busy || s.call > 0} />
+    <Toggle title="Private session" about="Flick won’t save your activity or memories. Requests still go to Codex or Claude." of="private" off={s.busy || s.call > 0} />
     <Row title={`Remember recent chat on this ${mac}`} about="Turning this off deletes the saved chat and activity."><Switch checked={s.remember} disabled={s.private} ariaLabel="Remember recent chat" className="switch" onCheckedChange={(remember) => set(remember ? { remember } : { remember, entries: [], reply: "", outcome: "" })} /></Row>
-    <Toggle title="Learn from corrections" about="Saves lasting preferences to Memory, where you can edit or remove them." of="learn" />
+    <Toggle title="Learn from corrections" about="Edit or remove saved preferences in Memory." of="learn" />
     <Line />
     <p className="text-[12px] leading-[1.5] text-ink/70">{onWindows ? "Speech is recognised by Microsoft online, or on this PC if you choose that." : "Speech is recognised on this Mac."} Your words, attachments and what is in the window Flick is using go to the model you chose. Password fields are never read.</p>
   </>
@@ -168,7 +168,7 @@ function Privacy() {
 function About() {
   return <>
     <div className="flex items-center gap-3.5"><img src="flick.svg" alt="" className="size-16" /><div><b className="text-[19px] font-semibold">Flick</b><p className="text-[12px] text-ink/70">The practice one, on this page</p></div></div>
-    <Row title="Microphone and speech" about="Check your input and the speech model."><Btn onClick={() => set({ tab: "Voice" })}>Open Voice</Btn></Row>
+    <Row title="Microphone and speech" about="Check your microphone and voice settings."><Btn onClick={() => set({ tab: "Voice" })}>Open Voice</Btn></Row>
     <Row title="Source and updates"><Btn onClick={() => open("https://github.com/SrihariPHS/Flick", "_blank", "noopener")}>Open GitHub</Btn></Row>
   </>
 }

@@ -52,23 +52,23 @@ const Chat = ({ sent, draft, reply = 0 }: { sent: number; draft: string; reply?:
 /** What using Flick is like, from asking to approving. */
 export const steps: Piece[] = [
   {
-    name: "Ask in your *own *words.", line: `Press ${keys.ask.replaceAll(" ", " ")} in any app, then type it or say it.`, length: 5,
+    name: "Speak or *type.", line: `Press ${keys.ask} in any app to open Flick.`, length: 5,
     pill: (t) => <div style={{ opacity: ease(t, 0.7, 1.1), transform: `translateY(${(1 - ease(t, 0.7, 1.2)) * -12}px) scale(${0.92 + 0.08 * ease(t, 0.7, 1.2)})` }}><Pill><Field text={typed("Fill in my receipts", t, 1.6, 4.2)} /></Pill></div>,
     art: (t) => { const k = ease(t, 0.55, 0.7) * (1 - ease(t, 1, 1.2)); return <div className="grid h-full place-content-center justify-items-center gap-5"><div className="flex gap-2.5">{keys.ask.split(" ").map((c) => <Key key={c} k={k}>{c}</Key>)}</div><p className="text-[15px] font-medium text-ink/75">Works from any app</p></div> },
   },
   {
-    name: "Carry on with *your *day.", line: "It opens the apps and fills things in while you get on with your own work.", length: 3.6,
+    name: "Keep *working.", line: "Flick fills in your receipts while you write.", length: 3.6,
     pill: (t) => <Pill>{t < 2.7 ? <Busy note="In the background" /> : <Field text="Added 6 receipts." mark={<Done />} />}</Pill>,
     art: (t) => <><Sheet k={0.8 + t * 1.75} className="left-0 top-0 h-[216px] w-[290px]" /><Win title="Letter" tools={<><Bold size={13} /><Italic size={13} /><List size={14} /></>} className="bottom-0 right-0 z-10 h-[158px] w-[268px]"><p className="p-4 text-[15px] leading-relaxed">{typed("Dear Tom, thank you for the lovely weekend. We still talk about the lake.", t, 0.1, 3)}<i className="ml-px inline-block h-[17px] w-[1.5px] translate-y-[3px] bg-blue" /></p></Win></>,
   },
   {
-    name: "Change your mind *any *time.", line: "Talk to it like a person. It keeps up when the plan changes.", length: 6.6,
+    name: "Change *plans.", line: "Say “Make it Friday” and Flick moves dinner.", length: 6.6,
     pill: (t) => <Pill><Call busy={t > 2.1 && t < 5.4} said={t < 2.1 ? `“${typed("Put dinner on Thursday", t, 0.2, 1.7)}”` : t < 5.4 ? `“${typed("No, make it Friday", t, 2.9, 4)}”` : undefined} />{t > 5.4 && <p className="px-4 pb-3.5 pt-0.5 text-[17px]">Dinner is on Friday at 7.</p>}</Pill>,
     art: (t) => <Week k={ease(t, 2.4, 2.8)} day={3 + ease(t, 4.2, 4.9)} />,
   },
   {
-    name: "You have the *last *word.", line: "It asks before it sends, deletes or pays for anything.", length: 6.4,
-    pill: (t) => <Pill>{t < 1.9 ? <Busy note="Tell Maya I’m on my way" /> : t < 4.1 ? <><Head mark={<Asking />} title="Needs approval"><span className="key"><Stop /></span></Head><div className="pointer-events-none" inert><Ask yes="Allow" onAnswer={() => {}}>Send in Messages?</Ask></div></> : <Field text="Sent to Maya." mark={<Done />} />}</Pill>,
+    name: "You *decide.", line: "Flick asks before sending a message, deleting something or paying.", length: 6.4,
+    pill: (t) => <Pill>{t < 1.9 ? <Busy note="Tell Maya I’m on my way" /> : t < 4.1 ? <><Head mark={<Asking />} title="Message to Maya"><span className="key"><Stop /></span></Head><div className="pointer-events-none" inert><Ask yes="Allow" onAnswer={() => {}}>Send this message?</Ask></div></> : <Field text="Sent to Maya." mark={<Done />} />}</Pill>,
     art: (t) => <><Chat draft={t < 4.1 ? typed("Yes. I’m on my way.", t, 0.3, 1.6) : ""} sent={ease(t, 4.1, 4.5)} reply={ease(t, 5.3, 5.6)} />{t > 2.4 && t < 5 && <Hand t={t} path={[[2.4, 330, 60], [3.6, 350, -46]]} press={[3.95]} />}</>,
   },
 ]

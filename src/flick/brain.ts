@@ -105,7 +105,7 @@ const songs = 3
 type Does = (m: RegExpMatchArray) => Promise<string | [string, Outcome]>
 const know: [RegExp, Does][] = [
   [/^(?:save )?(?:a )?shortcut called (\w+) to (.+)/, async (m) => { learn(cap(m[2]), "Shortcut", cap(m[1])); return `Saved. Say “Run ${cap(m[1])}” to use it.` }],
-  [/^remember (?:that )?(.+)/, async (m) => { await wait(400); if (get().private) return ["This is a private session, so nothing is saved.", "told"]; learn(cap(m[1])); return "I’ll remember that." }],
+  [/^remember (?:that )?(.+)/, async (m) => { await wait(400); if (get().private) return ["Private mode is on. Nothing was saved.", "told"]; learn(cap(m[1])); return "I’ll remember that." }],
   [/what do you (?:remember|know)/, async () => { const f = get().facts.filter((x) => x.kind !== "Shortcut"); return [f.length ? f.map((x) => x.text + ".").join(" ") : "Nothing yet. Say “remember that…”", "told"] }],
   [/^run (\w+)/, async (m) => {
     const f = get().facts.find((x) => x.name?.toLowerCase() === m[1].toLowerCase())
@@ -214,7 +214,7 @@ const know: [RegExp, Does][] = [
   [/draw|sketch|paint/, async (m) => {
     const on = m.input!
     const what = Object.keys(drawings).find((k) => on.includes(k)) ?? (/boat|ship/.test(on) ? "sailboat" : /face/.test(on) ? "smile" : /home/.test(on) ? "house" : "")
-    if (!what) return ["On this practice board I know a sailboat, castle, house, star, heart and smile.", "told"]
+    if (!what) return ["Try drawing a sailboat, castle, house, star, heart or smile.", "told"]
     await use("freeform")
     const board = await settle("board")
     set({ ink: [] })
@@ -268,7 +268,7 @@ const know: [RegExp, Does][] = [
     const site = Object.keys(sites).find((k) => t.includes(k.slice(0, -1)))
     if (site) return visit(site)
     const app = appIn(t)
-    if (!app) return ["That isn’t on this practice computer. The real Flick opens anything you have.", "told"]
+    if (!app) return ["That app isn’t in this demo.", "told"]
     if (app === "settings") { front("settings"); return "Opened Settings." }
     await use(app)
     return `Opened ${names[app]}.`
@@ -307,7 +307,7 @@ const parts = (text: string) => text.split(new RegExp(`,?\\s+(?:and )?then\\s+|,
 async function act(text: string): Promise<string | [string, Outcome]> {
   const t = text.trim().toLowerCase().replace(/’/g, "'").replace(/[.!?]+$/, "").replace(/^(?:(?:hey |ok )?flick,? |please |can you |could you |actually,? |no,? )+/, "")
   for (const [k, does] of know) { const m = t.match(k); if (m) return does(m) }
-  return ["This is a small practice computer, so I can’t do that one here. The real Flick can use the apps you have.", "told"]
+  return ["This demo can’t do that. Try “Open Notes”.", "told"]
 }
 
 const queue: string[] = []
