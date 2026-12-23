@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
+import { useEffect, useRef, useState } from "react"
+import { AnimatePresence, motion, useInView } from "motion/react"
 import { ArrowUpRight, Bug, Lightbulb } from "lucide-react"
 import { PressButton } from "@/components/easyui/PressButton"
 import { BouncyAccordion } from "@/components/motion/bouncy-accordion"
@@ -9,7 +9,15 @@ import { TextReveal } from "@/components/motion/text-reveal"
 import { mine, others } from "@/page"
 import { still } from "@/platform"
 import { Segments } from "@/ui/Controls"
+import { Hills } from "@/ui/Hills"
 import { Reveal } from "@/ui/Reveal"
+
+/** The icon, pressing: rings go out from it, as they do where Flick clicks. */
+function Click() {
+  const ref = useRef<HTMLDivElement>(null)
+  const seen = useInView(ref)
+  return <div ref={ref} className="relative mx-auto grid size-[clamp(72px,12svh,104px)] place-items-center">{!still && seen && [0, 1, 2].map((i) => <i key={i} className="ring absolute inset-0 rounded-full border-2 border-[#8edcff]" style={{ animationDelay: `${i * 1.2}s` }} />)}<img src="flick.svg" alt="" width={104} height={104} className={`relative size-full ${seen ? "tap" : ""}`} /></div>
+}
 
 const repo = "https://github.com/SrihariPHS/Flick"
 
@@ -20,23 +28,36 @@ export function Install() {
   const steps = [`Open ${way.app}`, "Paste the line", `Press ${way.name === "Windows" ? "Enter" : "Return"}`]
   return (
     <section id="install" className="fit relative isolate">
-      <div className="stage deep absolute inset-2 -z-20 md:inset-2.5" />
+      <div className="stage deep absolute inset-2 -z-20 md:inset-2.5"><Hills /></div>
       <div className="wrap max-w-[720px]">
-        <Reveal className="text-center"><img src="flick.svg" alt="" width={104} height={104} className="mx-auto size-[clamp(72px,12svh,104px)]" />
+        <Reveal className="text-center"><Click />
           <TextReveal as="h2" whileInView text="Get Flick." className="display mt-2 text-white text-[clamp(44px,min(6.4vw,10svh),88px)]" />
           <p className="lede mx-auto mt-3 max-w-[30em] !text-white/90">It’s free. Copy one line and you’re nearly there.</p></Reveal>
-        <Reveal delay={0.08} className="mt-[clamp(18px,4svh,40px)]">
+        <Reveal delay={0.08} y={30} className="mt-[clamp(18px,4svh,40px)]">
           <div className="slab rounded-[28px] p-4 md:p-5">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><Segments label="Your computer" value={name} of={["Mac", "Windows"]} onChange={setName} /><p className="px-2 text-[15px] text-ink/75"><Swap>{way.needs}</Swap></p></div>
             <div className="well mt-4 flex items-center gap-2 rounded-full py-1.5 pl-5 pr-1.5">
               <code tabIndex={0} aria-label={`The line for ${way.name}`} className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[14px] [scrollbar-width:none]"><Swap>{way.line}</Swap></code>
               <CopyButton key={way.name} value={way.line} showLabel aria-label={`Copy the line for ${way.name}`} className="tint h-11 shrink-0 !rounded-full border-0 px-4 text-[15px] font-semibold !text-ink" />
             </div>
-            <ol className="mt-4 grid gap-x-3 gap-y-2.5 px-2 pb-1 text-[15px] font-medium sm:grid-cols-3">{steps.map((t, i) => <li key={i} className="flex items-center gap-2.5"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-blue/30 text-[13px] font-semibold tabular-nums">{i + 1}</span><Swap>{t}</Swap></li>)}</ol>
+            <Order steps={steps} />
           </div>
         </Reveal>
       </div>
     </section>
+  )
+}
+
+/** The three steps, pointing at each in turn. */
+function Order({ steps }: { steps: string[] }) {
+  const ref = useRef<HTMLOListElement>(null)
+  const seen = useInView(ref)
+  const [on, setOn] = useState(0)
+  useEffect(() => { if (still || !seen) return; const t = setInterval(() => setOn((n) => (n + 1) % 3), 1800); return () => clearInterval(t) }, [seen])
+  return (
+    <ol ref={ref} className="mt-4 grid gap-x-3 gap-y-2.5 px-2 pb-1 text-[15px] font-medium sm:grid-cols-3">
+      {steps.map((t, i) => <li key={i} className="flex items-center gap-2.5"><span className="relative grid size-6 shrink-0 place-items-center rounded-full bg-blue/30 text-[13px] font-semibold tabular-nums">{i === on && !still && <motion.i layoutId="order" transition={{ type: "spring", visualDuration: 0.7, bounce: 0.12 }} className="absolute inset-0 rounded-full bg-blue" />}<span className="relative">{i + 1}</span></span><Swap>{t}</Swap></li>)}
+    </ol>
   )
 }
 
@@ -53,7 +74,7 @@ export function Questions() {
     <section id="questions" className="fit relative isolate">
       <div className="wrap grid items-center gap-7 min-[1000px]:grid-cols-[0.6fr_1.2fr] min-[1000px]:gap-16">
         <Reveal><h2 className="display text-[clamp(38px,min(4.6vw,7.4svh),64px)]"><span>Questions</span></h2><p className="lede mt-3 max-w-[20em] !text-ink/80">Something else? Ask on GitHub, just below.</p></Reveal>
-        <Reveal delay={0.08} y={30}><BouncyAccordion defaultValue="0" items={questions.map(([title, description], i) => ({ id: String(i), title, description }))} classNames={{ item: "!bg-[#e3f4fe]", trigger: "min-h-[clamp(54px,7.6svh,64px)] px-7", title: "text-[17.5px] font-semibold tracking-[-0.015em] whitespace-normal", content: "", description: "max-w-[40em] px-2 text-[16px] leading-[1.5] text-ink/80" }} /></Reveal>
+        <Reveal delay={0.08} y={30} cascade><BouncyAccordion defaultValue="0" items={questions.map(([title, description], i) => ({ id: String(i), title, description }))} classNames={{ item: "!bg-[#e3f4fe]", trigger: "min-h-[clamp(54px,7.6svh,64px)] px-7", title: "text-[17.5px] font-semibold tracking-[-0.015em] whitespace-normal", content: "", description: "max-w-[40em] px-2 text-[16px] leading-[1.5] text-ink/80" }} /></Reveal>
       </div>
     </section>
   )
@@ -75,11 +96,12 @@ export function Report() {
   const field = "w-full rounded-[14px] bg-white px-4 text-[16px] placeholder:text-ink/55"
   return (
     <section id="report" className="relative isolate flex min-h-[min(100svh,900px)] flex-col">
+      <Hills bare className="-z-10 opacity-50" />
       <div className="wrap my-auto grid items-center gap-8 py-14 min-[1000px]:grid-cols-[0.8fr_1fr] min-[1000px]:gap-16">
         <Reveal><TextReveal as="h2" whileInView text="Help make *it *better." className="display text-[clamp(38px,min(4.6vw,7.4svh),64px)]" />
           <p className="lede mt-4 max-w-[26em] !text-ink/80">Say what broke, or what you wish it did. This fills in a post on GitHub for you to check and send. Anyone can read it there, so leave out anything private.</p>
           <p className="mt-5 text-[16px]"><a className="link inline-flex min-h-11 items-center" href={`${repo}/issues`}>See what others have said</a></p></Reveal>
-        <Reveal delay={0.08} y={30} className="relative">
+        <Reveal delay={0.08} y={30} cascade className="relative">
           <form className="flex flex-col gap-4 rounded-[28px] bg-[#e3f4fe] p-5 md:p-7" onSubmit={(e) => { e.preventDefault(); if (ok) open(link, "_blank", "noopener") }}>
             <Segments big label="What is it?" value={kind} of={Object.keys(kinds) as (keyof typeof kinds)[]} onChange={setKind} />
             <div className="text-[15px] font-semibold"><label htmlFor="report-title"><Swap>{k.title}</Swap></label><Input id="report-title" value={title} onChange={setTitle} placeholder={k.eg} maxLength={120} required className="mt-2" classNames={{ field: "h-12 border-0 bg-white", input: "px-4 font-normal placeholder:text-ink/60" }} /></div>

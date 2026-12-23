@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
-import { ChevronUp, CircleCheck, CircleHelp, CircleStop, Hand, MessageCircle, Mic, Pause, PhoneOff, Play, Square } from "lucide-react"
+import { ChevronUp, CircleCheck, CircleHelp, CircleStop, MessageCircle } from "lucide-react"
+import { HandIcon, HangUpIcon, MicIcon, PauseIcon, PlayIcon, StopIcon } from "@/ui/Icons"
 import { TextMorph } from "@/components/motion/text-morph"
 
 /* Flick's pill, part by part, at the app's own sizes and colours (Pill.swift, Activity.swift). */
@@ -20,8 +21,8 @@ const mark = "mx-auto shrink-0 text-signal"
 export const Done = ({ stopped }: { stopped?: boolean }) => <span className="grid size-6 shrink-0 place-items-center">{stopped ? <CircleStop aria-hidden size={19} className="text-ink/55" strokeWidth={2.4} /> : <CircleCheck aria-hidden size={19} className={mark} fill="currentColor" stroke="#fff" strokeWidth={2.5} />}</span>
 /** It said something, or is waiting for you to. */
 export const Told = ({ ask }: { ask?: boolean }) => <span className="grid size-6 shrink-0 place-items-center">{ask ? <CircleHelp aria-hidden size={19} className={mark} strokeWidth={2.4} /> : <MessageCircle aria-hidden size={17} className={mark} fill="currentColor" strokeWidth={1} />}</span>
-export const Asking = () => <span className="grid size-6 shrink-0 place-items-center"><Hand aria-hidden size={17} className={mark} fill="currentColor" strokeWidth={1.4} /></span>
-export const Held = () => <span className="grid size-6 shrink-0 place-items-center"><Pause aria-hidden size={16} className={mark} fill="currentColor" strokeWidth={0} /></span>
+export const Asking = () => <span className="grid size-6 shrink-0 place-items-center"><span className={mark}><HandIcon size={20} /></span></span>
+export const Held = () => <span className="grid size-6 shrink-0 place-items-center"><span className={mark}><PauseIcon size={18} /></span></span>
 
 export function Head({ mark, title, note, children }: { mark: ReactNode; title: string; note?: string; children?: ReactNode }) {
   return (
@@ -40,19 +41,19 @@ export const Fold = ({ folded, onClick }: { folded: boolean; onClick: () => void
 )
 export const PauseKey = ({ paused, onClick }: { paused: boolean; onClick?: () => void }) => (
   <button type="button" className="key" onClick={onClick} aria-label={paused ? "Resume" : "Pause"}>
-    {paused ? <Play size={14} fill="currentColor" strokeWidth={0} /> : <Pause size={15} fill="currentColor" strokeWidth={0} />}
+    {paused ? <PlayIcon size={16} /> : <PauseIcon size={16} />}
   </button>
 )
 export const StopKey = ({ onClick, label = "Stop" }: { onClick?: () => void; label?: string }) => (
-  <button type="button" className="key" onClick={onClick} aria-label={label}><Square size={12} fill="currentColor" strokeWidth={0} /></button>
+  <button type="button" className="key" onClick={onClick} aria-label={label}><StopIcon size={16} /></button>
 )
 /** The call's own buttons. In a film they are part of the picture. */
 export const CallKeys = ({ time, working }: { time: string; working?: boolean }) => (
   <span aria-hidden className="flex items-center gap-1">
     <span className="mr-1.5 text-[12px] font-medium tabular-nums text-ink/70">{time}</span>
-    {working && <span className="key"><Square size={12} fill="currentColor" strokeWidth={0} /></span>}
-    <span className="key bg-signal/17"><Mic size={14} fill="currentColor" strokeWidth={2} /></span>
-    <span className="key !w-10 bg-[#ff383c] text-white"><PhoneOff size={14} fill="currentColor" strokeWidth={2} /></span>
+    {working && <span className="key"><StopIcon size={16} /></span>}
+    <span className="key bg-signal/17"><MicIcon size={16} /></span>
+    <span className="key !w-10 bg-[#ff383c] text-white"><HangUpIcon size={20} /></span>
   </span>
 )
 export function Ask({ children, yes = "Always allow", onAnswer }: { children: ReactNode; yes?: string; onAnswer: (ok: boolean) => void }) {

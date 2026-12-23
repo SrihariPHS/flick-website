@@ -378,28 +378,48 @@ export function close() {
 export const newChat = () => { if (!get().busy) set({ reply: "", outcome: "", asked: "", draft: "", hint: "", learned: 0, trail: [], attached: "", pinned: "" }) }
 
 // Talking
-type Hears = { lang: string; continuous: boolean; interimResults: boolean; start(): void; abort(): void; onresult: (e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void; onend: () => void; onerror: (e: { error: string }) => void }
+type Hears = { lang: string; continuous: boolean; interimResults: boolean; start(): void; abort(): void; onstart: () => void; onresult: (e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void; onend: () => void; onerror: (e: { error: string }) => void }
 const w = window as unknown as Record<string, new () => Hears>
 const Listener = w.SpeechRecognition ?? w.webkitSpeechRecognition
 let ears: Hears | undefined
+let pausing = 0
+/** Says why it can't listen, and leaves you with the box to type in. */
+const cannot = (why: string) => { endCall(); set({ shown: true, hint: why }) }
+const reasons: Record<string, string> = { "not-allowed": "Your browser blocked the microphone. You can type.", "audio-capture": "No microphone found. You can type instead." }
 export function startCall() {
-  set({ call: Date.now(), muted: false, heard: "", reply: "", outcome: "", asked: "", inline: false, shown: true, hint: "" })
-  if (!Listener) return set({ heard: "Click here to type" })
+  if (!Listener) return set({ hint: "This browser can’t listen. You can type instead." })
+  set({ call: Date.now(), hearing: false, muted: false, heard: "", reply: "", outcome: "", asked: "", inline: false, shown: true, hint: "" })
   const r = new Listener()
   ears = r
   r.lang = navigator.language
   r.continuous = r.interimResults = true
+  let began = 0, empty = 0
+  const listen = () => { if (ears !== r) return; began = performance.now(); try { r.start() } catch { /* already going */ } }
+  const said = (text: string) => { set({ heard: text }); if (!get().onlyNamed || /^flick\b/i.test(text)) run(text) }
+  r.onstart = () => { if (ears === r) set({ hearing: true }) }
   r.onresult = (e) => {
+    if (ears !== r) return
+    clearTimeout(pausing)
+    empty = 0
     const last = e.results[e.results.length - 1], text = last[0].transcript.trim()
-    if (get().muted) { if (!(last.isFinal && get().voiceUnmute && /unmute/i.test(text))) return; return set({ muted: false }) }
+    if (!text) return
+    if (get().muted) { if (last.isFinal && get().voiceUnmute && /unmute/i.test(text)) set({ muted: false }); return }
+    if (last.isFinal) return said(text)
     set({ heard: text })
-    if (last.isFinal && (!get().onlyNamed || /^flick\b/i.test(text))) run(text)
+    // Safari on an iPhone may never say that a sentence is finished. A pause means the same.
+    pausing = window.setTimeout(() => { if (ears === r && !get().muted) { r.abort(); said(text) } }, 1500)
   }
-  r.onerror = (e) => { if (e.error !== "no-speech" && e.error !== "aborted") { ears = undefined; set({ heard: "No microphone. Click here to type" }) } }
-  r.onend = () => { if (ears === r && get().call) try { r.start() } catch { /* already going */ } }
-  try { r.start() } catch { ears = undefined }
+  r.onerror = (e) => { if (ears === r && e.error !== "no-speech" && e.error !== "aborted") cannot(reasons[e.error] ?? "This browser can’t listen. You can type instead.") }
+  r.onend = () => {
+    if (ears !== r) return
+    // It stops by itself now and then. If it stops straight away every time, it isn't working.
+    empty = performance.now() - began < 400 ? empty + 1 : 0
+    if (empty > 3) return cannot("This browser can’t listen. You can type instead.")
+    setTimeout(listen, 200)
+  }
+  listen()
 }
-export function endCall() { const r = ears; ears = undefined; r?.abort(); set({ call: 0, muted: false, heard: "", inline: false }) }
+export function endCall() { const r = ears; ears = undefined; clearTimeout(pausing); r?.abort(); set({ call: 0, hearing: false, muted: false, heard: "", inline: false }) }
 /** One of the lines under the computer. In a call it is said, otherwise typed. */
 export async function say(line: string) {
   if (get().call) { set({ heard: line, muted: false }); await raw(500); return run(line) }

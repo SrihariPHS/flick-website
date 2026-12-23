@@ -7,6 +7,7 @@ import { Desk } from "@/flick/Desk"
 import { get, useFlick } from "@/flick/store"
 import { goTo } from "@/page"
 import { onWindows, still, useClock } from "@/platform"
+import { Hills } from "@/ui/Hills"
 
 const lines = ["Put dinner on Friday at 7", "Fill in my receipts", "Tell Maya I’m on my way"]
 const REST = 3
@@ -43,21 +44,21 @@ export function Hero() {
   const use = useCallback(() => setMine(true), [])
   return (
     <section id="top" className="relative isolate flex min-h-svh flex-col pb-[clamp(24px,4svh,44px)]">
-      <div className="stage absolute inset-2 -z-20 md:inset-2.5"><i className="edges absolute inset-0 rounded-[inherit]" style={{ opacity: s.edges ? 1 : 0 }} /></div>
-      <header className="bar-top mx-auto mt-5 flex h-[60px] w-[min(720px,100%-40px)] shrink-0 items-center justify-between rounded-full pl-3 pr-2 md:mt-6">
+      <div className="stage absolute inset-2 -z-20 md:inset-2.5"><Hills /><i className="edges absolute inset-0 rounded-[inherit]" style={{ opacity: s.edges ? 1 : 0 }} /></div>
+      <header className="bar-top mx-auto mt-5 flex h-[60px] w-[min(620px,100%-40px)] shrink-0 items-center justify-between rounded-full pl-3 pr-2 md:mt-6">
         <a href="#top" className="flex items-center gap-1.5 rounded-full pr-3 text-[19px] font-semibold tracking-[-0.025em]"><img src="flick.svg" alt="" width={38} height={38} />Flick</a>
         <nav aria-label="On this page" className="flex items-center text-[15px] font-medium">
           <SharedLayoutBg inset={0} pillClassName="rounded-full bg-signal/[0.12]" className="w-auto flex-row max-md:hidden">
-            {[["why", "Why Flick"], ["learn", "How it works"], ["questions", "Questions"]].map(([id, n]) => <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); goTo(id) }} className="whitespace-nowrap rounded-full px-4 py-2.5 text-ink/85">{n}</a>)}
+            {[["learn", "How it works"], ["questions", "Questions"]].map(([id, n]) => <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); goTo(id) }} className="whitespace-nowrap rounded-full px-4 py-2.5 text-ink/85">{n}</a>)}
           </SharedLayoutBg>
           <PressButton onClick={() => goTo("install")} className="solid ml-2 h-11 whitespace-nowrap rounded-full px-5 text-[15px] font-semibold !text-white hover:opacity-100">Get Flick</PressButton>
         </nav>
       </header>
       <div className="wrap shrink-0 pt-[clamp(12px,4.4svh,52px)] text-center">
-        <TextReveal as="h1" text="A companion that *works *with *you." stagger={0.07} className="display text-[clamp(40px,min(5.1vw,8.6svh),74px)]" />
+        <TextReveal as="h1" text="A companion that *works *with *you." stagger={0.09} blur={18} yOffset="70%" className="display text-[clamp(40px,min(5.1vw,8.6svh),74px)]" />
         <p className="lede rise mx-auto mt-[clamp(8px,1.8svh,18px)] max-w-[34em] !text-ink/75 [text-wrap:balance]!" style={{ animationDelay: "0.45s" }}>Say or type what you need, and Flick does it on your {onWindows ? "PC" : "Mac"} while you carry on.</p>
       </div>
-      <div ref={ref} className="rise wrap mt-[clamp(16px,3.4svh,38px)] !w-[min(1240px,100%-24px)] md:!w-[min(1240px,100%-72px)]" style={{ animationDelay: "0.6s", animationDuration: "1.6s" }}>
+      <div ref={ref} onAnimationEnd={(e) => { if (e.animationName === "rise-last") e.currentTarget.classList.remove("opening") }} className="opening wrap mt-[clamp(16px,3.4svh,38px)] !w-[min(1240px,100%-24px)] md:!w-[min(1240px,100%-72px)]">
         <div className="h-[clamp(430px,calc(100svh-334px),680px)] max-md:h-[clamp(430px,calc(100svh-262px),560px)]"><Desk onUse={use} idea={{ text: lines[next], t: t / REST, playing: free && !mine, go: () => { use(); go(next) } }} /></div>
       </div>
     </section>

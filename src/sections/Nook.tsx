@@ -5,6 +5,7 @@ import { DynamicIsland, DynamicIslandView } from "@/components/motion/dynamic-is
 import { TextReveal } from "@/components/motion/text-reveal"
 import { still } from "@/platform"
 import { Bars } from "@/ui/Pill"
+import { Hills } from "@/ui/Hills"
 import { Reveal } from "@/ui/Reveal"
 
 const dock = ["finder", "safari", "messages", "mail", "maps", "photos", "calendar", "reminders", "notes", "music"]
@@ -27,6 +28,7 @@ export function Nook() {
         <Reveal y={36} className="mt-[clamp(16px,3.4svh,36px)]">
           <div className="screen">
             <div ref={ref} className="stage relative isolate h-[clamp(320px,calc(100svh-330px),540px)] overflow-hidden" style={{ fontFamily: "var(--font-app)" }}>
+              <Hills className="-z-10" />
               <div aria-hidden className="absolute inset-x-0 top-0 flex h-9 items-center gap-5 px-5 text-[13px] font-medium max-md:hidden"><b>Finder</b><span className="ml-auto flex items-center gap-4"><BatteryFull size={19} strokeWidth={1.7} /><Wifi size={16} strokeWidth={2.2} /><span>9:41 am</span></span></div>
               {/* Its top corners stay above the edge of the screen, which is what makes an island a notch. */}
               <button type="button" aria-expanded={open} aria-label={open ? "Close Flick in the notch" : "Open Flick in the notch"} onClick={() => setOpen(!open)} className="absolute left-1/2 top-[-32px] z-10 -translate-x-1/2 text-left">

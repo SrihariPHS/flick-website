@@ -96,11 +96,11 @@ export function TextReveal({
           const unitKey = `${unit}-${unitCount}`;
           const initial = reduce
             ? { opacity: 0 }
-            : { y: yOffset, opacity: 0, filter: `blur(${blur}px)` };
+            : (blur ? { y: yOffset, opacity: 0, filter: `blur(${blur}px)` } : { y: yOffset, opacity: 0 });
           const animate = shouldAnimate
             ? reduce
               ? { opacity: 1 }
-              : { y: 0, opacity: 1, filter: "blur(0px)" }
+              : (blur ? { y: 0, opacity: 1, filter: "blur(0px)" } : { y: 0, opacity: 1 })
             : initial;
           const transition: Transition = reduce
             ? { opacity: { duration: 0.25, ease: EASE_OUT, delay: d * 0.3 } }

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { AppWindow, ArrowUp, Camera, Clipboard, Clock, Copy, Eye, FileText, Layers, List, Mic, MicOff, Paperclip, Phone, PhoneOff, Pin, Plus, Settings, SquarePen, TextCursor, X } from "lucide-react"
+import { AppWindow, Camera, Clipboard, Clock, Copy, Eye, FileText, Layers, List, Paperclip, Phone, Pin, Plus, Settings, SquarePen, TextCursor, X } from "lucide-react"
 import { Ask, Asking, Bars, Beats, Done, Fold, Head, Held, PauseKey, StopKey, Told } from "@/ui/Pill"
 import { Filling } from "@/ui/Controls"
+import { HangUpIcon, MicIcon, MicOffIcon, SendIcon } from "@/ui/Icons"
 import { Morph } from "@/ui/Morph"
 import { onWindows, still } from "@/platform"
 import { allow, appName, close, endCall, hide, newChat, pause, resume, run, startCall, stop } from "./brain"
@@ -40,7 +41,7 @@ export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElemen
   const offer = idea && !s.draft && !writing && !under && !s.background && !s.attached && !s.pinned && (!s.reply || (short && idea.t > 0.45)) ? idea : undefined
   const confirming = short && !s.draft && !writing && !offer
   const reply = !!s.reply && !short && !under
-  const title = s.access ? "Needs approval" : s.paused ? "Paused" : s.busy ? (s.muted ? "Working · muted" : "Working…") : s.call ? (s.muted ? "Muted" : "Listening") : s.outcome === "ask" ? "Your turn" : s.outcome === "stopped" ? "Stopped" : s.outcome === "told" ? "Last reply" : "Done"
+  const title = s.access ? "Needs approval" : s.paused ? "Paused" : s.busy ? (s.muted ? "Working · muted" : "Working…") : s.call ? (s.muted ? "Muted" : s.hearing ? "Listening" : "Starting…") : s.outcome === "ask" ? "Your turn" : s.outcome === "stopped" ? "Stopped" : s.outcome === "told" ? "Last reply" : "Done"
   const note = s.added || (s.access || s.paused ? "" : s.call ? (s.busy || s.muted ? "" : s.heard) : s.busy ? (s.away ? "In the background" : "") : s.asked)
 
   const write = () => setTimeout(() => input.current?.focus({ preventScroll: true }), 40)
@@ -79,7 +80,7 @@ export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElemen
     { name: s.call ? "Hide · call continues" : s.busy ? "Hide · task continues" : "Hide Flick", icon: <X {...ink} />, act: hide },
   ]
 
-  const mark = s.access ? <Asking /> : s.paused ? <Held /> : s.busy ? <Beats /> : s.call ? <Bars on={!s.muted} /> : s.outcome === "ask" || s.outcome === "told" ? <Told ask={s.outcome === "ask"} /> : <Done stopped={s.outcome === "stopped"} />
+  const mark = s.access ? <Asking /> : s.paused ? <Held /> : s.busy ? <Beats /> : s.call ? <Bars on={s.hearing && !s.muted} /> : s.outcome === "ask" || s.outcome === "told" ? <Told ask={s.outcome === "ask"} /> : <Done stopped={s.outcome === "stopped"} />
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-[60] flex justify-center px-2">
       <AnimatePresence>
@@ -99,8 +100,8 @@ export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElemen
                         {s.busy && !s.access && <PauseKey paused={s.paused} onClick={() => { onUse?.(); if (s.paused) resume(); else pause() }} />}
                         {s.busy && <StopKey onClick={() => { onUse?.(); stop() }} />}
                         {s.call > 0 && <>
-                          <button type="button" className={`key ${s.muted ? "!bg-[#ff9500]" : "bg-signal/17"}`} aria-label={s.muted ? "Unmute" : "Mute"} onClick={() => set({ muted: !s.muted })}>{s.muted ? <MicOff size={15} strokeWidth={2.4} /> : <Mic size={14} fill="currentColor" strokeWidth={2} />}</button>
-                          <button type="button" className="key !w-10 !bg-[#ff383c] text-white" aria-label="End call" onClick={endCall}><PhoneOff size={14} fill="currentColor" strokeWidth={2} /></button>
+                          <button type="button" className={`key ${s.muted ? "!bg-[#ff9500]" : "bg-signal/17"}`} aria-label={s.muted ? "Unmute" : "Mute"} onClick={() => set({ muted: !s.muted })}>{s.muted ? <MicOffIcon size={18} /> : <MicIcon size={16} />}</button>
+                          <button type="button" className="key !w-10 !bg-[#ff383c] text-white" aria-label="End call" onClick={endCall}><HangUpIcon size={20} /></button>
                         </>}
                       </Head>
                     </div>
@@ -135,8 +136,8 @@ export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElemen
                         <AnimatePresence initial={false}>{offer && <motion.span key={offer.text} aria-hidden className="pointer-events-none absolute inset-0 flex items-center px-1 text-[15px] text-ink/70" initial={{ opacity: 0, filter: "blur(5px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={{ opacity: 0, filter: "blur(5px)", transition: { duration: 0.15 } }} transition={{ duration: 0.45 }}><span className="truncate">“{offer.text}”</span></motion.span>}</AnimatePresence>
                       </span>
                       {offer && <button type="button" onClick={offer.go} aria-label={`Ask Flick: ${offer.text}`} className="soft flex h-8 shrink-0 items-center gap-2 rounded-full px-3 text-[13px] font-semibold max-md:h-9">Try it{offer.playing && <Filling on t={offer.t} className="!w-6" />}</button>}
-                      {s.draft.trim() || s.attached || s.pinned || under ? <button className="key tint disabled:opacity-40" disabled={!s.draft.trim() && !s.attached && !s.pinned} aria-label="Send"><ArrowUp size={17} strokeWidth={2.6} /></button>
-                        : <button type="button" className="key" aria-label="Talk hands-free" title={`Talk hands-free${keys.call ? " · " + keys.call : ""}`} onClick={() => { onUse?.(); startCall() }}><Mic size={16} fill="currentColor" strokeWidth={2} /></button>}
+                      {s.draft.trim() || s.attached || s.pinned || under ? <button className="key tint disabled:opacity-40" disabled={!s.draft.trim() && !s.attached && !s.pinned} aria-label="Send"><SendIcon size={18} /></button>
+                        : <button type="button" className="key" aria-label="Talk hands-free" title={`Talk hands-free${keys.call ? " · " + keys.call : ""}`} onClick={() => { onUse?.(); startCall() }}><MicIcon size={18} /></button>}
                       <button type="button" className="key" aria-label={under ? "Close typing" : "Close Flick"} onClick={() => { onUse?.(); close() }}><X size={16} strokeWidth={2.6} /></button>
                     </form>
                   </Part>

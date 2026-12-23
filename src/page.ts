@@ -1,7 +1,16 @@
-import type { ScrollTarget, ScrollToOptions } from "@/components/motion/smooth-scroll"
-import { onWindows } from "./platform"
+import { animate } from "motion/react"
+import { onWindows, still } from "./platform"
 
-export const page: { scrollTo?: (to: ScrollTarget, how?: ScrollToOptions) => void } = {}
+/** Links glide down the page. A wheel, a finger or a key takes over at once. */
+export function glideTo(top: number) {
+  const to = Math.min(top, document.documentElement.scrollHeight - innerHeight)
+  if (still) return scrollTo(0, to)
+  const moving = animate(scrollY, to, { duration: 1.3, ease: [0.65, 0, 0.2, 1], onUpdate: (y) => scrollTo({ top: y, behavior: "instant" }), onComplete: () => over() })
+  const halt = () => { moving.stop(); over() }
+  const kinds = ["wheel", "touchstart", "keydown", "pointerdown"] as const
+  const over = () => kinds.forEach((k) => removeEventListener(k, halt))
+  kinds.forEach((k) => addEventListener(k, halt, { passive: true }))
+}
 
 /** Goes up to the practice computer and asks Flick for this there. */
 export function askFlick(text: string) {
@@ -11,7 +20,7 @@ export function askFlick(text: string) {
 
 export function goTo(id: string) {
   const el = document.getElementById(id)
-  if (el) page.scrollTo?.(el, { duration: 1.8 })
+  if (el) glideTo(el.getBoundingClientRect().top + scrollY)
 }
 
 export const ways = {

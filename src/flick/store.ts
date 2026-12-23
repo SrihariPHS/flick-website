@@ -49,6 +49,7 @@ const start = {
   away: false, // this task works in the background
   call: 0, // when it started
   muted: false,
+  hearing: false, // the microphone is really on
   heard: "",
   access: "",
   lasting: false,
