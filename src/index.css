@@ -54,7 +54,6 @@ input:focus-visible, textarea:focus-visible { outline: none; }
 .fit { display: flex; flex-direction: column; justify-content: center; min-height: min(100svh, 940px); padding-block: 40px; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(18px); filter: blur(10px); } }
-.rise { animation: rise 1.2s var(--ease-out) backwards; }
 
 /* The desktop Flick works on: two wide curves of flat colour. */
 .screen, .stage { border-radius: 32px; }
@@ -152,11 +151,10 @@ button.key:not(:disabled):active { transform: scale(0.88); }
 [data-cascade="waiting"] > * > * { opacity: 0; }
 [data-cascade="on"] > * > * { animation: rise 1s var(--ease-out) backwards; }
 [data-cascade] > * > :nth-child(2) { animation-delay: 0.08s; } [data-cascade] > * > :nth-child(3) { animation-delay: 0.16s; } [data-cascade] > * > :nth-child(4) { animation-delay: 0.24s; } [data-cascade] > * > :nth-child(5) { animation-delay: 0.32s; } [data-cascade] > * > :nth-child(n + 6) { animation-delay: 0.4s; }
-/* The practice computer comes in one window at a time. */
-@keyframes rise-last { from { opacity: 0; transform: translateY(60px) scale(0.94); filter: blur(14px); } }
-.opening .app, .opening .dock { animation: rise 1.3s var(--ease-out) backwards; }
-.opening .app:nth-of-type(1) { animation-delay: 0.5s; } .opening .app:nth-of-type(2) { animation-delay: 0.64s; } .opening .app:nth-of-type(3) { animation-delay: 0.78s; }
-.opening .dock { animation-name: rise-last; animation-delay: 0.95s; }
+/* Keep the desktop visible across reloads, including before the visibility observer runs. */
+#top .hill { animation: none; opacity: 1; }
+#top .app, #top .dock { box-shadow: 0 2px 4px rgb(7 32 46 / 0.035), 0 10px 26px -10px rgb(8 120 176 / 0.22); }
+#top .pill { box-shadow: 0 4px 14px -4px rgb(8 120 176 / 0.2); }
 @keyframes ring { from { opacity: 0.8; transform: scale(0.7); } to { opacity: 0; transform: scale(1.95); } }
 .ring { animation: ring 3.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite backwards; }
 @keyframes tap { 0%, 12%, 100% { transform: none; } 5% { transform: scale(0.9); } }

@@ -257,7 +257,7 @@ export function Desk({ onUse, idea }: { onUse?: () => void; idea?: Idea }) {
         onPointerDownCapture={(e) => { const use = !(thumb.current = e.pointerType === "touch"); if (use) onUse?.(); const w = (e.target as HTMLElement).closest<HTMLElement>("[data-what]"); if (w) under.what = w.dataset.what!; if (use && !(e.target as HTMLElement).closest("[data-pill]")) takeOver() }}
         // A thumb may only be scrolling past, so it counts once it has tapped.
         onClickCapture={(e) => { if (!thumb.current || !e.isTrusted) return; onUse?.(); if (!(e.target as HTMLElement).closest("[data-pill]")) takeOver() }}>
-        <AnimatePresence>{(phone ? s.open.slice(-1) : s.open).map((a) => (a === "settings" ? <div key={a} className="contents">{settings()}</div> : <Open key={a} app={Apps[a]} />))}</AnimatePresence>
+        <AnimatePresence initial={false}>{(phone ? s.open.slice(-1) : s.open).map((a) => (a === "settings" ? <div key={a} className="contents">{settings()}</div> : <Open key={a} app={Apps[a]} />))}</AnimatePresence>
         {/* What it is about to press, as the app marks it */}
         <Aim at={s.aim} desk={ref} />
         <AnimatePresence>

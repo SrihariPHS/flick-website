@@ -83,7 +83,7 @@ export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElemen
   const mark = s.access ? <Asking /> : s.paused ? <Held /> : s.busy ? <Beats /> : s.call ? <Bars on={s.hearing && !s.muted} /> : s.outcome === "ask" || s.outcome === "told" ? <Told ask={s.outcome === "ask"} /> : <Done stopped={s.outcome === "stopped"} />
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-[60] flex justify-center px-2">
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {s.shown && (
           <motion.div data-pill
             onContextMenu={open("more")}

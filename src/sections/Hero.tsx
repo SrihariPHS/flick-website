@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { PressButton } from "@/components/easyui/PressButton"
 import { SharedLayoutBg } from "@/components/motion/shared-layout-bg"
-import { TextReveal } from "@/components/motion/text-reveal"
 import { endCall, say, stop } from "@/flick/brain"
 import { Desk } from "@/flick/Desk"
 import { get, useFlick } from "@/flick/store"
@@ -55,11 +54,11 @@ export function Hero() {
         </nav>
       </header>
       <div className="wrap shrink-0 pt-[clamp(12px,4.4svh,52px)] text-center">
-        <TextReveal as="h1" text="A companion that *works *with *you." stagger={0.09} blur={18} yOffset="70%" className="display text-[clamp(40px,min(5.1vw,8.6svh),74px)]" />
-        <p className="lede rise mx-auto mt-[clamp(8px,1.8svh,18px)] max-w-[34em] !text-ink/75 [text-wrap:balance]!" style={{ animationDelay: "0.45s" }}>Say or type what you need, and Flick does it on your {onWindows ? "PC" : "Mac"} while you carry on.</p>
+        <h1 className="display text-[clamp(40px,min(5.1vw,8.6svh),74px)]">A companion that <span className="accent">works with you.</span></h1>
+        <p className="lede mx-auto mt-[clamp(8px,1.8svh,18px)] max-w-[34em] !text-ink/75 [text-wrap:balance]!">Say or type what you need, and Flick does it on your {onWindows ? "PC" : "Mac"} while you carry on.</p>
       </div>
-      <div ref={ref} onAnimationEnd={(e) => { if (e.animationName === "rise-last") e.currentTarget.classList.remove("opening") }} className="opening wrap mt-[clamp(16px,3.4svh,38px)] !w-[min(1240px,100%-24px)] md:!w-[min(1240px,100%-72px)]">
-        <div className="h-[clamp(430px,calc(100svh-334px),680px)] max-md:h-[clamp(430px,calc(100svh-262px),560px)]"><Desk onUse={use} idea={{ text: lines[next], t: t / REST, playing: free && !mine, go: () => { use(); go(next) } }} /></div>
+      <div ref={ref} className="wrap mt-[clamp(16px,3.4svh,38px)] !w-[min(1240px,100%-24px)] md:!w-[min(1240px,100%-72px)]">
+        <div className="h-[clamp(430px,calc(100svh-334px),680px)] max-md:h-[clamp(430px,calc(100svh-320px),560px)]"><Desk onUse={use} idea={{ text: lines[next], t: t / REST, playing: free && !mine, go: () => { use(); go(next) } }} /></div>
       </div>
     </section>
   )
