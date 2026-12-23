@@ -6,10 +6,10 @@ export function glideTo(top: number, sectionLink = false) {
   const to = Math.min(top, document.documentElement.scrollHeight - innerHeight)
   if (still) return scrollTo(0, to)
   const screens = Math.abs(to - scrollY) / innerHeight
-  const duration = sectionLink ? Math.min(0.68, 0.36 + screens * 0.05) : 1.3
+  const duration = sectionLink ? Math.min(1.15, 0.58 + screens * 0.075) : 1.3
   const moving = animate(scrollY, to, {
     duration,
-    ease: sectionLink ? [0.28, 0.36, 0.24, 1] : [0.65, 0, 0.2, 1],
+    ease: sectionLink ? [0.36, 0.12, 0.35, 1] : [0.65, 0, 0.2, 1],
     onUpdate: (y) => scrollTo({ top: y, behavior: "instant" }),
     onComplete: () => over(),
   })
