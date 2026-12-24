@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 type SplitMode = "word" | "char";
 
 export interface TextRevealProps {
-  /** Text to reveal. A word that starts with * is drawn in the accent colour. Pass an array to put each string on its own line. */
+  /** Text to reveal. Pass an array to put each string on its own line. */
   text: string | readonly string[];
   /** Element to render as the root. Default: "span" */
   as?: ElementType;
@@ -96,11 +96,11 @@ export function TextReveal({
           const unitKey = `${unit}-${unitCount}`;
           const initial = reduce
             ? { opacity: 0 }
-            : (blur ? { y: yOffset, opacity: 0, filter: `blur(${blur}px)` } : { y: yOffset, opacity: 0 });
+            : { y: yOffset, opacity: 0, filter: `blur(${blur}px)` };
           const animate = shouldAnimate
             ? reduce
               ? { opacity: 1 }
-              : (blur ? { y: 0, opacity: 1, filter: "blur(0px)" } : { y: 0, opacity: 1 })
+              : { y: 0, opacity: 1, filter: "blur(0px)" }
             : initial;
           const transition: Transition = reduce
             ? { opacity: { duration: 0.25, ease: EASE_OUT, delay: d * 0.3 } }
@@ -118,9 +118,9 @@ export function TextReveal({
               // `whitespace-pre` is load-bearing: a unit's trailing space is
               // inside an inline-block and would otherwise collapse to zero
               // width, running every word together.
-              className={cn("inline-block whitespace-pre will-change-transform", unit.startsWith("*") && "accent")}
+              className="inline-block whitespace-pre will-change-transform"
             >
-              {unit.replace(/^\*/, "")}
+              {unit}
             </motion.span>
           );
         };

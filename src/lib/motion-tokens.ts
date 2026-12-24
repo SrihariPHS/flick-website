@@ -49,11 +49,11 @@ export const motionTransitions = {
   } as Transition,
 
   // Responsive bounce physics (for magnetic pull return, toasts stack)
-  // Slightly underdamped for that tiny satisfying overshoot.
+  // Critically damped here: no overshoot.
   springResponsive: {
     type: "spring",
-    stiffness: 320,
-    damping: 24,
+    stiffness: 260,
+    damping: 28,
     mass: 0.7,
   } as Transition,
 
@@ -62,7 +62,7 @@ export const motionTransitions = {
   springSoft: {
     type: "spring",
     stiffness: 150,
-    damping: 22,
+    damping: 24,
     mass: 0.9,
   } as Transition,
 

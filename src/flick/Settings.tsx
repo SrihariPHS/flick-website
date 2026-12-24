@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { AudioLines, Bookmark, Brain, CircleCheck, Clock, EyeOff, Hand, Info, MousePointerClick, Search, Settings as Gear, Trash2, X } from "lucide-react"
 import { Switch } from "@/components/motion/switch"
-import { goTo } from "@/page"
 import { onWindows, still } from "@/platform"
 import { glide, Segments, Slider } from "@/ui/Controls"
 import { id, set, shut, useFlick, type Fact, type State, type Tab } from "./store"
@@ -38,7 +37,7 @@ function General() {
     <b className="text-[14px] font-semibold">Keyboard</b>
     <div className="flex flex-col gap-2 text-[13px]">{[["Ask Flick, or put it away", keys.ask], ["Start or end a call", keys.call], ...(keys.stop ? [["Stop everything", keys.stop]] : []), ["Send, or a new line", "↩ or ⇧ ↩"], ["Close", "esc"]].map(([a, b]) => <div key={a} className="flex items-center justify-between gap-3"><span className="text-ink/70">{a}</span><kbd className="rounded-[6px] bg-signal/[0.14] px-2 py-0.5 font-sans text-[12px] font-semibold">{b}</kbd></div>)}</div>
     <Line />
-    <Row title="Welcome guide"><Btn onClick={() => { shut("settings"); goTo("learn") }}>Open</Btn></Row>
+    <Row title="Welcome guide"><Btn onClick={() => { shut("settings"); document.querySelector("#learn")?.scrollIntoView({ behavior: "smooth" }) }}>Open</Btn></Row>
   </>
 }
 

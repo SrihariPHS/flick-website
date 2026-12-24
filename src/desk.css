@@ -1,0 +1,47 @@
+/* The practice computer and Flick's own pill, to the app's measurements. All flat colour, nothing see-through, so it stays quick. */
+.desk { color: var(--ink); font-size: 16px; }
+:where(.app, .slab, .settings) { isolation: isolate; } @layer components { .app, .slab, .settings { position: relative; } }
+.app, .slab, .settings, .menu { background: #f1f8ff; }
+.app .settings { background: none; }
+.desk .app { background: #e6f3ff; } .desk [data-near="true"].app, .desk [data-front="true"] .app { background: #f4faff; }
+.dock { background: rgb(240 249 255 / .55) !important; } .bar { background: rgb(255 255 255 / .62); }
+.pill { width: 408px; max-width: 100%; font-family: var(--font-app); border-radius: 24px; background: #fbfdff; }
+.chosen { background: #d3effe; }
+.well { background: rgb(36 70 220 / 0.1); }
+.tint { background: #3fbefb; color: #06183a; transition: background 0.3s var(--ease-out); }
+.tint:not(:disabled):hover { background: #22b1f1; }
+.solid { background: #06183a; color: #fff; transition: background 0.3s var(--ease-out); }
+.solid:hover { background: #0b4767; }
+.soft { background: rgb(36 70 220 / 0.13); transition: background 0.3s var(--ease-out), transform 0.3s var(--ease-out); }
+.soft:not(:disabled):hover { background: rgb(36 70 220 / 0.22); }
+.soft:not(:disabled):active, .press:not(:disabled):active { transform: scale(0.96); }
+.press { transition: transform 0.25s var(--ease-out), background 0.3s, opacity 0.3s; }
+.dockicon { transition: transform 0.35s var(--ease-out); }
+.dockicon:hover { transform: translateY(-4px) scale(1.06); }
+.dockicon:active { transform: scale(0.92); }
+.folder { display: block; width: 62px; height: 48px; border-radius: 4px 9px 9px 9px; background: #3ebff9; position: relative; }
+.folder::before { content: ""; position: absolute; left: 0; top: -6px; width: 26px; height: 10px; border-radius: 5px 5px 0 0; background: #22b1f1; }
+.keycap { background: #f4fbff; }
+.page h3 { font-size: 25px; line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; }
+.page p { margin-top: 16px; font-size: 15px; line-height: 1.5; }
+.page b { display: block; font-weight: 600; }
+.switch button { height: 22px; width: 38px; padding-inline: 2px; }
+.switch button[data-state="checked"] { background: #3ebff9; }
+.switch button[data-state="unchecked"] { background: rgb(36 70 220 / 0.28); }
+.switch button > div { width: 18px; height: 18px; background: #fff; }
+.switch button > div > div { width: 18px; height: 18px; }
+.aim { box-shadow: 0 0 0 2.5px #2456ff; }
+.edges { border: 3px solid #2456ff; transition: opacity 0.6s; }
+.key { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; flex: none; transition: background 0.15s, transform 0.3s var(--ease-out), opacity 0.2s; }
+button.key:not(.tint):not(:disabled):hover { background: rgb(36 70 220 / 0.16); }
+button.key:not(:disabled):active { transform: scale(0.88); }
+.choice { min-width: 64px; height: 32px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 600; transition: filter 0.15s, background 0.15s, transform 0.3s var(--ease-out); }
+.choice:not(.tint):hover { background: rgb(36 70 220 / 0.26); }
+.choice:active { transform: scale(0.95); }
+@media (max-width: 759px) { .pill .key { width: 36px; height: 36px; } .choice { height: 40px; } }
+@keyframes beat { 0%, 62%, 100% { opacity: 0.3; transform: none; } 28% { opacity: 1; transform: translateY(-2.5px); } }
+.beat { animation: beat 1.35s ease-in-out infinite; }
+@keyframes level { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+.level { animation: level 0.55s ease-in-out infinite alternate; }
+.tip { border: 0; background: #06183a; color: #fff; padding: 5px 11px; font-family: var(--font-app); }
+.solid:disabled { background: #6b8c9e; }

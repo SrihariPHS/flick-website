@@ -9,17 +9,18 @@ npm run build      # check types and build into dist/
 npm run preview    # look at the build
 ```
 
-- `src/sections/` is the page, top to bottom.
+- `src/App.tsx` is the page, top to bottom, and `src/styles.css` is how it looks.
+- `src/scene/` is the picture behind it. `rays.ts` has the shapes the forty rays make, `Scene.tsx` moves them and the big pointer as you
+  scroll, and `stage.ts` draws them and the glass. A section names its shape with `data-act` and marks where the pointer rests with `data-hand`.
 - `src/flick/` is the practice computer and the working pill, at the app's own sizes. `brain.ts` understands a few requests by itself
   and sends nothing anywhere.
-- `src/film/scenes.tsx` holds the four steps of how it works. Each is drawn from the seconds since it began, and `sections/Steps.tsx` plays them as you scroll.
-- `src/ui/Hills.tsx` draws the hills behind everything. They turn as you scroll and lean with the pointer, and only move while they are on screen.
-- `src/ui/Icons.tsx` has the pill's own symbols.
-- The look is flat colour from the app icon over real blur: no shadows, highlights, or rims on anything.
+- The look is flat colour and clear glass: no shadows, highlights or white film on anything.
 - `public/mac.txt` and `public/windows.txt` are what the install lines run. The Windows one is pinned to one release: change it with each new one.
+- `npm run check` uses the built page the way a visitor would (serve it first with `npx vite preview --port 4319`). `node scripts/share.mjs` retakes the picture shown when the link is shared.
 - The built page is on the `gh-pages` branch.
 
 ## Borrowed, with thanks
 
-- Press button and drawn ticks: [EasyUI](https://github.com/Surajmaurya1/easyui), MIT, © 2026 Suraj Maurya.
-- Dock, top bar, passing requests, tabs, tooltips, message bubbles, switch, questions, buttons, notch and moving words: [beUI](https://beui.dev).
+- Menu, press button and drawn ticks: [EasyUI](https://github.com/Surajmaurya1/easyui), MIT, © 2026 Suraj Maurya.
+- Scrolling, moving words, tabs, questions, copy button, arrow link, dock, tooltips, message bubbles and switch: [beUI](https://beui.dev).
+- Lettering: [Onest](https://github.com/googlefonts/onest), SIL Open Font License.

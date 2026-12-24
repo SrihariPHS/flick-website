@@ -1,7 +1,7 @@
 'use client';
 
 import React, { forwardRef, useState } from 'react';
-import { motion, type HTMLMotionProps } from 'framer-motion';
+import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
 import { cn } from '../../lib/utils';
 import { motionTransitions } from '../../lib/motion-tokens';
 
@@ -60,7 +60,7 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(
     ref
   ) => {
     const [isPressed, setIsPressed] = useState(false);
-    const compression = Math.min(0.06, Math.max(0.01, pressStrength));
+    const compression = pressScale(pressStrength);
 
     return (
       <motion.button
@@ -73,8 +73,8 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(
         animate={{
           // Tiny Y squash on press, then settle; a near-critical spring gives the
           // subtle overshoot without bouncing.
-          scaleX: isPressed ? 1 - compression : 1,
-          scaleY: isPressed ? 1 - compression * 1.6 : 1,
+          scaleX: isPressed ? compression.scaleX : 1,
+          scaleY: isPressed ? compression.scaleY : 1,
         }}
         transition={motionTransitions.springSnappy}
         whileTap={{ scale: 0.97 }}
@@ -97,3 +97,28 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(
 );
 
 PressButton.displayName = 'PressButton';
+
+function pressScale(strength: number) {
+  const amount = Math.min(0.06, Math.max(0.01, strength));
+  return { scaleX: 1 - amount, scaleY: 1 - amount * 1.6 };
+}
+
+// Preserve native anchor navigation and keyboard behaviour for in-page actions.
+export function PressLink({ children, className, href }: {
+  children: React.ReactNode; className?: string; href: string;
+}) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.a
+      href={href}
+      className={cn('relative inline-flex items-center justify-center font-medium select-none focus-ring', className)}
+      initial="rest"
+      whileHover="active"
+      whileFocus="active"
+      whileTap={reduce ? undefined : pressScale(0.02)}
+      transition={motionTransitions.springSnappy}
+    >
+      {children}
+    </motion.a>
+  );
+}

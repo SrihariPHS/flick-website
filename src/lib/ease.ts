@@ -1,3 +1,8 @@
+// Shared motion tokens. Easing curves mirror the CSS custom properties in
+// globals.css; springs are the canonical physics used across components.
+// On this site every spring is critically damped (damping >= 2 * sqrt(stiffness * mass)): nothing overshoots.
+// Strong custom variants - defaults like `ease-in`/`ease-out` feel weak.
+
 export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 /** Accelerating curve for things that fall (a dropped ball, a toppled block). Not for UI entrances. */
 export const EASE_IN = [0.55, 0, 1, 0.45] as const;
@@ -10,24 +15,24 @@ export const EASE_OUT_CSS = "cubic-bezier(0.16, 1, 0.3, 1)";
 /** Press feedback on buttons and other tappable surfaces. */
 export const SPRING_PRESS = {
   type: "spring",
-  stiffness: 500,
-  damping: 30,
+  stiffness: 420,
+  damping: 34,
   mass: 0.6,
 } as const;
 
-/** Playful pops - badges, checkmarks and counts that land with a small overshoot. */
+/** Playful pops - badges, checkmarks and counts that land softly. */
 export const SPRING_BOUNCE = {
   type: "spring",
-  stiffness: 480,
-  damping: 24,
+  stiffness: 300,
+  damping: 31,
   mass: 0.7,
 } as const;
 
 /** Content swaps - label/icon slots trading places inside a control. */
 export const SPRING_SWAP = {
   type: "spring",
-  stiffness: 460,
-  damping: 30,
+  stiffness: 320,
+  damping: 28,
   mass: 0.55,
 } as const;
 
@@ -42,14 +47,14 @@ export const SPRING_PANEL = {
 /** Shared-layout glides - pills, indicators and panels morphing between positions. */
 export const SPRING_LAYOUT = {
   type: "spring",
-  stiffness: 360,
-  damping: 32,
+  stiffness: 210,
+  damping: 24,
   mass: 0.6,
 } as const;
 
 /** Cursor-follow physics for decorative mouse tracking (magnetic, tilt, dock). */
 export const SPRING_MOUSE = {
-  stiffness: 200,
+  stiffness: 150,
   damping: 15,
   mass: 0.3,
 } as const;
@@ -67,5 +72,5 @@ export const SPRING_GLIDE = {
 export const SPRING_MORPH = {
   type: "spring",
   duration: 0.5,
-  bounce: 0.22,
+  bounce: 0,
 } as const;

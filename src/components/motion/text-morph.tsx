@@ -1,4 +1,5 @@
 "use client";
+// beui.dev/micro-interactions/text-morph
 
 import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -31,7 +32,7 @@ type Morph = {
 // Letters arrive one at a time and spring up into place. This spring is a
 // little looser than SPRING_SWAP on purpose: a small settle on each letter is
 // what makes the sequence read as letters landing rather than a fade.
-const SPRING_LETTER = { type: "spring", stiffness: 520, damping: 22, mass: 0.6 } as const;
+const SPRING_LETTER = { type: "spring", stiffness: 260, damping: 26, mass: 0.6 } as const;
 const STAGGER_IN = 0.035;
 // Leaving letters go faster than new ones arrive, so the exit never holds up the entry.
 const STAGGER_OUT = 0.02;
