@@ -1,6 +1,5 @@
 import { MotionConfig, motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { ArrowDownToLine } from 'lucide-react'
 import { GlassNavbar } from '@/components/easyui/glass-navbar'
 import { PressButton } from '@/components/easyui/press-button'
 import { BouncyAccordion } from '@/components/motion/bouncy-accordion'
@@ -21,7 +20,6 @@ import { NavGlass } from './NavGlass'
 import { say, Scene, tap } from './scene/Scene'
 
 const CODE = 'https://github.com/SrihariPHS/Flick'
-const RELEASE = CODE + '/releases/download'
 
 const Heading = ({ children }: { children: string }) => <TextReveal as="h2" whileInView text={children} stagger={0.05} blur={still ? 0 : 14} yOffset="30%" />
 const Get = ({ children = 'Get Flick' }: { children?: string }) => <a className="get" href="#get">{children}</a>
@@ -279,7 +277,8 @@ function Safe() {
 }
 
 /* ---------- getting it */
-const LINE = 'curl -fsSL https://flick.inkwork.studio/mac.txt | bash'
+const MAC = 'curl -fsSL https://flick.inkwork.studio/mac.txt | bash', PC = 'irm https://flick.inkwork.studio/windows.txt | iex'
+const Line = ({ line, on }: { line: string; on: boolean }) => <div className="command"><code>{line}</code><CopyButton value={line} showLabel className="copy" />{on && <Hand act="rise" size={66} className="on-copy" />}</div>
 const Way = ({ on, children }: { on: boolean; children: ReactNode }) => (
   <motion.div className="way-box glass" inert={!on} aria-hidden={!on} initial={false} animate={{ opacity: on ? 1 : 0, y: on ? 0 : 14, visibility: on ? 'visible' : 'hidden' }} transition={{ type: 'spring', duration: 0.7, bounce: 0, visibility: { delay: on ? 0 : 0.35, duration: 0 } }}>{children}</motion.div>
 )
@@ -302,15 +301,15 @@ function Start() {
         <div className="ways-boxes">
           <Way on={way === 'mac'}>
             <h3>Paste one line, and your Mac puts Flick together.</h3>
-            <div className="command"><code>{LINE}</code><CopyButton value={LINE} showLabel className="copy" />{way === 'mac' && <Hand act="rise" size={66} className="on-copy" />}</div>
-            <ol><li>Open the Terminal app on your Mac.</li><li>Paste the line and press Return.</li><li>When Flick opens, it asks for the permissions it needs.</li></ol>
-            <p className="needs">For Macs with an M-series chip and macOS 26 or later. On macOS 27.2 you can <a href={`${RELEASE}/mac-beta-3/Flick-Mac-arm64.zip`}>download the app</a> instead.</p>
+            <Line line={MAC} on={way === 'mac'} />
+            <ol><li>Open the Terminal app on your Mac.</li><li>Paste the line and press Return. If your Mac offers to install developer tools, choose Install, then paste the line again.</li><li>When Flick opens, it asks for the permissions it needs.</li></ol>
+            <p className="needs">For Macs with an M-series chip and macOS 26 or later. You can <a href={CODE + '/blob/main/install.sh'}>read what the line does</a> first.</p>
           </Way>
           <Way on={way === 'pc'}>
-            <h3>Download it, open it, and press one button.</h3>
-            <a className="get" href={`${RELEASE}/windows-native-7/Flick-Windows-x64.exe`}><ArrowDownToLine size={20} aria-hidden="true" />Download for Windows{way === 'pc' && <Hand act="rise" size={66} className="on-copy" />}</a>
-            <ol><li>Open the file and choose Install.</li><li>If Windows says it protected your PC, choose More info, then Run anyway. It says that about new apps it doesn’t know yet.</li><li>Sign in with ChatGPT, and pick an example to watch.</li></ol>
-            <p className="needs">For 64-bit Windows 10 or 11 with an Intel or AMD chip.</p>
+            <h3>Paste one line, and your PC puts Flick together.</h3>
+            <Line line={PC} on={way === 'pc'} />
+            <ol><li>Press Start, type PowerShell and press Enter.</li><li>Paste the line and press Enter.</li><li>When Flick opens, sign in with ChatGPT and pick an example to watch.</li></ol>
+            <p className="needs">For 64-bit Windows 10 or 11 with an Intel or AMD chip. You can <a href={CODE + '/blob/windows-native-7/Windows/Install.ps1'}>read what the line does</a> first.</p>
           </Way>
         </div>
       </section>
