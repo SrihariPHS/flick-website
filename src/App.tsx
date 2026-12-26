@@ -302,14 +302,14 @@ function Start() {
           <Way on={way === 'mac'}>
             <h3>Paste one line, and your Mac puts Flick together.</h3>
             <Line line={MAC} on={way === 'mac'} />
-            <ol><li>Open the Terminal app on your Mac.</li><li>Paste the line and press Return. If your Mac offers to install developer tools, choose Install, then paste the line again.</li><li>When Flick opens, it asks for the permissions it needs.</li></ol>
+            <ol><li>Open the Terminal app on your Mac.</li><li>Paste the line and press Return.</li><li>When Flick opens, it asks for the permissions it needs.</li></ol>
             <p className="needs">For Macs with an M-series chip and macOS 26 or later. You can <a href={CODE + '/blob/main/install.sh'}>read what the line does</a> first.</p>
           </Way>
           <Way on={way === 'pc'}>
             <h3>Paste one line, and your PC puts Flick together.</h3>
             <Line line={PC} on={way === 'pc'} />
             <ol><li>Press Start, type PowerShell and press Enter.</li><li>Paste the line and press Enter.</li><li>When Flick opens, sign in with ChatGPT and pick an example to watch.</li></ol>
-            <p className="needs">For 64-bit Windows 10 or 11 with an Intel or AMD chip. You can <a href={CODE + '/blob/windows-native-7/Windows/Install.ps1'}>read what the line does</a> first.</p>
+            <p className="needs">For any 64-bit PC with Windows 10 or 11: Intel, AMD or ARM. You can <a href={CODE + '/blob/main/Windows/Install.ps1'}>read what the line does</a> first.</p>
           </Way>
         </div>
       </section>

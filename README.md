@@ -15,7 +15,7 @@ npm run preview    # look at the build
 - `src/flick/` is the practice computer and the working pill, at the app's own sizes. `brain.ts` understands a few requests by itself
   and sends nothing anywhere.
 - The look is flat colour and clear glass: no shadows, highlights or white film on anything.
-- `public/mac.txt` and `public/windows.txt` are what the install lines run. The Windows one is pinned to one release: change it with each new one.
+- `public/mac.txt` and `public/windows.txt` are what the install lines run. Both follow Flick's main branch, whose `latest.txt` names the newest release.
 - `npm run check` uses the built page the way a visitor would (serve it first with `npx vite preview --port 4319`). `node scripts/share.mjs` retakes the picture shown when the link is shared.
 - The built page is on the `gh-pages` branch.
 
