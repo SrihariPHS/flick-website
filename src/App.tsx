@@ -329,7 +329,7 @@ function Start() {
             <h3>Paste one line, and your PC puts Flick together.</h3>
             <Line line={PC} on={way === 'pc'} />
             <ol><li>Press Start, type PowerShell and press Enter.</li><li>Paste the line and press Enter.</li><li>When Flick opens, sign in with ChatGPT and pick an example to watch.</li></ol>
-            <p className="needs">For any 64-bit PC with Windows 10 or 11: Intel, AMD or ARM. You can <a href={CODE + '/blob/main/Windows/Install.ps1'}>read what the line does</a> first.</p>
+            <p className="needs">For 64-bit Windows 10 or 11 with an Intel or AMD chip. You can <a href={CODE + '/blob/main/Windows/Install.ps1'}>read what the line does</a> first.</p>
           </Way>
         </div>
       </section>
