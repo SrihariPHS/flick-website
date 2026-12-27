@@ -17,6 +17,7 @@ import { get, useFlick } from '@/flick/store'
 import { clamp, onWindows, still, useClock } from '@/platform'
 import { Beats, Done, Told } from '@/ui/Pill'
 import { NavGlass } from './NavGlass'
+import { results } from './results'
 import { say, Scene, tap } from './scene/Scene'
 
 const CODE = 'https://github.com/SrihariPHS/Flick'
@@ -255,8 +256,8 @@ function Safe() {
   useEffect(() => () => { say.open = false }, [])
   return (
     <section ref={box} className="safe" id="safe" data-act="gate" data-tone="night" tabIndex={-1}>
-      <motion.div className="safe-words" style={{ opacity }}><Heading>Nothing gets sent until you say yes.</Heading>
-        <ScrollReveal><p>Before Flick sends, deletes or pays for anything, it stops and shows you exactly what it’s about to do. Say no and it leaves things as they are.</p></ScrollReveal>
+      <motion.div className="safe-words" style={{ opacity }}><Heading>Nothing goes out that you didn’t ask for.</Heading>
+        <ScrollReveal><p>Tell Flick to send something and it checks who it’s for and what it says, then sends it. If you never asked for that, or it’s about to delete or pay, it stops and shows you first. Say no and it leaves things as they are.</p></ScrollReveal>
         <ScrollReveal delay={0.06}><ul className="facts"><li>It never reads what’s in a password box.</li><li>On a Mac, your voice is turned into words on the Mac itself.</li><li>You choose which apps it’s allowed to use.</li></ul></ScrollReveal></motion.div>
       <ScrollReveal className="safe-art" delay={0.08}>
         <div className="letter glass">
@@ -264,7 +265,7 @@ function Safe() {
           <p className="theirs">Are we still on for tonight?</p>
           <p className="ours" data-sent={state === 'sent' || undefined}>Yes! I’m on my way.</p>
           <div className="consent" aria-live="polite">
-            <p><TextMorph>{state === 'ask' ? 'Send this in Messages?' : state === 'sent' ? 'Sent to Maya.' : 'Left it for you to send.'}</TextMorph></p>
+            <p><TextMorph>{state === 'ask' ? 'It’s written, not sent. Send it?' : state === 'sent' ? 'Sent to Maya.' : 'Left it for you to send.'}</TextMorph></p>
             <div className="yesno" data-off={state !== 'ask' || undefined}>
               <span inert={state !== 'ask'}><button type="button" onClick={() => choose('kept')}>No</button><button type="button" className="yes" onClick={() => choose('sent')}>Yes, send it{state === 'ask' && <Hand act="gate" size={66} x={0.86} y={0.66} className="on-yes" />}</button></span>
               <button type="button" className="again" inert={state === 'ask'} onClick={() => choose('ask')}>Ask me again{state !== 'ask' && <Hand act="gate" size={66} x={0.9} y={0.66} className="on-yes" />}</button>
@@ -272,6 +273,25 @@ function Safe() {
           </div>
         </div>
       </ScrollReveal>
+    </section>
+  )
+}
+
+/* ---------- how well it does. Every number comes from test/exam in Flick's own code. */
+function Proof() {
+  const box = useRef<HTMLDivElement>(null), seen = useInView(box, { once: true, amount: 0.35 })
+  return (
+    <section className="proof" data-act="calm" data-tone="dawn">
+      <div className="proof-pane glass" ref={box}>
+        <h2 className="mid">Tested on jobs it had never seen</h2>
+        <p className="proof-say">{results.jobs} everyday jobs on made-up websites, from changing a table booking to finding a cost in a tax return. Flick and TerpPilot, another free helper, got the same jobs on the same Mac, each with the Claude models it comes set up with. Where both got it right, Flick took about a third less time.</p>
+        <div className="proof-rows">{results.who.map((w) => (
+          <div key={w.name} className="proof-row" data-ours={w.name === 'Flick' || undefined}>
+            <p><b>{w.name}</b><span>{w.right} of {w.of} right</span></p>
+            <div className="field" role="img" aria-label={`${w.name} got ${w.right} of ${w.of} right`}>{Array.from({ length: w.of }, (_, i) => <i key={i} data-on={(i < w.right && (seen || still)) || undefined} style={{ transitionDelay: `${still ? 0 : i * 9}ms` }} />)}</div>
+          </div>))}</div>
+        <p className="needs">{results.note} <a href={CODE + results.more}>See every result</a>.</p>
+      </div>
     </section>
   )
 }
@@ -313,6 +333,7 @@ function Start() {
           </Way>
         </div>
       </section>
+      <Proof />
       <section className="ask-more" data-act="calm" data-tone="dawn">
         <div className="asks glass"><h2 className="mid">Things people ask</h2>
           <BouncyAccordion className="questions" collapsible={false} defaultValue="0" items={questions.map(([title, description], i) => ({ id: String(i), title, description }))} classNames={{ item: 'q-item', trigger: 'q-trigger', title: 'q-title', chevron: 'q-chevron', description: 'q-text' }} /></div>
