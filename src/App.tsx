@@ -283,7 +283,7 @@ const Way = ({ on, children }: { on: boolean; children: ReactNode }) => (
   <motion.div className="way-box glass" inert={!on} aria-hidden={!on} initial={false} animate={{ opacity: on ? 1 : 0, y: on ? 0 : 14, visibility: on ? 'visible' : 'hidden' }} transition={{ type: 'spring', duration: 0.7, bounce: 0, visibility: { delay: on ? 0 : 0.35, duration: 0 } }}>{children}</motion.div>
 )
 const questions = [
-  ['What do I need?', 'A ChatGPT account. On a PC, setup fetches everything else for you. On a Mac you’ll also need Codex, a small free tool from OpenAI that Flick talks through. If you’d rather use Claude, Flick works with that too.'],
+  ['What do I need?', 'A ChatGPT account. Setup fetches everything else for you. If you’d rather use Claude, Flick works with that too.'],
   ['Does it cost anything?', 'Flick is free. The thinking is done by your own ChatGPT or Claude account, so it counts towards whatever limits your plan has.'],
   ['What does Flick see?', 'The words you say or type, and the window it’s working in. Those go to ChatGPT or Claude so it can decide what to do. It skips password boxes, and private mode keeps nothing afterwards.'],
   ['Can it get things wrong?', 'Yes. This is an early version, and it can mishear you or miss a step. Start with jobs you can undo, and have a quick look when it says it’s finished.'],
