@@ -303,7 +303,7 @@ function Start() {
             <h3>Paste one line, and your Mac puts Flick together.</h3>
             <Line line={MAC} on={way === 'mac'} />
             <ol><li>Open the Terminal app on your Mac.</li><li>Paste the line and press Return.</li><li>When Flick opens, it asks for the permissions it needs.</li></ol>
-            <p className="needs">For Macs with an M-series chip and macOS 26 or later. You can <a href={CODE + '/blob/main/install.sh'}>read what the line does</a> first.</p>
+            <p className="needs">For Macs with an M-series chip and macOS 26 or later. The line builds Flick on your own Mac. If Apple’s developer tools aren’t there yet, their installer opens: finish it, then paste the line again. You can <a href={CODE + '/blob/main/install.sh'}>read what the line does</a> first.</p>
           </Way>
           <Way on={way === 'pc'}>
             <h3>Paste one line, and your PC puts Flick together.</h3>
