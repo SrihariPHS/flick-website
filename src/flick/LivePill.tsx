@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { AppWindow, Camera, Clipboard, Clock, Copy, Eye, FileText, Layers, List, Paperclip, Phone, Pin, Plus, Settings, SquarePen, TextCursor, X } from "lucide-react"
 import { Ask, Asking, Bars, Beats, Done, Fold, Head, Held, PauseKey, StopKey, Told } from "@/ui/Pill"
-import { Filling } from "@/ui/Controls"
 import { HangUpIcon, MicIcon, MicOffIcon, SendIcon } from "@/ui/Icons"
 import { Morph } from "@/ui/Morph"
 import { onWindows, still } from "@/platform"
 import { allow, appName, close, endCall, hide, newChat, pause, resume, run, startCall, stop } from "./brain"
 import { brief, front, set, underway, useFlick } from "./store"
 import { Menu, type Entry, type Where } from "./Menu"
+import { Textarea } from "@/components/easyui/textarea"
+import { Button } from "@/components/motion/button/base"
 
 export const keys = onWindows ? { ask: "Ctrl Alt →", call: "Ctrl Alt .", stop: "", settings: "" } : { ask: "⌘ →", call: "⌘ .", stop: "⌃ ⌥ →", settings: "⌘," }
 const Part = ({ children, className }: { children: React.ReactNode; className?: string }) => (
@@ -21,7 +22,7 @@ const Timer = ({ from }: { from: number }) => {
   return <span className="mr-1.5 text-[12px] font-medium tabular-nums text-ink/70">{Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</span>
 }
 const Chip = ({ icon, text, remove, onRemove }: { icon: React.ReactNode; text: string; remove: string; onRemove: () => void }) => (
-  <span className="flex h-[30px] items-center gap-1.5 rounded-[9px] bg-signal/[0.14] pl-2.5 pr-1 text-[12px] font-medium">{icon}<span className="max-w-[150px] truncate">{text}</span><button type="button" aria-label={remove} onClick={onRemove} className="grid size-6 place-items-center text-ink/65"><X size={11} strokeWidth={3} /></button></span>
+  <span className="flex h-[30px] items-center gap-1.5 rounded-[9px] bg-signal/[0.14] pl-2.5 pr-1 text-[12px] font-medium">{icon}<span className="max-w-[150px] truncate">{text}</span><Button variant="bare" size="bare" aria-label={remove} onClick={onRemove} className="grid size-6 place-items-center text-ink/65"><X size={11} strokeWidth={3} /></Button></span>
 )
 
 /** The pill itself, working: type, talk, pause, stop, fold, attach, right-click. */
@@ -100,8 +101,8 @@ export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElemen
                         {s.busy && !s.access && <PauseKey paused={s.paused} onClick={() => { onUse?.(); if (s.paused) resume(); else pause() }} />}
                         {s.busy && <StopKey onClick={() => { onUse?.(); stop() }} />}
                         {s.call > 0 && <>
-                          <button type="button" className={`key ${s.muted ? "!bg-[#ff9500]" : "bg-signal/17"}`} aria-label={s.muted ? "Unmute" : "Mute"} onClick={() => set({ muted: !s.muted })}>{s.muted ? <MicOffIcon size={18} /> : <MicIcon size={16} />}</button>
-                          <button type="button" className="key !w-10 !bg-[#ff383c] text-white" aria-label="End call" onClick={endCall}><HangUpIcon size={20} /></button>
+                          <Button variant="bare" size="bare" className={`key ${s.muted ? "!bg-[#ff9500]" : "bg-signal/17"}`} aria-label={s.muted ? "Unmute" : "Mute"} onClick={() => set({ muted: !s.muted })}>{s.muted ? <MicOffIcon size={18} /> : <MicIcon size={16} />}</Button>
+                          <Button variant="bare" size="bare" className="key !w-10 !bg-[#e32130] text-white" aria-label="End call" onClick={endCall}><HangUpIcon size={20} /></Button>
                         </>}
                       </Head>
                     </div>
@@ -121,24 +122,24 @@ export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElemen
                           {s.background && <Chip icon={<Layers size={12} />} text="In the background" remove="Run normally" onRemove={() => set({ background: false })} />}
                         </div>}
                         {(s.hint || s.learned > 0) && <div className="flex items-center gap-2 pl-1.5 text-[12px] font-medium text-ink/70"><span className="flex-1">{s.hint || "Saved to memory"}</span>
-                          {!s.hint && <button type="button" className="min-h-6 font-semibold text-signal" onClick={() => set((v) => ({ facts: v.facts.filter((f) => f.id !== v.learned), learned: 0, reply: "Forgotten.", outcome: "done" }))}>Undo</button>}
-                          <button type="button" aria-label="Clear message" className="grid size-6 place-items-center" onClick={() => set({ hint: "", learned: 0 })}><X size={11} strokeWidth={3} /></button></div>}
+                          {!s.hint && <Button variant="bare" size="bare" className="min-h-6 font-semibold text-signal" onClick={() => set((v) => ({ facts: v.facts.filter((f) => f.id !== v.learned), learned: 0, reply: "Forgotten.", outcome: "done" }))}>Undo</Button>}
+                          <Button variant="bare" size="bare" aria-label="Clear message" className="grid size-6 place-items-center" onClick={() => set({ hint: "", learned: 0 })}><X size={11} strokeWidth={3} /></Button></div>}
                       </div>
                     )}
-                    <form className="flex min-h-12 items-end gap-1 p-2" onSubmit={(e) => { e.preventDefault(); send() }}>
-                      <button type="button" className="key" aria-label="Add to request" aria-haspopup="menu" onClick={open("add")}><span className="grid place-items-center *:col-start-1 *:row-start-1"><Plus size={18} strokeWidth={2.4} className="transition-opacity duration-200" style={{ opacity: confirming ? 0 : 1 }} /><span className="transition-opacity duration-200" style={{ opacity: confirming ? 1 : 0 }}><Done stopped={s.outcome === "stopped"} /></span></span></button>
+                    <form className="flex min-h-[42px] items-end gap-1 px-2 py-[5px]" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setWriting(false) }} onSubmit={(e) => { e.preventDefault(); send() }}>
+                      <Button variant="bare" size="bare" className="key" aria-label="Add to request" aria-haspopup="menu" onClick={open("add")}><span className="grid place-items-center *:col-start-1 *:row-start-1"><Paperclip size={16} strokeWidth={2.4} className="transition-opacity duration-200" style={{ opacity: confirming ? 0 : 1 }} /><span className="transition-opacity duration-200" style={{ opacity: confirming ? 1 : 0 }}><Done stopped={s.outcome === "stopped"} /></span></span></Button>
                       <span className="relative flex min-h-8 min-w-0 flex-1 items-center">
-                        <textarea ref={input} rows={1} value={s.draft} onChange={(e) => { onUse?.(); set({ draft: e.target.value }) }} onFocus={() => setWriting(true)} onBlur={() => setWriting(false)} aria-label="Ask Flick"
+                        <Textarea ref={input} rows={1} value={s.draft} onChange={(e) => { onUse?.(); set({ draft: e.target.value }) }} onFocus={() => setWriting(true)} aria-label="Ask Flick"
                           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send() } }} enterKeyHint="send" spellCheck={false}
                           placeholder={confirming || offer ? "" : s.background ? "Name the app and task…" : s.busy ? "Add to this task…" : s.call ? "Type a message…" : s.reply ? "Ask a follow-up…" : "Ask Flick…"}
-                          className="block max-h-[150px] w-full resize-none bg-transparent px-1 py-[5px] text-[16px] leading-[22px] placeholder:text-ink/60 md:text-[15px]" style={{ fieldSizing: "content" } as React.CSSProperties} />
+                          className="block max-h-[150px] min-h-0 w-full resize-none rounded-none border-0 bg-transparent focus:bg-transparent focus-visible:ring-0 px-1 py-[5px] text-[16px] leading-[22px] placeholder:text-ink/60 md:text-[15px]" style={{ fieldSizing: "content" } as React.CSSProperties} />
                         {confirming && <span className="pointer-events-none absolute inset-0 flex items-center truncate px-1 text-[15px] font-medium">{s.reply}</span>}
                         <AnimatePresence initial={false}>{offer && <motion.span key={offer.text} aria-hidden className="pointer-events-none absolute inset-0 flex items-center px-1 text-[15px] text-ink/70" initial={{ opacity: 0, filter: "blur(5px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={{ opacity: 0, filter: "blur(5px)", transition: { duration: 0.15 } }} transition={{ duration: 0.45 }}><span className="truncate">“{offer.text}”</span></motion.span>}</AnimatePresence>
                       </span>
-                      {offer && <button type="button" onClick={offer.go} aria-label={`Ask Flick: ${offer.text}`} className="soft flex h-8 shrink-0 items-center gap-2 rounded-full px-3 text-[13px] font-semibold max-md:h-9">Try it{offer.playing && <Filling on t={offer.t} className="!w-6" />}</button>}
-                      {s.draft.trim() || s.attached || s.pinned || under ? <button className="key tint disabled:opacity-40" disabled={!s.draft.trim() && !s.attached && !s.pinned} aria-label="Send"><SendIcon size={18} /></button>
-                        : <button type="button" className="key" aria-label="Talk hands-free" title={`Talk hands-free${keys.call ? " · " + keys.call : ""}`} onClick={() => { onUse?.(); startCall() }}><MicIcon size={18} /></button>}
-                      <button type="button" className="key" aria-label={under ? "Close typing" : "Close Flick"} onClick={() => { onUse?.(); close() }}><X size={16} strokeWidth={2.6} /></button>
+                      {offer && <Button variant="bare" size="bare" onClick={offer.go} aria-label={`Ask Flick: ${offer.text}`} className="soft flex h-8 shrink-0 items-center gap-2 rounded-full px-3 text-[13px] font-semibold max-md:h-9">Try it</Button>}
+                      {s.draft.trim() || s.attached || s.pinned || under ? <Button variant="bare" size="bare" type="submit" className="key tint disabled:opacity-40" disabled={!s.draft.trim() && !s.attached && !s.pinned} aria-label="Send"><SendIcon size={18} /></Button>
+                        : !offer && <Button variant="bare" size="bare" className="key" aria-label="Talk hands-free" title={`Talk hands-free${keys.call ? " · " + keys.call : ""}`} onClick={() => { onUse?.(); startCall() }}><MicIcon size={18} /></Button>}
+                      <Button variant="bare" size="bare" className="key" aria-label={under ? "Close typing" : "Close Flick"} onClick={() => { onUse?.(); close() }}><X size={16} strokeWidth={2.6} /></Button>
                     </form>
                   </Part>
                 )}
@@ -147,6 +148,7 @@ export function LivePill({ within, onUse, idea }: { within: RefObject<HTMLElemen
           </motion.div>
         )}
       </AnimatePresence>
+      {s.shown && <Button variant="bare" size="bare" className="another pointer-events-auto" aria-label="Start a new chat" title="Start a new chat" disabled={s.busy} onClick={() => { onUse?.(); newChat() }}><Plus size={17} strokeWidth={2.5} /></Button>}
       <input ref={file} type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) set({ attached: f.name }); e.target.value = ""; write() }} />
       <Menu at={menu?.at ?? null} label={menu?.which === "add" ? "Add to request" : "Flick"} items={menu?.which === "more" ? more : adding} onClose={shutMenu} />
       <span aria-live="polite" className="sr-only">{s.access || (s.busy ? "" : s.reply)}</span>

@@ -20,7 +20,7 @@ export const id = () => ++last
 
 const start = {
   // The practice computer
-  open: ["calendar", "messages", "notes"] as App[], // the last one is in front
+  open: ["calendar"] as App[], // the last one is in front
   list: "Trip",
   lists: { Groceries: [{ id: 1, text: "Eggs" }, { id: 2, text: "Bread" }, { id: 14, text: "Tomatoes", done: true }], Trip: [{ id: 3, text: "Sleeping bags", done: true }, { id: 4, text: "Big tent" }, { id: 5, text: "Water bottles" }] } as Record<string, Item[]>,
   field: "",

@@ -3,9 +3,13 @@ import { AnimatePresence, motion } from "motion/react"
 import { AudioLines, Bookmark, Brain, CircleCheck, Clock, EyeOff, Hand, Info, MousePointerClick, Search, Settings as Gear, Trash2, X } from "lucide-react"
 import { Switch } from "@/components/motion/switch"
 import { onWindows, still } from "@/platform"
-import { glide, Segments, Slider } from "@/ui/Controls"
+import { glide, Segments } from "@/ui/Controls"
 import { id, set, shut, useFlick, type Fact, type State, type Tab } from "./store"
 import { keys } from "./LivePill"
+import { Input } from "@/components/motion/input"
+import { RangeSlider } from "@/components/motion/range-slider"
+import { Textarea } from "@/components/easyui/textarea"
+import { Button } from "@/components/motion/button/base"
 
 /* Flick's own Settings window (Settings.swift and Calls.swift), working on the page's shared Flick. */
 
@@ -20,7 +24,8 @@ const Row = ({ title, about, children, beta }: { title: string; about?: string; 
 )
 type Flag = { [K in keyof State]: State[K] extends boolean ? K : never }[keyof State]
 const Line = () => <i className="block h-px shrink-0 bg-signal/17" />
-const Btn = ({ children, onClick, off }: { children: ReactNode; onClick?: () => void; off?: boolean }) => <button type="button" disabled={off} onClick={onClick} className="soft min-h-7 rounded-full px-3.5 text-[13px] font-medium disabled:opacity-40 max-md:min-h-9">{children}</button>
+const Btn = ({ children, onClick, off }: { children: ReactNode; onClick?: () => void; off?: boolean }) => <Button variant="bare" size="bare" disabled={off} onClick={onClick} className="soft min-h-7 rounded-full px-3.5 text-[13px] font-medium disabled:opacity-40 max-md:min-h-9">{children}</Button>
+const field_ = { field: "h-8 border-0 bg-signal/[0.10] max-md:h-10", input: "px-3 text-[16px] md:text-[13px]" }
 const box = "w-full rounded-[14px] bg-signal/[0.14] px-3.5 text-[16px] md:text-[13px] placeholder:text-ink/55"
 const Nothing = ({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) => <div className="grid h-full min-h-[180px] place-content-center justify-items-center gap-1.5 text-center"><span className="text-ink/45">{icon}</span><b className="text-[15px] font-semibold">{title}</b><p className="max-w-[24em] text-[12.5px] text-ink/70">{children}</p></div>
 
@@ -50,12 +55,12 @@ function Intelligence() {
     {s.claude
       ? <Row title="Model" about={`${{ Sonnet: "Quick to start and strong at using the screen.", Opus: "Best for hard, long tasks. Slower.", Haiku: "Lightest. For simple steps." }[s.claudeModel]} Uses your Claude plan.`}><Segments label="Model" off={locked} value={s.claudeModel} of={["Sonnet", "Opus", "Haiku"]} onChange={(claudeModel) => set({ claudeModel })} /></Row>
       : <Row title="Speed" about={s.fast ? "Fast uses more of your allowance." : "Uses your Codex plan and its default model."}><Segments label="Speed" off={locked} value={s.fast ? "Fast" : "Normal"} of={["Normal", "Fast"]} onChange={(v) => set({ fast: v === "Fast" })} /></Row>}
-    <Row title="Thinking"><div className={`flex items-center gap-2.5 ${locked ? "pointer-events-none opacity-45" : ""}`}><span className="w-[150px]"><Slider label="Thinking" value={s.effort} max={4} text={efforts[s.effort]} onChange={(effort) => set({ effort })} /></span><span className="w-[68px] text-right text-[13px]">{efforts[s.effort]}</span></div></Row>
+    <Row title="Thinking"><div className={`flex items-center gap-2.5 ${locked ? "pointer-events-none opacity-45" : ""}`}><span className="w-[150px]"><RangeSlider aria-label="Thinking" value={s.effort} max={4} formatValueText={(v) => efforts[v]} onValueChange={(effort) => set({ effort })} /></span><span className="w-[68px] text-right text-[13px]">{efforts[s.effort]}</span></div></Row>
     {locked && <p className="text-[12px] text-ink/70">Finish the current task or call to change the model.</p>}
     <Toggle title="Think longer when trying again" of="adaptive" />
     <Line />
     <div><b className="text-[14px] font-medium">Standing instructions</b>
-      <textarea rows={3} value={s.notes} disabled={s.private} onChange={(e) => set({ notes: e.target.value })} aria-label="Standing instructions" placeholder="For example, keep answers short" className={`${box} mt-2 resize-none py-2`} />
+      <Textarea rows={3} value={s.notes} disabled={s.private} onChange={(e) => set({ notes: e.target.value })} aria-label="Standing instructions" placeholder="For example, keep answers short" className={`${box} mt-2 min-h-0 resize-none py-2`} />
       <p className="mt-1.5 text-[12px] text-ink/70">Included with every request.</p></div>
   </>
 }
@@ -117,14 +122,14 @@ function Memory() {
     <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); save() }}>
       <Segments label="Type" value={kind} of={["Note", "Procedure", "Shortcut"]} onChange={setKind} />
       <div className="flex gap-2">
-        {cut && <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Name" placeholder="Name" className={`${box} h-8 max-w-[92px] max-md:h-10`} />}
-        <input ref={field} value={text} onChange={(e) => setText(e.target.value)} aria-label="What to remember" placeholder={cut ? "Open Calendar and play music" : "What should Flick remember?"} className={`${box} h-8 min-w-0 max-md:h-10`} />
-        <button disabled={!ok} className="tint min-h-8 shrink-0 rounded-full px-4 text-[13px] font-semibold disabled:opacity-40">{editing ? "Update" : "Save"}</button>
+        {cut && <Input value={name} onChange={setName} aria-label="Name" placeholder="Name" className="w-[92px] shrink-0" classNames={field_} />}
+        <Input ref={field} value={text} onChange={setText} aria-label="What to remember" placeholder={cut ? "Open Calendar and play music" : "What should Flick remember?"} className="min-w-0 flex-1" classNames={field_} />
+        <Button variant="bare" size="bare" type="submit" disabled={!ok} className="tint min-h-8 shrink-0 rounded-full px-4 text-[13px] font-semibold disabled:opacity-40">{editing ? "Update" : "Save"}</Button>
       </div>
     </form>
     <div className="flex items-center gap-2.5">
-      <label className="relative w-[170px]"><Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink/55" /><input value={find} onChange={(e) => setFind(e.target.value)} aria-label="Search memories" placeholder="Search" className={`${box} h-7 !pl-7 max-md:h-9`} /></label>
-      <span className="ml-auto text-[12px] text-ink/70">{gone ? <button type="button" className="min-h-7 font-semibold text-line" onClick={() => { set((v) => ({ facts: [gone, ...v.facts] })); setGone(undefined) }}>Undo removal</button> : `${s.facts.length} saved`}</span>
+      <Input value={find} onChange={setFind} aria-label="Search memories" placeholder="Search" leftIcon={<Search />} className="w-[170px]" classNames={{ ...field_, input: "pl-8 text-[16px] md:text-[13px]", leftIcon: "left-2.5 [&_svg]:size-3.5" }} />
+      <span className="ml-auto text-[12px] text-ink/70">{gone ? <Button variant="bare" size="bare" className="min-h-7 font-semibold text-line" onClick={() => { set((v) => ({ facts: [gone, ...v.facts] })); setGone(undefined) }}>Undo removal</Button> : `${s.facts.length} saved`}</span>
     </div>
     {!list.length ? <Nothing icon={<Bookmark size={26} />} title={find ? "No matches" : "No saved memories"}>{find ? "Try another word." : "Say “remember that…”, or add one above."}</Nothing> : (
       <div className="-mt-1">
@@ -134,7 +139,7 @@ function Memory() {
               <div className="flex items-start gap-2 border-b border-signal/15 py-2.5">
                 <div className="min-w-0 flex-1"><p className="text-[13px] font-medium leading-snug [overflow-wrap:anywhere]">{f.text}</p><p className="mt-0.5 text-[11.5px] text-ink/70">{f.name ? `Say “Run ${f.name}” · ` : ""}{f.scope} · {f.kind}</p></div>
                 <Btn onClick={() => { setKind(f.kind); setText(f.text); setName(f.name ?? ""); setEditing(f.id); field.current?.focus({ preventScroll: true }) }}>Edit</Btn>
-                <button type="button" aria-label={`Forget “${f.text}”`} className="soft grid size-7 place-items-center rounded-full max-md:size-9" onClick={() => { set((v) => ({ facts: v.facts.filter((x) => x.id !== f.id) })); setGone(f); if (editing === f.id) { setEditing(0); setText("") } }}><Trash2 size={14} /></button>
+                <Button variant="bare" size="bare" aria-label={`Forget “${f.text}”`} className="soft grid size-7 place-items-center rounded-full max-md:size-9" onClick={() => { set((v) => ({ facts: v.facts.filter((x) => x.id !== f.id) })); setGone(f); if (editing === f.id) { setEditing(0); setText("") } }}><Trash2 size={14} /></Button>
               </div>
             </motion.div>
           ))}
@@ -193,18 +198,18 @@ export function SettingsWindow({ tab, onTab, onClose }: { tab: Tab; onTab: (t: T
             {tabs.map(([t, I], i) => {
               const on = t === tab
               return (
-                <button key={t} type="button" role="tab" aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => onTab(t)}
+                <Button variant="bare" size="bare" key={t} role="tab" aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => onTab(t)}
                   onKeyDown={(e) => { const by = /Down|Right/.test(e.key) ? 1 : /Up|Left/.test(e.key) ? -1 : 0; if (!by || !e.key.startsWith("Arrow")) return; e.preventDefault(); const n = (i + by + tabs.length) % tabs.length; onTab(tabs[n][0]); (e.currentTarget.parentElement!.children[n] as HTMLElement).focus({ preventScroll: true }) }}
                   className={`relative flex h-8 shrink-0 items-center gap-2.5 rounded-full px-2.5 text-[13px] font-medium transition-colors duration-200 @max-[560px]:h-9 ${on ? "" : "hover:bg-signal/[0.12]"}`}>
                   {on && <motion.i layoutId={glider} transition={glide} className="absolute inset-0 rounded-full bg-signal/[0.19]" />}
                   <I size={15} strokeWidth={2.1} className={`relative w-[18px] transition-colors duration-200 ${on ? "text-line" : "text-ink/60"}`} /><span className="relative whitespace-nowrap">{t}</span>
-                </button>
+                </Button>
               )
             })}
           </div>
         </div>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col pb-3 pl-[22px] pr-3 pt-3.5 @max-[560px]:pl-4 @max-[560px]:pt-1">
-          <div className="flex h-9 shrink-0 items-center justify-between"><h3 className="text-[19px] font-semibold tracking-[-0.02em]">{tab}</h3>{onClose && <button type="button" className="key" aria-label="Close settings" data-at="close-settings" onClick={onClose}><X size={16} strokeWidth={2.6} /></button>}</div>
+          <div className="flex h-9 shrink-0 items-center justify-between"><h3 className="text-[19px] font-semibold tracking-[-0.02em]">{tab}</h3>{onClose && <Button variant="bare" size="bare" className="key" aria-label="Close settings" data-at="close-settings" onClick={onClose}><X size={16} strokeWidth={2.6} /></Button>}</div>
           <div className="relative min-h-0 flex-1">
             <AnimatePresence initial={false}>
               <motion.div key={tab} role="tabpanel" aria-label={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} className="absolute inset-0 flex flex-col gap-4 overflow-y-auto overscroll-contain pb-2 pr-3 pt-3 [scrollbar-width:thin] *:shrink-0" data-lenis-prevent={onClose ? "" : undefined}><Page tab={tab} /></motion.div>

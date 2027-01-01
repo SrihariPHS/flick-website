@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { ChevronUp, CircleCheck, CircleHelp, CircleStop, MessageCircle } from "lucide-react"
 import { HandIcon, HangUpIcon, MicIcon, PauseIcon, PlayIcon, StopIcon } from "@/ui/Icons"
 import { TextMorph } from "@/components/motion/text-morph"
+import { Button } from "@/components/motion/button/base"
 
 /* Flick's pill, part by part, at the app's own sizes and colours (Pill.swift, Activity.swift). */
 
@@ -18,7 +19,7 @@ export const Bars = ({ on, color = "bg-signal" }: { on: boolean; color?: string 
   </span>
 )
 const mark = "mx-auto shrink-0 text-signal"
-export const Done = ({ stopped }: { stopped?: boolean }) => <span className="grid size-6 shrink-0 place-items-center">{stopped ? <CircleStop aria-hidden size={19} className="text-ink/55" strokeWidth={2.4} /> : <CircleCheck aria-hidden size={19} className={mark} fill="currentColor" stroke="#fff" strokeWidth={2.5} />}</span>
+export const Done = ({ stopped }: { stopped?: boolean }) => <span className="grid size-6 shrink-0 place-items-center">{stopped ? <CircleStop aria-hidden size={19} className="text-ink/55" strokeWidth={2.4} /> : <CircleCheck aria-hidden size={19} className={mark} fill="currentColor" stroke="#1d2630" strokeWidth={2.5} />}</span>
 /** It said something, or is waiting for you to. */
 export const Told = ({ ask }: { ask?: boolean }) => <span className="grid size-6 shrink-0 place-items-center">{ask ? <CircleHelp aria-hidden size={19} className={mark} strokeWidth={2.4} /> : <MessageCircle aria-hidden size={17} className={mark} fill="currentColor" strokeWidth={1} />}</span>
 export const Asking = () => <span className="grid size-6 shrink-0 place-items-center"><span className={mark}><HandIcon size={20} /></span></span>
@@ -26,7 +27,7 @@ export const Held = () => <span className="grid size-6 shrink-0 place-items-cent
 
 export function Head({ mark, title, note, children }: { mark: ReactNode; title: string; note?: string; children?: ReactNode }) {
   return (
-    <div className="flex h-12 items-center gap-2.5 pl-3.5 pr-2">
+    <div className="flex h-[42px] items-center gap-2.5 pl-3.5 pr-2">
       {mark}
       <div className="min-w-0 flex-1 leading-[1.25]">
         <div className="truncate text-[14px] font-semibold"><TextMorph>{title}</TextMorph></div>
@@ -37,15 +38,15 @@ export function Head({ mark, title, note, children }: { mark: ReactNode; title: 
   )
 }
 export const Fold = ({ folded, onClick }: { folded: boolean; onClick: () => void }) => (
-  <button type="button" className="key" onClick={onClick} aria-expanded={!folded} aria-label={folded ? "Show reply" : "Hide reply"}><ChevronUp size={16} strokeWidth={2.6} className="transition-transform duration-500" style={{ transform: folded ? "rotate(180deg)" : undefined }} /></button>
+  <Button variant="bare" size="bare" className="key" onClick={onClick} aria-expanded={!folded} aria-label={folded ? "Show reply" : "Hide reply"}><ChevronUp size={16} strokeWidth={2.6} className="transition-transform duration-500" style={{ transform: folded ? "rotate(180deg)" : undefined }} /></Button>
 )
 export const PauseKey = ({ paused, onClick }: { paused: boolean; onClick?: () => void }) => (
-  <button type="button" className="key" onClick={onClick} aria-label={paused ? "Resume" : "Pause"}>
+  <Button variant="bare" size="bare" className="key" onClick={onClick} aria-label={paused ? "Resume" : "Pause"}>
     {paused ? <PlayIcon size={16} /> : <PauseIcon size={16} />}
-  </button>
+  </Button>
 )
 export const StopKey = ({ onClick, label = "Stop" }: { onClick?: () => void; label?: string }) => (
-  <button type="button" className="key" onClick={onClick} aria-label={label}><StopIcon size={16} /></button>
+  <Button variant="bare" size="bare" className="key" onClick={onClick} aria-label={label}><StopIcon size={16} /></Button>
 )
 /** The call's own buttons. In a film they are part of the picture. */
 export const CallKeys = ({ time, working }: { time: string; working?: boolean }) => (
@@ -61,8 +62,8 @@ export function Ask({ children, yes = "Always allow", onAnswer }: { children: Re
     <div className="px-4 pb-3.5 pt-0.5">
       <p className="text-[15px] font-medium leading-[1.35]">{children}</p>
       <div className="mt-3 flex justify-end gap-2">
-        <button type="button" className="choice bg-signal/[0.19]" onClick={() => onAnswer(false)}>Deny</button>
-        <button type="button" className="choice tint" onClick={() => onAnswer(true)}>{yes}</button>
+        <Button variant="bare" size="bare" className="choice bg-signal/[0.19]" onClick={() => onAnswer(false)}>Deny</Button>
+        <Button variant="bare" size="bare" className="choice tint" onClick={() => onAnswer(true)}>{yes}</Button>
       </div>
     </div>
   )

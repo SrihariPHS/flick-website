@@ -179,7 +179,7 @@ export function BouncyAccordion({
   const measure = useCallback((id: string, head: number, body: number) => {
     sizes.current.set(id, [head, body]);
     const all = [...sizes.current.values()];
-    setRoom(all.reduce((sum, [h]) => sum + h, 0) + Math.max(...all.map(([, b]) => b)) + all.length - 1);
+    setRoom(all.reduce((sum, [h]) => sum + h, 0) + Math.max(...all.map(([, b]) => b)) + all.length + 3); // a line above each, and one below the last
   }, []);
 
   return (

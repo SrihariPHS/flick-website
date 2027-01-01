@@ -3,6 +3,7 @@ import { createPortal } from "react-dom"
 import { AnimatePresence, motion } from "motion/react"
 import { Check, ChevronRight } from "lucide-react"
 import { still } from "@/platform"
+import { Button } from "@/components/motion/button/base"
 
 export type Entry = "-" | { name: string; icon?: ReactNode; keys?: string; on?: boolean; off?: boolean; act?: () => void; more?: Entry[] }
 export type Where = { x: number; y: number }
@@ -40,7 +41,7 @@ export function Menu({ at, items, onClose, label }: { at: Where | null; items: E
     const down = open === e.name
     return (
       <div key={e.name}>
-        <button type="button" role={e.on === undefined ? "menuitem" : "menuitemcheckbox"} aria-checked={e.on} aria-expanded={e.more ? down : undefined} disabled={e.off}
+        <Button variant="bare" size="bare" role={e.on === undefined ? "menuitem" : "menuitemcheckbox"} aria-checked={e.on} aria-expanded={e.more ? down : undefined} disabled={e.off}
           onClick={() => { if (e.more) return setOpen(down ? "" : e.name); onClose(); e.act?.() }}
           className={`flex min-h-8 w-full items-center gap-2.5 rounded-[8px] px-2.5 text-left text-[13.5px] outline-none transition-colors duration-150 focus:bg-blue focus:text-ink enabled:hover:bg-blue enabled:hover:text-ink disabled:opacity-40 max-md:min-h-10 ${deep ? "pl-9" : ""}`}>
           {!deep && <span className="grid size-4 place-items-center">{e.on ? <Check size={14} strokeWidth={3} /> : e.icon}</span>}
@@ -48,7 +49,7 @@ export function Menu({ at, items, onClose, label }: { at: Where | null; items: E
           {deep && e.on && <Check size={14} strokeWidth={3} />}
           {e.keys && <span className="text-[12px] opacity-60">{e.keys}</span>}
           {e.more && <ChevronRight size={14} strokeWidth={2.4} className="transition-transform duration-300" style={{ rotate: down ? "90deg" : "0deg" }} />}
-        </button>
+        </Button>
         {e.more && (
           <AnimatePresence initial={false}>
             {down && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={still ? { duration: 0 } : { type: "spring", visualDuration: 0.28, bounce: 0 }} className="overflow-hidden">{e.more.map((x, j) => row(x, j, true))}</motion.div>}
