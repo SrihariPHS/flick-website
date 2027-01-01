@@ -16,7 +16,7 @@ export function Settle() {
     const settle = () => {
       if (!roomy.matches) return
       if (Math.abs(velocity.get()) > 1.5) { wait = window.setTimeout(settle, 50); return }
-      for (const e of document.querySelectorAll('.hold, .talk, .many, #top')) {
+      for (const e of document.querySelectorAll('.hold, .talk, .many, #top, .foot')) {
         const b = e.getBoundingClientRect(), far = way > 0 ? b.top : b.bottom - innerHeight // to where it starts to hold, coming from above or from below
         if (far * way > 2 && far * way < innerHeight * 0.5) { scrollTo(scrollY + far, { duration: 0.7 + Math.abs(far) / innerHeight, easing: soft }); return }
       }

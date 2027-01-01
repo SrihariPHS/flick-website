@@ -116,6 +116,12 @@ function Messages() {
 }
 
 const hours = [8, 10, 12, 14, 16, 18, 20]
+/** The week you are really in, Monday first. */
+const today = (new Date().getDay() + 6) % 7, dates = days.map((_, i) => { const d = new Date(); d.setDate(d.getDate() - today + i); return d })
+const month = dates[today].toLocaleDateString("en", { month: "long" }), year = dates[today].getFullYear()
+/** How far down the day an hour is. */
+const down = (hour: number) => (((hour - 8) / 2 + 0.5) / 7.4) * 100
+const nowAt = new Date().getHours() + new Date().getMinutes() / 60
 const clock = (h: number) => `${h > 12 ? h - 12 : h} ${h < 12 ? "am" : "pm"}`
 function Calendar() {
   const s = useFlick()
@@ -125,22 +131,23 @@ function Calendar() {
   const shown = days.map((d, i) => [d, i] as const).slice(from, phone ? from + 3 : 7)
   const add = (day: number, hour: number) => { const n = id(); set((v) => ({ events: [...v.events, { id: n, name: "New event", day, hour, new: true }] })); choose(n) }
   return (
-    <Win app="calendar" title="This week" tools={<>
+    <Win app="calendar" title={<>{month} <span className="font-normal text-ink/55">{year}</span></>} tools={<>
       <AnimatePresence>{s.events.some((e) => e.id === chosen) && <motion.span key="bin" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}><Tool what="That deletes the event you’ve chosen." label="Delete event" onClick={() => { set((v) => ({ events: v.events.filter((e) => e.id !== chosen) })); choose(0) }}><Trash2 size={15} /></Tool></motion.span>}</AnimatePresence>
       <Tool at="event-new" what="That’s New event. It adds one to your week." label="New event" onClick={() => add(from + 2, 14)}><Plus size={17} strokeWidth={2.4} /></Tool></>}>
-      <div className="grid h-full pr-2" style={{ gridTemplateColumns: `52px repeat(${shown.length},1fr)`, gridTemplateRows: "30px 1fr" }}>
-        <span />{shown.map(([d]) => <b key={d} className="self-center text-center text-[12px] font-semibold text-ink/75">{d}</b>)}
+      <div className="grid h-full pr-2" style={{ gridTemplateColumns: `50px repeat(${shown.length},1fr)`, gridTemplateRows: "32px 1fr" }}>
+        <span />{shown.map(([d, day]) => <span key={d} className="cal-day" data-today={day === today || undefined}>{d}<b>{dates[day].getDate()}</b></span>)}
         <div className="relative">{hours.map((h, i) => <span key={h} className="absolute right-2 -translate-y-1/2 whitespace-nowrap text-[10.5px] text-ink/65" style={{ top: `${((i + 0.5) / 7.4) * 100}%` }}>{clock(h)}</span>)}</div>
         {shown.map(([d, day]) => (
-          <div key={d} data-at={`day-${day}`} data-what={`That’s ${d}. Click a time to add an event.`} className="relative cursor-pointer border-l border-signal/15 transition-colors duration-200 hover:bg-signal/[0.04]"
+          <div key={d} data-at={`day-${day}`} data-what={`That’s ${d}. Click a time to add an event.`} className={`relative cursor-pointer border-l border-signal/[0.08] transition-colors duration-200 hover:bg-signal/[0.05] ${day > 4 ? "bg-signal/[0.025]" : ""}`}
             onClick={(e) => { if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect(); add(day, Math.min(20, 7 + Math.round(((e.clientY - r.top) / r.height) * 14))) }}>
-            {hours.map((h, i) => <i key={h} className="pointer-events-none absolute inset-x-0 h-px bg-signal/[0.10]" style={{ top: `${((i + 0.5) / 7.4) * 100}%` }} />)}
+            {hours.map((h, i) => <i key={h} className="pointer-events-none absolute inset-x-0 h-px bg-signal/[0.07]" style={{ top: `${((i + 0.5) / 7.4) * 100}%` }} />)}
+            {day === today && nowAt > 7.5 && nowAt < 21.5 && <i className="cal-now" style={{ top: `${down(nowAt)}%` }} />}
             <AnimatePresence initial={false}>
               {s.events.filter((e) => e.day === day).map((e) => (
                 <motion.div key={e.id} layoutId={still ? undefined : `event-${e.id}`} onClick={() => choose(e.id === chosen ? 0 : e.id)} initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ type: "spring", visualDuration: 0.4, bounce: 0.12 }}
-                  className={`absolute inset-x-[3px] min-h-[38px] overflow-hidden rounded-[9px] px-1.5 py-1 text-[11px] font-semibold leading-tight tracking-[-0.01em] transition-colors duration-300 ${e.id === chosen ? "bg-line text-white" : "bg-[#e3e8ee] text-ink"}`} style={{ top: `min(${(((e.hour - 8) / 2 + 0.5) / 7.4) * 100}%, 100% - ${e.name.length > 8 ? 58 : 44}px)` }}>
-                  {e.new ? <Input autoFocus={e.id === chosen} defaultValue={e.name} aria-label="Event name" onFocus={(v) => v.target.select()} onKeyDown={(v) => v.key === "Enter" && v.currentTarget.blur()} onBlur={(v) => { const name = v.target.value.trim(); set((x) => ({ events: name ? x.events.map((y) => (y.id === e.id ? { ...y, name, new: false } : y)) : x.events.filter((y) => y.id !== e.id) })) }} classNames={{ field: "h-4 rounded-none border-0 !ring-0", input: "px-0 text-[11px] leading-tight font-semibold" }} /> : <span className="line-clamp-2">{e.name}</span>}
-                  <span className="font-medium opacity-80">{clock(e.hour)}</span>
+                  data-chosen={e.id === chosen || undefined} data-fresh={!e.tone || undefined} className="cal-event" style={{ "--c": e.tone ?? "var(--act)", top: `min(${down(e.hour)}%, 100% - 42px)`, height: `${((e.long ?? 2) / 2 / 7.4) * 100}%` } as React.CSSProperties}>
+                  {e.new ? <Input autoFocus={e.id === chosen} defaultValue={e.name} aria-label="Event name" onFocus={(v) => v.target.select()} onKeyDown={(v) => v.key === "Enter" && v.currentTarget.blur()} onBlur={(v) => { const name = v.target.value.trim(); set((x) => ({ events: name ? x.events.map((y) => (y.id === e.id ? { ...y, name, new: false } : y)) : x.events.filter((y) => y.id !== e.id) })) }} classNames={{ field: "h-4 rounded-none border-0 !ring-0", input: "px-0 text-[11px] leading-tight font-semibold" }} /> : <b className="line-clamp-2">{e.name}</b>}
+                  <small>{clock(e.hour)}</small>
                 </motion.div>
               ))}
             </AnimatePresence>

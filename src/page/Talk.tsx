@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { Card } from '@/components/motion/card'
 import { still } from '@/platform'
@@ -11,6 +11,10 @@ function Word({ children, at, i }: { children: string; at: MotionValue<number>; 
   return <motion.span style={still ? undefined : { opacity }}>{children} </motion.span>
 }
 const week = [['Thu', '10'], ['Fri', '11'], ['Sat', '12'], ['Sun', '13']]
+const hours = [[12, 'Noon'], [14, '2 pm'], [16, '4 pm'], [18, '6 pm'], [20, '8 pm']] as const
+/** What was there already: the day, the name, when it starts and how long it takes. */
+const plans = [[0, 'Dentist', '2 pm', 14, 1.7, '#b52a70'], [1, 'Lunch', '12 pm', 12, 2, '#6b47c7'], [2, 'Packing', '1 pm', 13, 2, '#86770f'], [3, 'Beach', '1 pm', 13, 5, '#00786e']] as const
+const at = (day: number, hour: number, long: number) => ({ '--d': day, '--t': (hour - 11.3) / 10.2, '--h': long / 10.2 }) as CSSProperties
 
 /** Scrolling is speaking. Dinner goes on Saturday, you change your mind, and it moves before the sentence is over. */
 export function Talk() {
@@ -30,8 +34,12 @@ export function Talk() {
         <Card className="duo" data-lens>
           <div className="spoken"><Voice level={voice} /><p>{spoken.map((w, i) => <Word key={i} at={p} i={i}>{w}</Word>)}</p></div>
           <div className="week">
-            {week.map(([d, date]) => <div key={d} className="day">{d}<b>{date}</b></div>)}
-            <motion.span className="event dinner" initial={false} animate={{ x: part === 2 ? 'calc(-100% - 10px)' : '0%', opacity: part ? 1 : 0, scale: part ? 1 : 0.92 }} transition={glide}>Dinner<small>7 pm</small></motion.span>
+            {hours.map(([h, name]) => <div key={h} className="hour" style={at(0, h, 0)}>{name}</div>)}
+            {week.map(([d, date], i) => <div key={d} className="day" style={at(i, 0, 0)} data-today={!i || undefined} data-on={part === 3 - i || undefined}>{d}<b>{date}</b></div>)}
+            <i className="cal-now" style={at(0, 16.6, 0)} />
+            {plans.map(([d, name, time, h, long, c]) => <span key={name} className="event cal-event" style={{ ...at(d, h, long), '--c': c } as CSSProperties}><b>{name}</b><small>{time}</small></span>)}
+            <span className="event left" data-on={part === 2 || undefined} style={at(2, 19, 2)} />
+            <motion.span className="event dinner" style={at(2, 19, 2)} initial={false} animate={{ x: part === 2 ? 'calc(-100% - 6px)' : '0%', opacity: part ? 1 : 0, scale: part ? 1 : 0.92 }} transition={glide}><b>Dinner</b><small>7 pm</small></motion.span>
           </div>
         </Card>
       </View></motion.div>

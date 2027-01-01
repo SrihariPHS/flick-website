@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { motion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { motion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { BouncyAccordion } from '@/components/motion/bouncy-accordion'
 import { Card } from '@/components/motion/card'
 import { CopyButton } from '@/components/motion/copy-button'
@@ -60,26 +60,25 @@ const links = [
   { title: 'More from me', items: [['Nook', 'https://nook.inkwork.studio'], ['Parakey', 'https://parakey.inkwork.studio'], ['ClipSync', 'https://clipsync.inkwork.studio'], ['Everything else', 'https://inkwork.studio']] },
 ]
 
-/** One letter of the name. Each stands a little further back than the last, so they come up and drift apart by a different amount. */
+// A phone can't show the whole foot at once, so there the name is up a little sooner, while it is still in view.
+const narrow = innerWidth <= 960, soon = narrow ? 0.84 : 1, hidden = narrow ? 205 : 145
+/** One letter of the name. They wait behind the mountain until you reach the bottom, then come up one after another and settle. */
 function Letter({ children, i, at }: { children: string; i: number; at: MotionValue<number> }) {
-  const y = useTransform(at, [0.12 + i * 0.05, 0.74 + i * 0.05, 1.0], ['92%', '4%', '0%'])
+  const up = useTransform(at, [(0.78 + i * 0.025) * soon, (0.88 + i * 0.025) * soon], [1, 0]), soft = useSpring(up, { stiffness: 42, damping: 13 }), y = useTransform(soft, (v) => `${v * hidden}%`)
   return <motion.span className="foot-letter" style={still ? undefined : { y }}><Drift x={-104 - i * 13} y={-34}>{children}</Drift></motion.span>
 }
-function Name() {
-  const box = useRef<HTMLDivElement>(null), { scrollYProgress: p } = useScroll({ target: box, offset: ['start end', 'end end'] })
-  return (
-    <div ref={box}><View name="peak" className="foot-top" x={0.74} y={0.7} depth={0.075} haze={0}
-      behind={<p className="foot-word" aria-hidden="true">{[...'Flick'].map((l, i) => <Letter key={i} i={i} at={p}>{l}</Letter>)}</p>} /></div>
-  )
-}
 /** The name comes up behind the last mountain with light on it. They lean opposite ways, so you can see round the peak. */
-export const Foot = () => (
-  <footer className="foot frame" style={{ background: '#03050a', overflow: 'hidden' }}>
-    <Name />
+export function Foot() {
+  const box = useRef<HTMLElement>(null), { scrollYProgress: p } = useScroll({ target: box, offset: ['start end', 'end end'] })
+  return (
+  <footer ref={box} className="foot frame" style={{ background: '#03050a', overflow: 'hidden' }}>
+    <View name="peak" className="foot-top" x={0.74} y={0.7} depth={0.075} haze={0}
+      behind={<p className="foot-word" aria-hidden="true">{[...'Flick'].map((l, i) => <Letter key={i} i={i} at={p}>{l}</Letter>)}</p>} />
     <div className="foot-rest">
       <div className="foot-say"><p>A free helper that works your Mac or PC for you. Made by <a href="https://inkwork.studio">Srihari Dhanasekaran</a>.</p><Get tone="white" /></div>
       {links.map((l) => <nav key={l.title} aria-label={l.title}><h3>{l.title}</h3><ul>{l.items.map(([name, to]) => <li key={name}><a href={to}><span>{name}</span></a></li>)}</ul></nav>)}
       <p className="credits">Photographs by Romain Dupraz, Alex Shutin, Mario Azzi, Peter Lewis, Jeremiah Davis, Stefan Johnson, Jeremy Bishop, Fré Sonneveld and Nathan Anderson. Lettering is Mona Sans. Page components from <a href="https://beui.dev">beUI</a> and <a href="https://easyui.site">EasyUI</a>. Mac is a trademark of Apple Inc., Windows of Microsoft, ChatGPT of OpenAI and Claude of Anthropic. None of them made or endorsed Flick.</p>
     </div>
   </footer>
-)
+  )
+}

@@ -51,7 +51,7 @@ async function plain() { const p = await open({ viewport: { width: 1280, height:
 /** On an everyday laptop each of these can be seen whole. */
 async function fits(width, height) {
   const p = await open({ viewport: { width, height } })
-  const over = await p.evaluate(() => ['#top', '.talk-pin', '#try > div', '#learn > div', '.many-pin', '#safe > div', '#proof > div', '#get > div'].map((s) => [s, Math.round(document.querySelector(s).offsetHeight - innerHeight)]).filter(([, n]) => n > 0)); is(`${width} by ${height}: each section fits on one screen`, !over.length, over)
+  const over = await p.evaluate(() => ['#top', '.talk-pin', '#try > div', '#learn > div', '.many-pin', '#safe > div', '#proof > div', '#get > div', '.foot'].map((s) => [s, Math.round(document.querySelector(s).offsetHeight - innerHeight)]).filter(([, n]) => n > 0)); is(`${width} by ${height}: each section fits on one screen`, !over.length, over)
   const moved = []; for (const s of ['#try', '#learn', '#safe', '#proof', '#get']) for (const n of [0.05, 0.5]) { await p.evaluate(([s, n]) => scrollTo({ top: document.querySelector(s).getBoundingClientRect().top + scrollY + n * innerHeight, behavior: 'instant' }), [s, n]); await p.waitForTimeout(120); const y = await topOf(p, s + ' > div'); if (Math.abs(y) > 1) moved.push([s, n, y]) }
   is('and stays whole for half a screen of scrolling', !moved.length, moved)
   await p.done()
@@ -65,14 +65,17 @@ async function settles() {
     await p.waitForTimeout(1000); const mid = await p.evaluate(() => scrollY); await p.waitForTimeout(1700); const end = await p.evaluate(() => scrollY)
     if (whole ? Math.abs(await topOf(p, s + ' > div')) > 1 : Math.abs(end - mid) > 8) got.push([s, from, mid, end])
   }
-  is('stopping near a section settles on it, and nowhere else', !got.length, got); await p.done()
+  is('stopping near a section settles on it, and nowhere else', !got.length, got)
+  const name = () => p.evaluate(() => { const pic = document.querySelector('.foot-top').getBoundingClientRect(), all = [...document.querySelectorAll('.foot-letter')].map((e) => e.getBoundingClientRect()); return { up: all.filter((r) => r.top < pic.bottom - 4).length, whole: all.every((r) => r.top > 0 && r.bottom < pic.bottom) } })
+  await go(p, '.foot', -0.5); const early = await name(); await p.mouse.wheel(0, 110); await p.waitForTimeout(4200); const late = await name()
+  is('the name waits for the bottom of the page, then comes up whole', early.up === 0 && late.up === 5 && late.whole, [early, late]); await p.done()
 }
 async function top() {
   const p = await open({ viewport: { width: 1440, height: 900 } })
   is('the opening picture is alive', (await p.locator('.hero[data-live]').count()) === 1)
   await p.waitForTimeout(4300); is('opening: the request gets done', /Calendar|Adding|Dinner is on Friday/.test(await words(p, '.work')), await words(p, '.work'))
   const left = (d) => p.evaluate((d) => { const e = document.querySelector('.dinner').getBoundingClientRect(), x = [...document.querySelectorAll('.day')][d].getBoundingClientRect(); return e.left >= x.left - 2 && e.right <= x.right + 4 }, d)
-  const land = (d) => p.waitForFunction((d) => { const e = document.querySelector('.dinner'), x = [...document.querySelectorAll('.day')][d]; return getComputedStyle(e).opacity > 0.95 && Math.abs(x.getBoundingClientRect().left + 5 - e.getBoundingClientRect().left) < 8 }, d, { timeout: 9000 }).catch(() => {})
+  const land = (d) => p.waitForFunction((d) => { const e = document.querySelector('.dinner'), x = [...document.querySelectorAll('.day')][d]; return getComputedStyle(e).opacity > 0.95 && Math.abs(x.getBoundingClientRect().left + 4 - e.getBoundingClientRect().left) < 8 }, d, { timeout: 9000 }).catch(() => {})
   const seen = () => p.evaluate(() => +getComputedStyle(document.querySelector('.dinner')).opacity)
   await go(p, '.talk', 0.05); const a = await seen(); await go(p, '.talk', 1.1); await land(2); const b = [await seen(), await left(2)]; await go(p, '.talk', 2); await land(1); const c = await left(1)
   is('dinner goes on Saturday, then moves to Friday', a < 0.1 && b[0] > 0.9 && b[1] && c, [a, b, c])

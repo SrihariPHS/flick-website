@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react"
 
 export type App = "notes" | "messages" | "calendar" | "safari" | "freeform" | "music" | "settings"
 export type Item = { id: number; text: string; done?: boolean }
-export type Event = { id: number; name: string; day: number; hour: number; new?: boolean }
+export type Event = { id: number; name: string; day: number; hour: number; new?: boolean; /** Hours it takes, two if it doesn’t say. */ long?: number; /** Which calendar it’s in, by colour. Anything added here is blue. */ tone?: string }
 export type Fact = { id: number; text: string; kind: "Note" | "Procedure" | "Shortcut"; name?: string; scope: string }
 export type Entry = { id: number; title: string; detail: string; state: string; secs: number; at: Date }
 export type Tab = "General" | "Intelligence" | "Voice" | "Computer use" | "Memory" | "Activity" | "Privacy" | "About"
@@ -29,7 +29,7 @@ const start = {
   chat: [{ id: 11, me: false, text: "I found the good bakery." }, { id: 12, me: true, text: "The one by the lake?" }, { id: 13, me: false, text: "Yes! Saturday, then." }, { id: 6, me: false, text: "Are we still on for tonight?" }] as { id: number; me: boolean; text: string }[],
   message: "",
   writing: false, // Maya
-  events: [{ id: 7, name: "Dentist", day: 1, hour: 10 }, { id: 8, name: "Lunch with Tom", day: 3, hour: 12 }, { id: 15, name: "Swim", day: 0, hour: 18 }, { id: 16, name: "Pack car", day: 5, hour: 9 }] as Event[],
+  events: [{ id: 7, name: "Dentist", day: 1, hour: 10, tone: "#b52a70" }, { id: 8, name: "Lunch", day: 3, hour: 12, tone: "#6b47c7" }, { id: 15, name: "Swim", day: 0, hour: 17, long: 2.5, tone: "#00786e" }, { id: 16, name: "Pack", day: 5, hour: 9, long: 3, tone: "#86770f" }, { id: 17, name: "Choir", day: 2, hour: 16, long: 3, tone: "#6b47c7" }, { id: 18, name: "Beach", day: 6, hour: 11, long: 6, tone: "#00786e" }] as Event[],
   site: "" as string,
   back: [] as string[],
   ink: [] as string[],
